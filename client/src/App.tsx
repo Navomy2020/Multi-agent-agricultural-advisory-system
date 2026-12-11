@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react'
 import { safeRender, type Lang } from './localization/renderer'
-import { getCase, type NextStep } from './api/api_client'
+import PhotoFlow from './pages/PhotoFlow'
 
-const SAMPLE_CASE = 'c0a8b7d6-5e4f-4321-9abc-def012345678'
+const DEV_FIELD = '7b1e2f90-1c3d-4e5f-8a9b-0c1d2e3f4a5b'
+const prefer = new URLSearchParams(window.location.search).get('prefer') ?? undefined
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('ml')
   const [online, setOnline] = useState(navigator.onLine)
-  const [next, setNext] = useState<NextStep | null>(null)
   const [status, setStatus] = useState('loading...')
 
   useEffect(() => {
-    getCase(SAMPLE_CASE)
-      .then(c => { setNext(c.next); setStatus('mock server OK') })
+    fetch('/api/healthz')
+      .then(r => setStatus(r.ok ? 'mock server OK' : 'mock server not reachable'))
       .catch(() => setStatus('mock server not reachable'))
     const on = () => setOnline(true)
     const off = () => setOnline(false)
@@ -29,17 +29,8 @@ export default function App() {
       </button>
       <h1>{safeRender('ui.language.title', {}, lang)}</h1>
       <p>{status}</p>
-      {next?.type === 'question' && (
-        <div>
-          <p>{safeRender('ui.question.frame', { n: next.question_number, total: 3 }, lang)}</p>
-          <h2>{safeRender(next.text.key, next.text.params, lang)}</h2>
-          <ul>
-            {next.options.map(o => (
-              <li key={o.option_id}>{safeRender(o.label.key, o.label.params, lang)}</li>
-            ))}
-          </ul>
-        </div>
-      )}
+
+      <PhotoFlow lang={lang} fieldId={DEV_FIELD} prefer={prefer} />
     </div>
   )
 }

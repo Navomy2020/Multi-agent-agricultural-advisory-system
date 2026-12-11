@@ -70,3 +70,45 @@ export function submitFollowup(caseId: string, day: 7 | 14, answers: object, pho
 
 export const escalate = (caseId: string, prefer?: string) =>
   call('/health/escalate', jsonPost({ case_id: caseId }), prefer)
+export type UploadOpts = {
+  fieldId: string
+  photos: Blob[]
+  caseId?: string
+  prefer?: string
+  onProgress?: (pct: number) => void
+  timeoutMs?: number
+}
+
+function apiError(status: number, code?: string, ref?: MessageRef): ApiError {
+  const err = new Error('http_' + status) as ApiError
+  err.status = status
+  err.error_code = code
+  err.message_ref = ref
+  return err
+}
+
+export function diagnoseUpload(o: UploadOpts): Promise<DiagnoseResponse> {
+  return new Promise((resolve, reject) => {
+    const fd = new FormData()
+    fd.append('field_id', o.fieldId)
+    if (o.caseId) fd.append('case_id', o.caseId)
+    o.photos.slice(0, 3).forEach((p, i) => fd.append('photos', p, `photo${i + 1}.jpg`))
+
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', BASE + '/health/diagnose')
+    if (o.prefer) xhr.setRequestHeader('Prefer', o.prefer)
+    xhr.timeout = o.timeoutMs ?? 30000
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) o.onProgress?.(Math.round((e.loaded / e.total) * 100))
+    }
+    xhr.onload = () => {
+      let body: { error_code?: string; message?: MessageRef } | null = null
+      try { body = JSON.parse(xhr.responseText) } catch { /* no body */ }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(body as unknown as DiagnoseResponse)
+      else reject(apiError(xhr.status, body?.error_code, body?.message))
+    }
+    xhr.onerror = () => reject(apiError(0, 'NETWORK'))
+    xhr.ontimeout = () => reject(apiError(0, 'TIMEOUT'))
+    xhr.send(fd)
+  })
+}

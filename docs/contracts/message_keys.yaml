@@ -329,6 +329,45 @@ ui.capture.tip_steady_focus:
   voice_ok: true
   notes: "Capture tip 3"
 
+ui.capture.camera_why:
+  owner: D
+  en: "Krishimitra needs your camera to take a photo of the leaf."
+  ml: "ഇലയുടെ ഫോട്ടോ എടുക്കാൻ കൃഷിമിത്രയ്ക്ക് ക്യാമറ വേണം."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Shown before the browser asks for camera permission"
+
+ui.capture.photo_count:
+  owner: D
+  en: "Photo {n} of {max}"
+  ml: "ഫോട്ടോ {n} / {max}"
+  ml_status: draft
+  params:
+    n: int
+    max: int
+  voice_ok: false
+  notes: "Thumbnail counter"
+
+ui.capture.remove_photo:
+  owner: D
+  en: "Remove photo"
+  ml: "ഫോട്ടോ ഒഴിവാക്കുക"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Remove button on a thumbnail"
+
+ui.capture.max_photos:
+  owner: D
+  en: "You can add up to {max} photos."
+  ml: "നിങ്ങൾക്ക് {max} ഫോട്ടോ വരെ ചേർക്കാം."
+  ml_status: draft
+  params:
+    max: int
+  voice_ok: false
+  notes: "Shown when the user tries a 4th photo"
+
 ui.capture.take_photo_btn:
   owner: D
   en: "Take photo"
@@ -400,6 +439,16 @@ ui.uploading.sending:
   params: {}
   voice_ok: true
   notes: "Network upload status"
+
+ui.uploading.progress:
+  owner: D
+  en: "Sending photo... {pct}%"
+  ml: "ഫോട്ടോ അയക്കുന്നു... {pct}%"
+  ml_status: draft
+  params:
+    pct: int
+  voice_ok: false
+  notes: "Upload progress"
 
 ui.question.frame:
   owner: D
@@ -1416,8 +1465,8 @@ err.phone_exists:
 err.bad_request:
   owner: D
   en: "Something went wrong with the request. Please try again."
-  ml: ""
-  ml_status: empty
+  ml: "അഭ്യർത്ഥനയിൽ എന്തോ പിശക് സംഭവിച്ചു. ദയവായി വീണ്ടും ശ്രമിക്കുക."
+  ml_status: draft
   params: {}
   voice_ok: true
   notes: "API 400"
@@ -1425,8 +1474,8 @@ err.bad_request:
 err.not_found:
   owner: D
   en: "We could not find that record."
-  ml: ""
-  ml_status: empty
+  ml: "ആ വിവരം കണ്ടെത്താനായില്ല."
+  ml_status: draft
   params: {}
   voice_ok: true
   notes: "API 404; API also sends params.resource, which is ignored"
@@ -1434,8 +1483,8 @@ err.not_found:
 err.case_wrong_state:
   owner: D
   en: "This step is not available right now. Please go back."
-  ml: ""
-  ml_status: empty
+  ml: "ഈ ഘട്ടം ഇപ്പോൾ ലഭ്യമല്ല. ദയവായി പിന്നോട്ട് പോകുക."
+  ml_status: draft
   params: {}
   voice_ok: true
   notes: "API 409 CASE_WRONG_STATE; params.state is ignored"
@@ -1443,8 +1492,8 @@ err.case_wrong_state:
 err.image_too_large:
   owner: D
   en: "The photo is too big. Please use a photo smaller than {max_mb} MB."
-  ml: ""
-  ml_status: empty
+  ml: "ഫോട്ടോ വളരെ വലുതാണ്. {max_mb} MB-യിൽ ചെറിയ ഫോട്ടോ ഉപയോഗിക്കുക."
+  ml_status: draft
   params:
     max_mb: int
   voice_ok: true
@@ -1453,8 +1502,8 @@ err.image_too_large:
 err.validation:
   owner: D
   en: "Please check the details you entered."
-  ml: ""
-  ml_status: empty
+  ml: "നൽകിയ വിവരങ്ങൾ ദയവായി പരിശോധിക്കുക."
+  ml_status: draft
   params: {}
   voice_ok: true
   notes: "API 422; params.field is ignored"
