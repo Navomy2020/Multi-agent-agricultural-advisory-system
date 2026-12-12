@@ -8,8 +8,9 @@ per class.  Make it with:
 Both arms run through ``initial_posterior`` with a flat context prior (the test
 images have no field context) and differ only in ``use_train_prior_correction``.
 The OOD rule is switched off for the comparison (ood_max_prob = 0) so every image
-gets a prediction; the number of images the default rule would send to
-symptom-only is reported separately.
+gets a prediction; the share of images the default rule would send to
+symptom-only, and the share that reach ``confirm_threshold`` with zero questions,
+are reported separately.
 
 Usage (from the repo root):
     python engine/scripts/eval_c2.py [--preds training/preds_test.csv]
@@ -82,17 +83,21 @@ def main() -> int:
     n = len(rows)
     labels = [lab for lab, _ in rows]
 
-    def predict(p: dict[str, float], flag: bool) -> str:
+    def posterior(p: dict[str, float], flag: bool) -> dict[str, float]:
         r = initial_posterior(p, None, no_ood, pi_ctx=flat, train_prior=train,
                               use_train_prior_correction=flag)
         assert isinstance(r, ImageStart)
-        return argmax(r.posterior)
+        return r.posterior
 
-    pred_a = [predict(p, False) for _, p in rows]
-    pred_b = [predict(p, True) for _, p in rows]
+    post_a = [posterior(p, False) for _, p in rows]
+    post_b = [posterior(p, True) for _, p in rows]
+    pred_a = [argmax(p) for p in post_a]
+    pred_b = [argmax(p) for p in post_b]
     # Sanity: arm (a) is the plain CNN argmax.
     assert pred_a == [argmax(p) for _, p in rows]
-    n_ood = sum(max(p.values()) < default_cfg.ood_max_prob for _, p in rows)
+    # The OOD rule looks at the raw CNN output, so it is the same for both arms.
+    is_ood = [max(p.values()) < default_cfg.ood_max_prob for _, p in rows]
+    n_ood = sum(is_ood)
 
     acc_a = sum(p == y for p, y in zip(pred_a, labels)) / n
     acc_b = sum(p == y for p, y in zip(pred_b, labels)) / n
@@ -123,7 +128,23 @@ def main() -> int:
                f"({len(changed) / n:.1%}): {fixed} wrong → right, {broken} right → wrong, "
                f"{other} wrong → still wrong.\n")
     out.append(f"Images the default OOD rule (max p_cnn < {default_cfg.ood_max_prob}) "
-               f"would send to symptom-only: {n_ood}.\n")
+               f"would send to symptom-only: {n_ood} of {n} ({n_ood / n:.2%}).\n")
+
+    # Stop rule 1 at start(): max p0 >= confirm_threshold -> Confirm, zero questions.
+    thr = default_cfg.confirm_threshold
+    out.append(f"Images at or above {thr} at the start (zero questions needed):\n")
+    out.append("| Arm | Images | Share of test | Accuracy on these |")
+    out.append("|---|---:|---:|---:|")
+    sure = {}
+    for name, posts, preds in (("(a) CNN alone", post_a, pred_a),
+                               ("(b) CNN / P_train", post_b, pred_b)):
+        sure[name[:3]] = idx = {i for i, p in enumerate(posts)
+                                if not is_ood[i] and max(p.values()) >= thr}
+        right = sum(preds[i] == labels[i] for i in idx)
+        out.append(f"| {name} | {len(idx)} | {len(idx) / n:.2%} | "
+                   f"{right / len(idx):.4f} |" if idx else f"| {name} | 0 | 0.00% | - |")
+    out.append(f"\nThe correction moves {len(sure['(a)'] - sure['(b)'])} images below {thr} "
+               f"and {len(sure['(b)'] - sure['(a)'])} images above it.\n")
 
     out.append("| Class | Test n | Test share | P_train | Acc (a) | Acc (b) | Δ |")
     out.append("|---|---:|---:|---:|---:|---:|---:|")
