@@ -220,3 +220,61 @@ Other numbers for C3/C4:
   consequence 1), but lifts 13 others above it, so the net effect on the number of questions is close to zero.
 - These shares come from a test split that looks like the training data. Field photos will probably be less confident,
   so expect more than 3.4% of real cases to need questions.
+
+## Day 4: which diseases the CNN mixes up
+
+Made by `engine/scripts/confusion_pairs.py` from `training/preds_test.csv` (CNN alone, no `P_train` correction).
+Full matrix: `engine/reports/confusion_matrix.csv` (rows = true class, columns = predicted top-1).
+1514 test images, 40 wrong at top-1. In 31 of those 40 the true class is still in the top-3; in 9 it is not.
+
+Ranking: both directions added together. Four pairs tie at 3 images; they are ordered by their share of the two
+classes' test images, so places 3 to 5 are not a real ranking and `hispa` / `normal` (also 3) just misses the list.
+
+### Message for Sulfa (B)
+
+> Hi Sulfa, I checked which diseases our photo model mixes up, on 1514 test photos. It got only 40 wrong. These are
+> the 5 pairs it confuses most, so please write questions that separate these first:
+>
+> 1. **Tungro and blast**: 7 photos. All 7 were tungro that the model called blast (4.4% of the tungro photos).
+> 2. **Downy mildew and brown spot**: 6 photos. All 6 were downy mildew that the model called brown spot (6.8% of the downy mildew photos).
+> 3. **Bacterial panicle blight and normal**: 3 photos. 2 healthy plants were called panicle blight (0.8% of normal), and 1 panicle blight was called healthy (2.0% of panicle blight).
+> 4. **Downy mildew and blast**: 3 photos. 2 downy mildew were called blast (2.3% of downy mildew), and 1 blast was called downy mildew (0.4% of blast).
+> 5. **Normal and tungro**: 3 photos. All 3 were healthy plants that the model called tungro (1.1% of normal).
+>
+> Pairs 1 and 2 matter most. Pairs 3, 4 and 5 are only 3 photos each, so their order means little. Hispa and normal
+> also has 3 photos, so please add it if you have time.
+>
+> The most useful question is one where the two diseases in a pair give clearly different answers.
+
+## Day 4: toy likelihood table and `InMemoryKnowledgeRepo`
+
+`engine/knowledge.py` loads any CSV in B's `likelihoods.csv` format. `#` lines above the header are skipped.
+`engine/tests/fixtures/toy_likelihoods.csv` is TOY DATA for tests only: tungro, blast, downy_mildew and brown_spot
+(from the top confused pairs) x 3 made-up questions. It says nothing about the real diseases.
+
+**Level words to probabilities**
+
+- ENGINE.md §9: "`always = 0.9`, `often = 0.6`, `sometimes = 0.3`, `rarely = 0.05`. B's seed script normalises them per
+  (disease, question) so that `P(o | d)` sums to 1 over the options."
+- DECISIONS.md §2 item 7: "Treat words as raw weights and divide by the sum over that question's options
+  (`p_i = w_i / sum_j w_j`)", rounded to 5 dp with the remainder on the largest option.
+- Both files are still marked DRAFT. Item 7 is A's suggestion, not a recorded agreement.
+- A (disease, question) pair with no rows is uniform, `1 / n_options` (ENGINE.md §9).
+
+**`not_sure`: Member C's decision**
+
+ENGINE.md does not specify `not_sure`, so this rule is my decision (Member C, 2026-12-12): it has the same probability
+for every disease, so answering "not sure" never changes the diagnosis.
+
+- With `n` options, `not_sure` included, `P(not_sure | d, q) = 1/n` for every disease. The other options follow the rule
+  above and are then multiplied by `1 - 1/n`, so the total stays 1.
+- `1/n` is used because a pair with no rows is already `1/n` for every option, so those diseases match too.
+- The level word in a `not_sure` row is ignored.
+- Side effect for C3: a question's information gain is multiplied by `1 - 1/n` (2/3 with 2 real options, 3/4 with 3).
+  This slightly favours questions with more options, and matters when tuning `min_info_gain_bits`.
+
+Still open:
+
+1. The repo offers `not_sure` only if the CSV has rows for it. OPEN_QUESTIONS.md C3 proposes that B writes none; then
+   answering `not_sure` raises `InvalidOption`. B and C need to agree.
+2. The seed script and A's Postgres repo must use the same `not_sure` rule, or their numbers will differ from these.
