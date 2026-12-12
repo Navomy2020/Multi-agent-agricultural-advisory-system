@@ -13,7 +13,24 @@ export type CaseView = { case_id: string; field_id: string; state: string; next:
 
 export type ApiError = Error & { status: number; error_code?: string; message_ref?: MessageRef }
 
+const CALL_TIMEOUT_MS = 20000
+
+/** fetch that fails like diagnoseUpload: status 0 with code TIMEOUT or NETWORK. */
 async function call<T>(path: string, init: RequestInit = {}, prefer?: string): Promise<T> {
+  const abort = new AbortController()
+  let timedOut = false
+  const timer = setTimeout(() => { timedOut = true; abort.abort() }, CALL_TIMEOUT_MS)
+  try {
+    return await request<T>(path, { ...init, signal: abort.signal }, prefer)
+  } catch (e) {
+    if ((e as Partial<ApiError>).status) throw e  // the server answered with an error
+    throw apiError(0, timedOut ? 'TIMEOUT' : 'NETWORK')
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+async function request<T>(path: string, init: RequestInit, prefer?: string): Promise<T> {
   const headers: Record<string, string> = { ...(init.headers as Record<string, string>) }
   if (prefer) headers['Prefer'] = prefer          // only used with the Prism mock
   const res = await fetch(BASE + path, { ...init, headers })

@@ -1,24 +1,66 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { safeRender, type Lang } from '../localization/renderer'
-import { diagnoseUpload, type MessageRef, type NextStep, type Params } from '../api/api_client'
+import { diagnoseUpload, getCase, type MessageRef, type NextStep, type Params } from '../api/api_client'
 import { compressImage, PhotoTooLargeError } from '../utils/image'
 import { errorRef, routeReply } from '../utils/reply'
+import { isCaseGone } from '../utils/questionFlow'
+import { clearCase, loadCase, saveCase } from '../utils/savedCase'
+import QuestionScreen from './QuestionScreen'
+import { DiagnosisScreen, EscalationScreen } from './ResultScreens'
 
 type Photo = { id: number; file: File; url: string }
-type Step = 'tips' | 'capture' | 'sending' | 'failed' | 'retake' | 'question' | 'done'
+type Step = 'resuming' | 'tips' | 'capture' | 'sending' | 'failed' | 'retake' | 'question' | 'diagnosis' | 'escalation'
 const MAX_PHOTOS = 3
 
 export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; fieldId: string; prefer?: string }) {
-  const [step, setStep] = useState<Step>('tips')
+  const [resumeId] = useState(() => loadCase()?.caseId)
+  const [resumeTry, setResumeTry] = useState(0)
+  const [step, setStep] = useState<Step>(resumeId ? 'resuming' : 'tips')
   const [photos, setPhotos] = useState<Photo[]>([])
   const [pct, setPct] = useState(0)
   const [caseId, setCaseId] = useState<string | undefined>()
   const [message, setMessage] = useState<MessageRef | null>(null)
-  const [question, setQuestion] = useState<NextStep | null>(null)
+  const [next, setNext] = useState<NextStep | null>(null)
   const [busy, setBusy] = useState(false)
   const nextId = useRef(1)
   const t = (key: string, params: Params = {}) => safeRender(key, params, lang)
   const show = (m: MessageRef | null) => (m ? t(m.key, m.params) : null)
+
+  // The app was closed with a case open: ask the server where that case is now.
+  useEffect(() => {
+    if (!resumeId) return
+    let active = true
+    getCase(resumeId, prefer).then(
+      (c) => { if (active) goTo(c.case_id, c.next) },
+      (e) => {
+        if (!active) return
+        if (isCaseGone(e)) startOver(errorRef(e))
+        else setMessage(errorRef(e))
+      },
+    )
+    return () => { active = false }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- only on start and on "Try again"
+  }, [resumeTry])
+
+  function startOver(reason: MessageRef | null) {
+    clearCase()
+    setCaseId(undefined)
+    setNext(null)
+    setMessage(reason)
+    setStep('tips')
+  }
+
+  function goTo(id: string, step: NextStep | null) {
+    if (!step) return startOver(null)
+    const route = routeReply({ case_id: id, next: step })
+    setCaseId(id)
+    setNext(step)
+    setMessage(route.screen === 'retake' ? route.reason : null)
+    if (route.screen === 'retake') clearPhotos()
+    if (route.screen === 'escalation') clearCase()      // closed for the app: a new check can start
+    else if (loadCase()?.caseId !== id) saveCase(id)    // keep an unsent answer that is already saved
+    setStep(route.screen)
+  }
 
   async function addFiles(list: FileList | null) {
     if (!list) return
@@ -59,11 +101,7 @@ export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; field
     setStep('sending'); setPct(0); setMessage(null)
     try {
       const res = await diagnoseUpload({ fieldId, photos: photos.map((p) => p.file), caseId, prefer, onProgress: setPct })
-      const route = routeReply(res)
-      setCaseId(res.case_id)
-      if (route.screen === 'retake') { setMessage(route.reason); clearPhotos(); setStep('retake') }
-      else if (route.screen === 'question') { setQuestion(res.next); setStep('question') }
-      else setStep('done')
+      goTo(res.case_id, res.next)
     } catch (e) {
       setMessage(errorRef(e))
       setStep('failed')
@@ -72,8 +110,20 @@ export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; field
 
   const msg = show(message)
 
+  if (step === 'resuming') return (
+    <section aria-busy={!msg}>
+      {msg
+        ? <>
+            <p role="alert">{msg}</p>
+            <button onClick={() => { setMessage(null); setResumeTry((n) => n + 1) }}>{t('common.retry')}</button>
+          </>
+        : <div className="spinner" role="status" />}
+    </section>
+  )
+
   if (step === 'tips') return (
     <section>
+      {msg && <p role="alert">{msg}</p>}
       <h2>{t('ui.capture.title')}</h2>
       <ul>
         <li><span aria-hidden="true">🍃 </span>{t('ui.capture.tip_single_leaf')}</li>
@@ -81,7 +131,7 @@ export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; field
         <li><span aria-hidden="true">✋ </span>{t('ui.capture.tip_steady_focus')}</li>
       </ul>
       <p>{t('ui.capture.camera_why')}</p>
-      <button onClick={() => setStep('capture')}>{t('common.next')}</button>
+      <button onClick={() => { setMessage(null); setStep('capture') }}>{t('common.next')}</button>
     </section>
   )
 
@@ -130,13 +180,13 @@ export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; field
     </section>
   )
 
-  if (step === 'question' && question?.type === 'question') return (
-    <section>
-      <p>{t('ui.question.frame', { n: question.question_number, total: 3 })}</p>
-      <h2>{t(question.text.key, question.text.params)}</h2>
-      <ul>{question.options.map((o) => <li key={o.option_id}>{t(o.label.key, o.label.params)}</li>)}</ul>
-    </section>
+  if (step === 'question' && caseId && next?.type === 'question') return (
+    <QuestionScreen key={next.question_id} lang={lang} caseId={caseId} question={next} prefer={prefer}
+      onNext={(n) => goTo(caseId, n)} onCaseGone={(e) => startOver(errorRef(e))} />
   )
 
-  return <section><p>{t('common.done')}</p></section>
+  if (step === 'diagnosis' && next?.type === 'diagnosis') return <DiagnosisScreen lang={lang} diagnosis={next} />
+  if (step === 'escalation' && next?.type === 'escalation') return <EscalationScreen lang={lang} escalation={next} />
+
+  return null
 }

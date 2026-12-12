@@ -31,24 +31,21 @@ const SCENARIOS = ['question', 'retake', 'escalate', 'diagnosis', 'improving', '
 const msg = (key, params = {}) => ({ key, params })
 
 // ---- fixed question script (keys from message_keys.yaml) -------------------
+// Every question also offers not_sure, as in knowledge/question_options.csv.
+const options = (topic, ids) => [
+  ...ids.map((o) => ({ option_id: o, label: msg(`opt.${topic}.${o}`), image_hint_url: null })),
+  { option_id: 'not_sure', label: msg('common.not_sure'), image_hint_url: null },
+]
 const QUESTIONS = [
   {
     question_id: 'q_lesion_shape',
     text: msg('q.lesion_shape'),
-    options: ['spindle', 'oval', 'streak'].map((o) => ({
-      option_id: o,
-      label: msg(`opt.lesion_shape.${o}`),
-      image_hint_url: null,
-    })),
+    options: options('lesion_shape', ['spindle', 'oval', 'streak']),
   },
   {
     question_id: 'q_spot_centre',
     text: msg('q.spot_centre'),
-    options: ['grey_centre', 'dark_uniform'].map((o) => ({
-      option_id: o,
-      label: msg(`opt.spot_centre.${o}`),
-      image_hint_url: null,
-    })),
+    options: options('spot_centre', ['grey_centre', 'dark_uniform']),
   },
 ]
 const TOP3 = [

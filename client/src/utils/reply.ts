@@ -6,7 +6,7 @@ export type Route =
   | { screen: 'diagnosis'; caseId: string }
   | { screen: 'escalation'; caseId: string }
 
-export function routeReply(r: DiagnoseResponse): Route {
+export function routeReply(r: Pick<DiagnoseResponse, 'case_id' | 'next'>): Route {
   switch (r.next.type) {
     case 'retake': return { screen: 'retake', caseId: r.case_id, reason: r.next.reason }
     case 'question': return { screen: 'question', caseId: r.case_id }
