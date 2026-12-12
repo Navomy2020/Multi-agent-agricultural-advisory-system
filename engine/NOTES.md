@@ -45,10 +45,12 @@ Not in C1: `growth_stage(ctx, EngineConfig)` from the contract (it uses `EngineC
 - `disease_classifier_v1/class_names.json`: the 10 class ids.
 - `training/splits.csv` (tracked): `image_id,label,variety,age,path,group_id,split`. 7035 train / 1512 val / 1514 test.
   The test split has the same class mix as train (every class within 0.1 percentage points).
-- `training/preds_test.csv` (untracked, written by `training/eval_onnx.py`): `image_id,label,path,pred,confidence,correct`.
-  It held only the top-1 class, not the full distribution, so the `P_train` correction could not be evaluated on it.
-  `eval_onnx.py` now takes `--save-probs` (with `--save-preds`) and adds one column `p_<class>` per class:
-  the full temperature-scaled softmax.
+- `training/preds_test.csv` (tracked, written by `training/eval_onnx.py --save-preds ... --save-probs`):
+  `image_id,label,path,pred,confidence,correct`, then one column `p_<class>` per class, in `class_names.json` order.
+  The `p_` columns are `softmax(logits / T)` with T = 0.589 **already applied**, the same as the server sends, so
+  `eval_c2.py` does not convert them. Checked 2026-12-12: re-running `model.onnx` on 11 test images matches the CSV
+  within 3e-8 with T (off by 0.05 to 0.25 without it), and the NLL over all 1514 rows is 0.1059, as in `metrics.json`
+  (it would be 0.191 with T removed).
 
 ### Step 2: `P_train`
 
@@ -150,7 +152,17 @@ Test images: 1514. Source: `training/preds_test.csv`. Context prior flat; OOD ru
 
 Predictions changed by the correction: **8 of 1514** (0.5%): 3 wrong → right, 5 right → wrong, 0 wrong → still wrong.
 
-Images the default OOD rule (max p_cnn < 0.4) would send to symptom-only: 2.
+Images the default OOD rule (max p_cnn < 0.4) would send to symptom-only: 2 of 1514 (0.13%).
+
+Images at or above 0.85 at the start (zero questions needed; added 2026-12-12):
+
+| Arm | Images | Share of test | Accuracy on these |
+|---|---:|---:|---:|
+| (a) CNN alone | 1461 | 96.50% | 0.9884 |
+| (b) CNN / P_train | 1463 | 96.63% | 0.9856 |
+
+The correction moves 11 images below 0.85 and 13 images above it. `start()` checks `p0`, so row (b) is the one that
+applies while the flag is on. Confident but wrong diagnoses (confirmed with no question asked): 17 in (a), 21 in (b).
 
 | Class | Test n | Test share | P_train | Acc (a) | Acc (b) | Δ |
 |---|---:|---:|---:|---:|---:|---:|
@@ -204,5 +216,7 @@ field-distributed images or a real `pi_ctx`. The flag stays ON (contract default
 Other numbers for C3/C4:
 - The default OOD rule (`max p_cnn < 0.40`) fires on only 2 of 1514 test images, so in practice A's `ood` flag does
   the OOD work, as ENGINE.md §7 predicted.
-- Not measured here (C4): how often the correction pushes a CNN-confident image below `confirm_threshold` and so adds
-  questions (ENGINE.md §3.2, consequence 1).
+- The correction pushes 11 CNN-confident images below `confirm_threshold` and so adds questions (ENGINE.md §3.2,
+  consequence 1), but lifts 13 others above it, so the net effect on the number of questions is close to zero.
+- These shares come from a test split that looks like the training data. Field photos will probably be less confident,
+  so expect more than 3.4% of real cases to need questions.
