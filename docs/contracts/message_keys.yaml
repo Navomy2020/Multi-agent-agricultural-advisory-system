@@ -1317,6 +1317,78 @@ dx.bacterial_leaf_blight:
   voice_ok: true
   notes: "Disease name for class bacterial_leaf_blight; source KAU-POP p.33-34"
 
+dx.bacterial_leaf_streak:
+  owner: B
+  en: "Bacterial Leaf Streak"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Disease name for class bacterial_leaf_streak; source KAU-POP p.34"
+
+dx.dead_heart:
+  owner: B
+  en: "Dead Heart (Stem Borer)"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Disease name for class dead_heart (rice stem borer damage); source KAU-POP p.26"
+
+dx.bacterial_panicle_blight:
+  owner: B
+  en: "Bacterial Panicle Blight"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Disease name for class bacterial_panicle_blight; not in KAU-POP 2016. Pathogen and plant part only from Mew et al. 2018, Rice diseases: Biology and selected management practices, IRRI, Part II Section 2 Chapter 4 (Grain diseases), section 1 Grain rot, p.1-2; the chapter also names B. gladioli and calls the disease grain rot outside the US (GAPS G19)"
+
+dx.downy_mildew:
+  owner: B
+  en: "Downy Mildew"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Disease name for class downy_mildew; not in KAU-POP 2016 rice chapter. Pathogen and plant part only from Mew et al. 2018, Rice diseases: Biology and selected management practices, IRRI, Fungal diseases Chapter 2 (Foliar diseases), section 2 Downy mildew, p.16. Develops at 15-25 C and occurs only in temperate rice environments (p.16); may be rare in Kerala (Member B's inference, Kerala is not named in the source) (GAPS G20)"
+
+plan.prev.dead_heart.collect_egg_masses:
+  owner: B
+  en: "Pick stem borer egg masses off the nursery seedlings. Keep them in the field in a polythene bag with small holes, so the helpful insects that hatch from them can reach the crop."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Preventive measure pv_dead_heart_01; KAU-POP p.26; bag method p.38"
+
+plan.prev.dead_heart.tolerant_variety:
+  owner: B
+  en: "Where stem borer comes every season, grow a variety that tolerates or resists it. Ask your agriculture officer which variety suits your area."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Preventive measure pv_dead_heart_02; KAU-POP p.26 (endemic areas); no variety named here"
+
+plan.prev.dead_heart.pheromone_traps:
+  owner: B
+  en: "Set up pheromone traps for the yellow stem borer, to watch for the moths and catch them. Ask your agriculture officer for traps and how many to use."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Preventive measure pv_dead_heart_03; KAU-POP p.28 Table 9, also p.38; trap numbers not given (GAPS G26)"
+
+plan.prev.dead_heart.check_threshold:
+  owner: B
+  en: "Check the field before you spray. Control is needed only when about 1 in 10 shoots have a dead centre, or you find 1 moth or 1 egg mass in a square metre. If you see many spiders and other natural enemies, spraying can wait."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Preventive measure pv_dead_heart_04; KAU-POP p.27 Table 8 (stages B and C) and note 2; the 2% white ear head threshold for flowering is not included"
+
 # ==============================================================================
 # SYMPTOM QUESTIONS AND OPTIONS (Owner: B)
 # ==============================================================================

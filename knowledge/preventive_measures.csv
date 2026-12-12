@@ -4,3 +4,7 @@ pv_blast_02,blast,plan.prev.blast.seed_treatment,KAU-POP p.14
 pv_bacterial_leaf_blight_01,bacterial_leaf_blight,plan.prev.bacterial_leaf_blight.bleaching_powder,KAU-POP p.34
 pv_bacterial_leaf_blight_02,bacterial_leaf_blight,plan.prev.bacterial_leaf_blight.seed_treatment,KAU-POP p.36
 pv_brown_spot_01,brown_spot,plan.prev.brown_spot.seed_treatment,KAU-POP p.36
+pv_dead_heart_01,dead_heart,plan.prev.dead_heart.collect_egg_masses,KAU-POP p.26
+pv_dead_heart_02,dead_heart,plan.prev.dead_heart.tolerant_variety,KAU-POP p.26
+pv_dead_heart_03,dead_heart,plan.prev.dead_heart.pheromone_traps,KAU-POP p.28
+pv_dead_heart_04,dead_heart,plan.prev.dead_heart.check_threshold,KAU-POP p.27

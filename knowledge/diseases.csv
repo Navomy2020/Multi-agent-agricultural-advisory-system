@@ -2,3 +2,7 @@ id,name_en,name_ml,pathogen,plant_part,pop_ref
 blast,Rice Blast,,Pyricularia grisea,leaf,KAU-POP p.32
 bacterial_leaf_blight,Bacterial Leaf Blight,,Xanthomonas oryzae pv. oryzae,leaf,KAU-POP p.33-34
 brown_spot,Brown Spot,,Helminthosporium oryzae,leaf,KAU-POP p.33
+bacterial_leaf_streak,Bacterial Leaf Streak,,Xanthomonas oryzae pv. oryzicola,leaf,KAU-POP p.34
+dead_heart,Dead Heart,,Scirpophaga incertulas,stem,KAU-POP p.26
+bacterial_panicle_blight,Bacterial Panicle Blight,,Burkholderia glumae,panicle,
+downy_mildew,Downy Mildew,,Sclerophthora macrospora,leaf,
