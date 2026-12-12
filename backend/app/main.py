@@ -1,15 +1,26 @@
 """Krishimitra Crop Health Agent API (skeleton)."""
 
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 import psycopg
 from fastapi import FastAPI
 
 from app.config import get_settings
+from app.ml.classifier import get_classifier
 
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Krishimitra Crop Health Agent")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Code before "yield" runs once, when the server starts."""
+    get_classifier()
+    yield
+
+
+app = FastAPI(title="Krishimitra Crop Health Agent", lifespan=lifespan)
 
 
 def database_is_up() -> bool:
