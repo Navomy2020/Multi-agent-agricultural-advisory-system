@@ -1,0 +1,249 @@
+// @vitest-environment jsdom
+// The real screens against the real mock server, on its own free port.
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+// @ts-expect-error -- plain JS module without types
+import { createMockServer } from '../../mock/server.mjs'
+import { loadCase } from '../utils/savedCase'
+import { render as text } from '../localization/renderer'
+import PhotoFlow from './PhotoFlow'
+
+vi.mock('../utils/image', () => ({             // jsdom has no canvas
+  compressImage: async (f: File) => f,
+  PhotoTooLargeError: class extends Error {},
+}))
+
+const FIELD = '7b1e2f90-1c3d-4e5f-8a9b-0c1d2e3f4a5b'
+const realFetch = globalThis.fetch
+const realOpen = XMLHttpRequest.prototype.open
+let server: { listen: (p: number, cb: () => void) => void; close: () => void; address: () => { port: number } }
+let base = ''
+let answers: { question_id: string; option_id: string }[] = []   // every POST /health/answer that was tried
+type Fault = (send: () => Promise<Response>) => Promise<Response>
+let faults: Record<string, Fault[]> = {}                          // path prefix -> next faults to apply
+
+const offline: Fault = () => Promise.reject(new TypeError('Failed to fetch'))
+const replyLost: Fault = async (send) => { await send(); throw new TypeError('Failed to fetch') }
+const reply = (status: number, body: unknown): Fault => async () => new Response(JSON.stringify(body), { status })
+
+beforeAll(async () => {
+  server = createMockServer()
+  await new Promise<void>((r) => server.listen(0, r))
+  base = `http://127.0.0.1:${server.address().port}`
+  URL.createObjectURL = () => 'blob:test'
+  URL.revokeObjectURL = () => {}
+  XMLHttpRequest.prototype.open = function (method: string, url: string | URL) {
+    realOpen.call(this, method, String(url).replace(/^\/api/, base), true)
+  }
+})
+afterAll(() => { XMLHttpRequest.prototype.open = realOpen; server.close() })
+
+beforeEach(async () => {
+  localStorage.clear()
+  answers = []
+  faults = {}
+  await realFetch(`${base}/__mock/reset`, { method: 'POST' })
+  vi.stubGlobal('fetch', (url: string, init: RequestInit = {}) => {
+    const path = url.replace(/^\/api/, '')
+    if (path === '/health/answer') answers.push(JSON.parse(String(init.body)))
+    const send = () => realFetch(base + path, { method: init.method, headers: init.headers, body: init.body })
+    const fault = Object.entries(faults).find(([p, f]) => path.startsWith(p) && f.length)?.[1].shift()
+    return fault ? fault(send) : send()
+  })
+})
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers() })
+
+const open = () => render(<PhotoFlow lang="en" fieldId={FIELD} />)
+const button = (key: string) => screen.findByRole<HTMLButtonElement>('button', { name: text(key) })
+const tap = async (key: string) => { fireEvent.click(await button(key)) }
+const heading = (name: string) => screen.findByRole('heading', { name })
+const pressed = async (key: string) => (await button(key)).getAttribute('aria-pressed')
+const Q1 = text('q.lesion_shape')
+const Q2 = text('q.spot_centre')
+
+async function photoToQ1() {
+  const view = open()
+  await tap('common.next')
+  const input = view.container.querySelector('input[type=file]')!
+  fireEvent.change(input, { target: { files: [new File(['x'], 'leaf.jpg', { type: 'image/jpeg' })] } })
+  await waitFor(async () => expect((await button('ui.capture.analyze_btn')).disabled).toBe(false))
+  await tap('ui.capture.analyze_btn')
+  await heading(Q1)
+  return view
+}
+const answer = async (key: string) => { await tap(key); await tap('common.next') }
+const reopen = () => { cleanup(); open() }
+
+describe('choosing', () => {
+  it('shows the frame, the pictures and a separate Not sure button', async () => {
+    const { container } = await photoToQ1()
+    expect(screen.getByText('Question 1 of 3')).toBeTruthy()
+    expect(container.querySelectorAll('.question-grid button')).toHaveLength(3)
+    expect((await button('common.not_sure')).closest('.question-grid')).toBeNull()
+  })
+
+  it('a tap only highlights, and can be changed before Next', async () => {
+    await photoToQ1()
+    expect((await button('common.next')).disabled).toBe(true)
+    await tap('opt.lesion_shape.oval')
+    await tap('opt.lesion_shape.spindle')
+    expect(await pressed('opt.lesion_shape.oval')).toBe('false')
+    expect(await pressed('opt.lesion_shape.spindle')).toBe('true')
+    expect(answers).toHaveLength(0)
+    await tap('common.next')
+    await heading(Q2)
+    expect(answers.map((a) => a.option_id)).toEqual(['spindle'])
+  })
+
+  it('while waiting: spinner, everything locked, a double tap sends once', async () => {
+    await photoToQ1()
+    let release = () => {}
+    faults['/health/answer'] = [(send) => new Promise((r) => { release = () => r(send()) })]
+    await tap('opt.lesion_shape.spindle')
+    const next = await button('common.next')
+    act(() => { next.click(); next.click() })
+    expect(screen.getByRole('status')).toBeTruthy()
+    expect((await button('opt.lesion_shape.oval')).disabled).toBe(true)
+    release()
+    await heading(Q2)
+    expect(answers).toHaveLength(1)
+  })
+})
+
+describe('each reply type', () => {
+  it('photo -> q1 -> q2 -> diagnosis', async () => {
+    await photoToQ1()
+    await answer('opt.lesion_shape.spindle')
+    await heading(Q2)
+    expect(screen.getByText('Question 2 of 3')).toBeTruthy()
+    expect((await button('common.next')).disabled).toBe(true)
+    await answer('common.not_sure')
+    await heading('Likely condition: Rice Blast')
+    expect(answers.map((a) => [a.question_id, a.option_id])).toEqual([
+      ['q_lesion_shape', 'spindle'], ['q_spot_centre', 'not_sure'],
+    ])
+  })
+
+  it('escalation', async () => {
+    await photoToQ1()
+    faults['/health/answer'] = [reply(200, {
+      type: 'escalation', reason: { key: 'esc.reason.low_confidence' }, kcc_number: '1800-180-1551',
+    })]
+    await answer('opt.lesion_shape.streak')
+    await heading(text('esc.title'))
+    expect(screen.getByText(text('esc.reason.low_confidence'))).toBeTruthy()
+    expect(screen.getByRole('link').getAttribute('href')).toBe('tel:1800-180-1551')
+    expect(loadCase()).toBeNull()
+  })
+
+  it('a diagnosis that is not confirmed is not called likely', async () => {
+    await photoToQ1()
+    faults['/health/answer'] = [reply(200, {
+      type: 'diagnosis', disease_id: 'blast', posterior: 0.5, confirmed: false, name: { key: 'dx.blast' },
+    })]
+    await answer('opt.lesion_shape.oval')
+    await heading('Rice Blast')
+  })
+
+  it('retake goes back to the camera with the reason', async () => {
+    await photoToQ1()
+    faults['/health/answer'] = [reply(200, { type: 'retake', reason: { key: 'gate.blurry' }, requested_part: null })]
+    await answer('opt.lesion_shape.oval')
+    expect((await screen.findByRole('alert')).textContent).toBe(text('gate.blurry'))
+    await button('ui.capture.take_photo_btn')
+  })
+})
+
+describe('errors', () => {
+  it('network error: the answer stays chosen and locked, and retry sends the same one', async () => {
+    await photoToQ1()
+    faults['/health/answer'] = [offline, offline]
+    await answer('opt.lesion_shape.oval')
+    await tap('common.retry')
+    await waitFor(() => expect(answers).toHaveLength(2))
+    expect((await screen.findByRole('alert')).textContent).toBe(text('err.network.server_error'))
+    expect(await pressed('opt.lesion_shape.oval')).toBe('true')
+    expect((await button('opt.lesion_shape.spindle')).disabled).toBe(true)
+    await tap('common.retry')
+    await heading(Q2)
+    expect(answers.map((a) => a.option_id)).toEqual(['oval', 'oval', 'oval'])
+  })
+
+  it('no reply at all: times out with the timeout text', async () => {
+    await photoToQ1()
+    await tap('opt.lesion_shape.oval')
+    const next = await button('common.next')
+    vi.stubGlobal('fetch', (_: string, init: RequestInit) => new Promise((_r, reject) => {
+      init.signal!.addEventListener('abort', () => reject(new Error('aborted')))
+    }))
+    vi.useFakeTimers()
+    fireEvent.click(next)
+    await act(() => vi.advanceTimersByTimeAsync(20000))
+    expect(screen.getByRole('alert').textContent).toBe(text('err.network.timeout'))
+  })
+
+  it.each([
+    ['q1, continues with q2', false],
+    ['the last question, continues with the diagnosis', true],
+  ])('answer arrived but the reply was lost on %s', async (_name, last) => {
+    await photoToQ1()
+    if (last) { await answer('opt.lesion_shape.spindle'); await heading(Q2) }
+    faults['/health/answer'] = [replyLost]
+    await answer(last ? 'opt.spot_centre.grey_centre' : 'opt.lesion_shape.spindle')
+    await tap('common.retry')
+    await heading(last ? 'Likely condition: Rice Blast' : Q2)
+  })
+
+  it('answer refused by the server: shows why and lets the farmer choose again', async () => {
+    await photoToQ1()
+    faults['/health/answer'] = [reply(422, { error_code: 'VALIDATION_ERROR', message: { key: 'err.validation' } })]
+    await answer('opt.lesion_shape.oval')
+    expect((await screen.findByRole('alert')).textContent).toBe(text('err.validation'))
+    await answer('opt.lesion_shape.spindle')
+    await heading(Q2)
+  })
+})
+
+describe('resume', () => {
+  it('reopens on the same question, then finishes', async () => {
+    await photoToQ1()
+    await answer('opt.lesion_shape.spindle')
+    await heading(Q2)
+    reopen()
+    await heading(Q2)
+    expect(screen.getByText('Question 2 of 3')).toBeTruthy()
+    await answer('opt.spot_centre.grey_centre')
+    await heading('Likely condition: Rice Blast')
+  })
+
+  it('an unsent answer is still chosen after reopening, but is not sent by itself', async () => {
+    await photoToQ1()
+    faults['/health/answer'] = [offline]
+    await answer('opt.lesion_shape.oval')
+    await button('common.retry')
+    reopen()
+    await heading(Q1)
+    expect(await pressed('opt.lesion_shape.oval')).toBe('true')
+    expect(answers).toHaveLength(1)
+    await tap('common.next')
+    await heading(Q2)
+    expect(answers[1].option_id).toBe('oval')
+  })
+
+  it('offline: offers retry and keeps the case', async () => {
+    await photoToQ1()
+    faults['/health/cases/'] = [offline]
+    reopen()
+    await tap('common.retry')
+    await heading(Q1)
+  })
+
+  it('case no longer exists: says so and starts from the photo screen', async () => {
+    await photoToQ1()
+    await realFetch(`${base}/__mock/reset`, { method: 'POST' })
+    reopen()
+    expect((await screen.findByRole('alert')).textContent).toBe(text('err.not_found'))
+    await heading(text('ui.capture.title'))
+    expect(loadCase()).toBeNull()
+  })
+})

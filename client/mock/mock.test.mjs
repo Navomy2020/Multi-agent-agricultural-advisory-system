@@ -112,6 +112,14 @@ describe('unhappy paths', () => {
     expect(again.body.state).toBe('ASKING')
   })
 
+  it('every question offers not_sure and accepts it as an answer', async () => {
+    const d = await diagnose()
+    expect(d.body.next.options.at(-1)).toMatchObject({ option_id: 'not_sure', label: { key: 'common.not_sure' } })
+    const q2 = await answer(d.body.case_id, 'q_lesion_shape', 'not_sure')
+    expect(q2.body.options.at(-1).option_id).toBe('not_sure')
+    expect((await answer(d.body.case_id, 'q_spot_centre', 'not_sure')).body.type).toBe('diagnosis')
+  })
+
   it('escalation: Prefer example=escalate, answers then return 409, /escalate works', async () => {
     const d = await diagnose({}, 'example=escalate')
     expect(d.body.state).toBe('ESCALATED')

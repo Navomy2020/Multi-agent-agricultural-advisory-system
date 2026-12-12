@@ -8,12 +8,8 @@ const prefer = new URLSearchParams(window.location.search).get('prefer') ?? unde
 export default function App() {
   const [lang, setLang] = useState<Lang>('ml')
   const [online, setOnline] = useState(navigator.onLine)
-  const [status, setStatus] = useState('loading...')
 
   useEffect(() => {
-    fetch('/api/healthz')
-      .then(r => setStatus(r.ok ? 'mock server OK' : 'mock server not reachable'))
-      .catch(() => setStatus('mock server not reachable'))
     const on = () => setOnline(true)
     const off = () => setOnline(false)
     window.addEventListener('online', on)
@@ -28,7 +24,6 @@ export default function App() {
         {safeRender(lang === 'ml' ? 'ui.language.option_en' : 'ui.language.option_ml', {}, lang)}
       </button>
       <h1>{safeRender('ui.language.title', {}, lang)}</h1>
-      <p>{status}</p>
 
       <PhotoFlow lang={lang} fieldId={DEV_FIELD} prefer={prefer} />
     </div>

@@ -17,8 +17,8 @@ npm test            # renderer tests and mock tests
 **Happy path** (one `case_id` all the way):
 
 1. `POST /health/diagnose` (multipart: `field_id`, 1 to 3 `photos`) gives question 1 (`q_lesion_shape`).
-2. `POST /health/answer` with `option_id` `spindle`, `oval` or `streak` gives question 2 (`q_spot_centre`).
-3. `POST /health/answer` with `grey_centre` or `dark_uniform` gives the diagnosis (`blast`, confirmed).
+2. `POST /health/answer` with `option_id` `spindle`, `oval`, `streak` or `not_sure` gives question 2 (`q_spot_centre`).
+3. `POST /health/answer` with `grey_centre`, `dark_uniform` or `not_sure` gives the diagnosis (`blast`, confirmed).
 4. `POST /health/plan/{case_id}` issues the plan; `GET /health/plan/{case_id}` returns it.
 5. `POST /health/followup` (multipart) then `POST /health/escalate`.
 
