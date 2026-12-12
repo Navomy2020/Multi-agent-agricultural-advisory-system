@@ -39,7 +39,7 @@ q.lesion_shape:
   ml_status: empty
   params: {}
   voice_ok: true
-  notes: "Question q_lesion_shape; separates blast and brown_spot; KAU-POP p.32-33"
+  notes: "Question q_lesion_shape; separates blast and brown_spot; KAU-POP p.32-33. CHANGED 2026-12-12 (B3): existing question, option blotch added so that it also separates tungro from blast (IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58). Tungro leaves may have no marks at all, then the farmer answers not_sure. Photo needed: close-up of four leaves: eye-shaped spot pointed at both ends, small oval spot, thin narrow lines, uneven rusty patch"
 
 opt.lesion_shape.spindle:
   owner: B
@@ -68,6 +68,15 @@ opt.lesion_shape.streak:
   voice_ok: true
   notes: "Option streak; not described for blast or brown spot, KAU-POP p.33 lists narrow brown spot separately"
 
+opt.lesion_shape.blotch:
+  owner: B
+  en: "Uneven rust-coloured patches with no regular shape"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option blotch, ADDED 2026-12-12 to an existing question; tungro, old leaves may show irregularly shaped rusty-coloured blotches, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58"
+
 q.spot_centre:
   owner: B
   en: "Look closely at one spot. What does the middle of it look like?"
@@ -75,7 +84,7 @@ q.spot_centre:
   ml_status: empty
   params: {}
   voice_ok: true
-  notes: "Question q_spot_centre; weak discriminator, both diseases can show a grey centre; EXPERT REVIEW REQUIRED"
+  notes: "Question q_spot_centre; KAU-POP p.32-33. CHANGED 2026-12-12 (B3): existing question, option pale_all added so that it also separates downy_mildew from brown_spot and blast (IRRI Fungus Chapter 2 (Foliar diseases) p.16, p.18). Still weak for blast against brown_spot, both can show a grey centre; EXPERT REVIEW REQUIRED. Photo needed: close-up of three leaf spots side by side: grey middle with brown edge, dark brown all over, whitish or pale yellow all over"
 
 opt.spot_centre.grey_centre:
   owner: B
@@ -94,6 +103,15 @@ opt.spot_centre.dark_uniform:
   params: {}
   voice_ok: true
   notes: "Option dark_uniform; KAU-POP p.33"
+
+opt.spot_centre.pale_all:
+  owner: B
+  en: "The spot is whitish or pale yellow all over"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option pale_all, ADDED 2026-12-12 to an existing question; downy mildew, whitish to yellowish spots or patches, IRRI Fungus Chapter 2 (Foliar diseases) p.16 and p.18. Photo needed: close-up of a leaf with whitish to pale yellow spots, no brown edge"
 
 q.lesion_location:
   owner: B
@@ -285,3 +303,255 @@ plan.prev.dead_heart.check_threshold:
   params: {}
   voice_ok: true
   notes: "Preventive measure pv_dead_heart_04; KAU-POP p.27 Table 8 (stages B and C) and note 2; the 2% white ear head threshold for flowering is not included"
+
+# ==============================================================================
+# DAY 4 / B2: hispa, tungro, normal (Owner: B)
+# ==============================================================================
+dx.hispa:
+  owner: B
+  en: "Rice Hispa"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Disease name for class hispa (rice hispa beetle damage); source KAU-POP p.30"
+
+dx.tungro:
+  owner: B
+  en: "Rice Tungro"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Disease name for class tungro; virus name from KAU-POP p.8, threshold p.27. plant_part = hill is an INFERENCE from the threshold wording (1 affected hill per square metre, p.27), not a symptom description in POP, which has no tungro symptoms. IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58-59 describes symptoms on the whole plant (stunting, fewer tillers, leaves, panicles) (GAPS G29)"
+
+dx.normal:
+  owner: B
+  en: "Healthy Leaf"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Display name for class normal (no disease); same text as the placeholder in message_keys.yaml"
+
+plan.prev.hispa.check_threshold:
+  owner: B
+  en: "Check the field often while the crop is young. If you find 2 hispa beetles or 2 damaged leaves on one hill, ask your agriculture officer what to do."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Preventive measure pv_hispa_01; KAU-POP p.27 Table 8 (stages B and C); early stages are more susceptible, p.30. POP gives no control measure for hispa, so the farmer is sent to the officer (GAPS G32)"
+
+plan.prev.tungro.resistant_variety:
+  owner: B
+  en: "Grow a variety that resists tungro, such as Kanakom. Ask your agriculture officer which variety suits your area."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Preventive measure pv_tungro_01; KAU-POP p.8 Table 3: Kanakom (MO 11) is resistant to rice tungro virus. Also in Table 3: Jayathi is resistant to green leaf hopper (p.8), Sampada is tolerant to RTD (p.10)"
+
+plan.prev.tungro.check_threshold:
+  owner: B
+  en: "Check the field when the plants are making new shoots. If you find 1 hill with tungro in a square metre, ask your agriculture officer what to do."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Preventive measure pv_tungro_02; KAU-POP p.27 Table 8 (stage C, mid tillering). The green leaf hopper numbers are not given here (GAPS G33)"
+
+# ==============================================================================
+# DAY 4 / B3: symptom questions for the top confused pairs (Owner: B)
+# Every question also has the option not_sure, with the label common.not_sure (Member D).
+# image_hint_url takes only a URL or empty, so the photo needed is described in the notes.
+# IRRI page numbers restart in each chapter, so the notes name the chapter.
+# ==============================================================================
+q.leaf_underside:
+  owner: B
+  en: "Turn the leaf over. Do you see white or grey fluff on the underside?"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Question q_leaf_underside; separates downy_mildew from brown_spot and blast; IRRI Fungus Chapter 2 (Foliar diseases) p.16. The source says the fluff is seen only at times, so a no is weak evidence. Photo needed: close-up of the underside of a leaf with white to grey fluffy growth"
+
+opt.leaf_underside.fluff:
+  owner: B
+  en: "Yes, there is white or grey fluff"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option fluff; downy mildew, IRRI Fungus Chapter 2 (Foliar diseases) p.16"
+
+opt.leaf_underside.no_fluff:
+  owner: B
+  en: "No, there is no fluff"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option no_fluff; fluff under the leaf is not described for blast (KAU-POP p.32) or brown spot (KAU-POP p.33)"
+
+q.grain_head:
+  owner: B
+  en: "Look at the grain heads. Are they bending down, or standing straight up?"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Question q_grain_head; separates bacterial_panicle_blight from normal; IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2. Only useful once the grains are filling; healthy bending is implied by the source wording (erect instead of bending). Photo needed: two grain heads side by side, one bending down with full grains, one standing straight up"
+
+opt.grain_head.bending:
+  owner: B
+  en: "Bending down"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option bending; healthy heads, implied by IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2"
+
+opt.grain_head.upright:
+  owner: B
+  en: "Standing straight up"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option upright; infected heads stay erect because the grains lose weight, IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2"
+
+opt.grain_head.no_grain_yet:
+  owner: B
+  en: "There are no grain heads yet, or the grains are not filling yet"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option no_grain_yet; the crop is too young for this question"
+
+q.husk_colour:
+  owner: B
+  en: "Look closely at a few grain husks. Do they have two colours, with a brown line in between?"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Question q_husk_colour; separates bacterial_panicle_blight from normal; IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2: a brown margin between the infected and healthy parts of the grain is a diagnostic feature. Photo needed: close-up of rice grains, discoloured at the bottom, with a brown line between the discoloured and the healthy part"
+
+opt.husk_colour.two_colours:
+  owner: B
+  en: "Yes, two colours with a brown line"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option two_colours; the colour change starts from the base of the husk, IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2"
+
+opt.husk_colour.one_colour:
+  owner: B
+  en: "No, the husk is one colour"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option one_colour; healthy husks, implied by IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2"
+
+q.white_marks:
+  owner: B
+  en: "Do you see white marks on the leaf?"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Question q_white_marks; separates hispa from normal; KAU-POP p.30. Photo needed: close-up of a leaf with short white lines, and one with white patches"
+
+opt.white_marks.white_lines:
+  owner: B
+  en: "Yes, short white lines"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option white_lines; feeding scars of the adult beetles, KAU-POP p.30"
+
+opt.white_marks.white_patches:
+  owner: B
+  en: "Yes, white patches"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option white_patches; white blotches where the grubs mine the leaf, KAU-POP p.30"
+
+opt.white_marks.none:
+  owner: B
+  en: "No white marks"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option none; healthy leaf"
+
+q.leaf_colour:
+  owner: B
+  en: "What colour is most of the affected leaf?"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Question q_leaf_colour; separates tungro from blast and normal; IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58-59. Replaces the placeholder in message_keys.yaml, same question text and option ids. Milder on tolerant varieties and on plants infected late (p.59). Yellowing has other causes too, such as a severe leaf hopper attack (KAU-POP p.30). Photo needed: a yellow-orange leaf next to a green leaf, the colour starting from the leaf tip"
+
+opt.leaf_colour.yellow_orange:
+  owner: B
+  en: "Yellow or orange"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option yellow_orange; tungro, yellow or yellow-orange, starting from the leaf tip, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58; mostly orange in indica varieties, p.59"
+
+opt.leaf_colour.brown:
+  owner: B
+  en: "Brown or dried up"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option brown; blast, spots with a brown margin join together and the leaves dry up, KAU-POP p.32. The placeholder text was Dark brown spots; changed because this question asks about the whole leaf"
+
+opt.leaf_colour.green:
+  owner: B
+  en: "Mostly green"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option green; healthy leaf, or a leaf with only a few spots"
+
+q.plant_height:
+  owner: B
+  en: "Are the affected plants shorter than the healthy plants around them?"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Question q_plant_height; separates tungro from blast and normal; IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58-59. Height loss is large when young plants are infected and small when infected late (p.59), so same_height does not rule tungro out. Photo needed: a short yellowish hill next to a hill of normal height"
+
+opt.plant_height.shorter:
+  owner: B
+  en: "Yes, clearly shorter"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option shorter; tungro, stunting, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58"
+
+opt.plant_height.same_height:
+  owner: B
+  en: "No, about the same height"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option same_height; stunting is not described for blast in KAU-POP p.32"

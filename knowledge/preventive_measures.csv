@@ -8,3 +8,6 @@ pv_dead_heart_01,dead_heart,plan.prev.dead_heart.collect_egg_masses,KAU-POP p.26
 pv_dead_heart_02,dead_heart,plan.prev.dead_heart.tolerant_variety,KAU-POP p.26
 pv_dead_heart_03,dead_heart,plan.prev.dead_heart.pheromone_traps,KAU-POP p.28
 pv_dead_heart_04,dead_heart,plan.prev.dead_heart.check_threshold,KAU-POP p.27
+pv_hispa_01,hispa,plan.prev.hispa.check_threshold,KAU-POP p.27
+pv_tungro_01,tungro,plan.prev.tungro.resistant_variety,KAU-POP p.8
+pv_tungro_02,tungro,plan.prev.tungro.check_threshold,KAU-POP p.27
