@@ -10,6 +10,8 @@ from fastapi import FastAPI
 from app.config import get_settings
 from app.ml.classifier import get_classifier
 
+# Without this, Python hides our INFO messages (such as the classifier's energy score).
+logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
