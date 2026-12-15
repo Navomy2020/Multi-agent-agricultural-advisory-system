@@ -2,6 +2,7 @@
 
 import io
 import json
+import logging
 
 import numpy as np
 import onnxruntime as ort
@@ -11,7 +12,15 @@ from PIL import Image
 
 from app.config import REPO_ROOT
 from app.main import app
-from app.ml.classifier import Classifier, InvalidImageError, get_classifier
+from app.ml.classifier import (
+    MAX_IMAGE_BYTES,
+    Classifier,
+    CorruptImageError,
+    ImageTooLargeError,
+    ImageTooSmallError,
+    InvalidImageError,
+    get_classifier,
+)
 
 MODEL_DIR = REPO_ROOT / "disease_classifier_v1"
 EXIF_ORIENTATION = 274  # number of the EXIF "orientation" tag
@@ -94,9 +103,49 @@ def test_sideways_photo_with_exif_gives_same_result(
     assert not np.allclose(without_exif.logits, upright.logits, atol=1e-2)
 
 
-@pytest.mark.parametrize("kind", ["empty", "not_an_image", "cut_off_jpeg"])
-def test_corrupt_image_raises_clear_error(classifier: Classifier, photo: Image.Image, kind: str) -> None:
+def test_energy_is_returned_and_logged(
+    classifier: Classifier, photo: Image.Image, caplog: pytest.LogCaptureFixture
+) -> None:
+    with caplog.at_level(logging.INFO, logger="app.ml.classifier"):
+        p = classifier.predict(to_bytes(photo))
+    t = classifier.temperature
+
+    assert p.energy == pytest.approx(-t * np.log(np.exp(p.logits.astype(np.float64) / t).sum()))
+    assert f"energy={p.energy:.3f}" in caplog.text
+
+
+@pytest.mark.parametrize("data", [b"", b"hello, I am a text file"])
+def test_non_image_file(classifier: Classifier, data: bytes) -> None:
+    with pytest.raises(InvalidImageError, match="not a readable image") as error:
+        classifier.predict(data)
+    assert error.type is InvalidImageError  # not one of the more specific errors
+
+
+def test_corrupt_jpeg(classifier: Classifier, photo: Image.Image) -> None:
     jpeg = to_bytes(photo, "JPEG")
-    data = {"empty": b"", "not_an_image": b"hello", "cut_off_jpeg": jpeg[: len(jpeg) // 2]}[kind]
-    with pytest.raises(InvalidImageError, match="not a readable image"):
+    with pytest.raises(CorruptImageError, match="damaged or incomplete"):
+        classifier.predict(jpeg[: len(jpeg) // 2])
+
+
+def test_tiny_image(classifier: Classifier, photo: Image.Image) -> None:
+    classifier.predict(to_bytes(photo.resize((384, 384))))  # the smallest allowed size
+    with pytest.raises(ImageTooSmallError, match="383 x 640"):
+        classifier.predict(to_bytes(photo.resize((383, 640))))
+
+
+def test_too_many_bytes(classifier: Classifier, photo: Image.Image) -> None:
+    png = to_bytes(photo)
+    # Bytes after the end of a PNG are ignored, so only the file size makes the difference.
+    classifier.predict(png.ljust(MAX_IMAGE_BYTES, b"\0"))
+    with pytest.raises(ImageTooLargeError, match="larger than 5 MB"):
+        classifier.predict(png.ljust(MAX_IMAGE_BYTES + 1, b"\0"))
+
+
+# 100 million pixels is over our limit; from 179 million Pillow itself refuses to open the file.
+@pytest.mark.parametrize("side", [10_000, 14_000])
+@pytest.mark.filterwarnings("ignore::PIL.Image.DecompressionBombWarning")
+def test_too_many_pixels_in_a_small_file(classifier: Classifier, side: int) -> None:
+    data = to_bytes(Image.new("1", (side, side)))
+    assert len(data) < MAX_IMAGE_BYTES
+    with pytest.raises(ImageTooLargeError, match="too many pixels"):
         classifier.predict(data)
