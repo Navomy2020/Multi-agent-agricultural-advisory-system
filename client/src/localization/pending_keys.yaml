@@ -1,0 +1,163 @@
+# PENDING - to be merged into docs/contracts/message_keys.yaml by the contract owner, then delete this file
+#
+# Same format as the contract file. The renderer uses an entry here only where the
+# contract has nothing: a key that is missing, or a key whose Malayalam is empty.
+# All Malayalam is a draft and needs a native speaker's review.
+
+# --- New keys (Owner: D) ------------------------------------------------------
+# PROPOSED words and ranges, for Member C to agree (src/utils/confidence.ts).
+dx.confidence.very_likely:
+  owner: D
+  en: "Very likely"
+  ml: "വളരെ സാധ്യതയുണ്ട്"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "PROPOSED: posterior >= 0.85 (confirm_threshold in ENGINE.md) and confirmed"
+
+dx.confidence.likely:
+  owner: D
+  en: "Likely"
+  ml: "സാധ്യതയുണ്ട്"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "PROPOSED: posterior 0.60 to below 0.85"
+
+dx.confidence.possible:
+  owner: D
+  en: "Possible"
+  ml: "ആയിരിക്കാം"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "PROPOSED: posterior below 0.60"
+
+dx.result.title:
+  owner: D
+  en: "Result of the leaf check"
+  ml: "ഇല പരിശോധനയുടെ ഫലം"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Small line above the disease name"
+
+dx.details_unavailable:
+  owner: D
+  en: "More details are not available yet. Please ask your agriculture officer or the Kisan Call Centre."
+  ml: "കൂടുതൽ വിവരങ്ങൾ ഇപ്പോൾ ലഭ്യമല്ല. ദയവായി കൃഷി ഓഫീസറോടോ കിസാൻ കോൾ സെന്ററിലോ ചോദിക്കുക."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Shown in place of a disease description until Member B supplies one with a source"
+
+esc.not_sure_title:
+  owner: D
+  en: "We are not sure"
+  ml: "ഞങ്ങൾക്ക് ഉറപ്പില്ല"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Heading of the escalated result"
+
+esc.next_step:
+  owner: D
+  en: "Call the Kisan Call Centre or ask your agriculture officer."
+  ml: "കിസാൻ കോൾ സെന്ററിൽ വിളിക്കുക അല്ലെങ്കിൽ കൃഷി ഓഫീസറോട് ചോദിക്കുക."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "What to do next. No farming advice here"
+
+esc.kcc_hours:
+  owner: D
+  en: "Open 6 AM to 10 PM"
+  ml: "രാവിലെ 6 മുതൽ രാത്രി 10 വരെ"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Kisan Call Centre hours per https://mkisan.gov.in/Home/AboutKCC"
+
+plan.placeholder.title:
+  owner: D
+  en: "Treatment plan"
+  ml: "ചികിത്സാ പദ്ധതി"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Placeholder plan screen; remove with the real plan screen"
+
+plan.placeholder.body:
+  owner: D
+  en: "The care plan is not ready yet. Ask your agriculture officer or call {phone} (open 6 AM to 10 PM)."
+  ml: "പരിചരണ പദ്ധതി ഇതുവരെ തയ്യാറായിട്ടില്ല. കൃഷി ഓഫീസറോട് ചോദിക്കുക അല്ലെങ്കിൽ {phone} എന്ന നമ്പറിൽ വിളിക്കുക (രാവിലെ 6 മുതൽ രാത്രി 10 വരെ)."
+  ml_status: draft
+  params:
+    phone: phone
+  voice_ok: true
+  notes: "Placeholder plan screen; remove with the real plan screen"
+
+err.text_unavailable:
+  owner: D
+  en: "This text cannot be shown right now."
+  ml: "ഈ വിവരം ഇപ്പോൾ കാണിക്കാൻ കഴിയുന്നില്ല."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Shown for an unknown key or a bad parameter; the key itself goes only to the log"
+
+# --- Member B's keys, copied unchanged from docs/contracts/message_keys_b.yaml ---
+dx.hispa:
+  owner: B
+  en: "Rice Hispa"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Disease name for class hispa (rice hispa beetle damage); source KAU-POP p.30"
+
+dx.tungro:
+  owner: B
+  en: "Rice Tungro"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Disease name for class tungro; full source note in message_keys_b.yaml"
+
+# --- Malayalam for keys already in the contract, where it is empty (Owner: D) ----
+ui.diagnosis.view_plan_btn:
+  owner: D
+  en: "View treatment plan"
+  ml: "ചികിത്സാ പദ്ധതി കാണുക"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Navigate to Screen 9"
+
+esc.reason.low_confidence:
+  owner: D
+  en: "The symptoms are not clear enough for an automatic match."
+  ml: "ലക്ഷണങ്ങൾ സ്വയം തിരിച്ചറിയാൻ വേണ്ടത്ര വ്യക്തമല്ല."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Maps to EscalateReason low_confidence"
+
+esc.reason.no_separating_question:
+  owner: D
+  en: "More field inspection is needed to tell these conditions apart."
+  ml: "ഇവ തമ്മിൽ തിരിച്ചറിയാൻ പാടത്ത് കൂടുതൽ പരിശോധന ആവശ്യമാണ്."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Maps to EscalateReason no_separating_question"
+
+esc.reason.ood:
+  owner: D
+  en: "This leaf condition is outside the patterns this app can confirm."
+  ml: "ഇലയുടെ ഈ അവസ്ഥ ഈ ആപ്പിന് ഉറപ്പിക്കാൻ കഴിയുന്നവയിൽ പെടുന്നില്ല."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Maps to EscalateReason ood"

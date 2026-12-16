@@ -1,9 +1,22 @@
 import { load } from 'js-yaml'
 import raw from './message_keys.yaml?raw'
+import pendingRaw from './pending_keys.yaml?raw'
 
 export type Lang = 'en' | 'ml'
 type Entry = { en: string; ml?: string; params?: Record<string, string> }
-const catalog = load(raw) as Record<string, Entry>
+type Catalog = Record<string, Entry>
+
+/** The contract always wins. Pending entries only add missing keys and missing Malayalam. */
+export function mergeCatalogs(contract: Catalog, pending: Catalog): Catalog {
+  const merged = { ...contract }
+  for (const [key, entry] of Object.entries(pending)) {
+    if (!Object.hasOwn(contract, key)) merged[key] = entry
+    else if (!contract[key].ml) merged[key] = { ...contract[key], ml: entry.ml }
+  }
+  return merged
+}
+
+const catalog = mergeCatalogs(load(raw) as Catalog, load(pendingRaw) as Catalog)
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
@@ -35,17 +48,24 @@ function formatDecimal(value: string | number, decimals: number): string {
   return text.includes('.') ? text.replace(/\.?0+$/, '') : text
 }
 
+function formatInt(value: string | number): string {
+  const n = Number(value)
+  if (value === '' || !Number.isSafeInteger(n)) throw new MessageError(`Not a whole number: ${value}`)
+  return String(n)
+}
+
 /** Turns one param into text, using the type declared in message_keys.yaml. */
 function formatParam(type: string | undefined, value: string | number, lang: Lang): string {
   const text = String(value)
   const decimals = /^decimal\((\d+)\)$/.exec(type ?? '')
   if (decimals) return formatDecimal(value, Number(decimals[1]))
   switch (type) {
+    case 'int': return formatInt(value)
     case 'date': return formatDate(text, lang)
     case 'unit_key': return render(text, {}, lang)
     case 'disease_key': return isRawId(text) ? render(text.startsWith('dx.') ? text : `dx.${text}`, {}, lang) : text
     case 'text_key': return isRawId(text) ? render(text, {}, lang) : text
-    default: return text   // int, phone, and product_name, which is never translated
+    default: return text   // phone, and product_name, which is never translated
   }
 }
 
@@ -65,6 +85,7 @@ export function render(
   })
 }
 
+/** For screens: never throws and never shows a key. The key goes only to the log. */
 export function safeRender(
   key: string,
   params: Record<string, string | number> = {},
@@ -74,6 +95,6 @@ export function safeRender(
     return render(key, params, lang)
   } catch (e) {
     console.error(e)
-    return render('err.network.server_error', {}, lang)
+    return render('err.text_unavailable', {}, lang)
   }
 }

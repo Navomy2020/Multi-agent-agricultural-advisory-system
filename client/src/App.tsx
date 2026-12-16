@@ -18,7 +18,7 @@ export default function App() {
   }, [])
 
   return (
-    <div style={{ padding: 16, fontFamily: "'Noto Sans Malayalam', sans-serif" }}>
+    <div style={{ padding: 16 }}>
       {!online && <div>{safeRender('err.offline.banner', {}, lang)}</div>}
       <button onClick={() => setLang(lang === 'ml' ? 'en' : 'ml')}>
         {safeRender(lang === 'ml' ? 'ui.language.option_en' : 'ui.language.option_ml', {}, lang)}
