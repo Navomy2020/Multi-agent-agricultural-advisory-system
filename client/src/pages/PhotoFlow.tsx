@@ -6,10 +6,10 @@ import { errorRef, routeReply } from '../utils/reply'
 import { isCaseGone } from '../utils/questionFlow'
 import { clearCase, loadCase, saveCase } from '../utils/savedCase'
 import QuestionScreen from './QuestionScreen'
-import { DiagnosisScreen, EscalationScreen } from './ResultScreens'
+import { DiagnosisScreen, EscalationScreen, PlanPlaceholder } from './ResultScreens'
 
 type Photo = { id: number; file: File; url: string }
-type Step = 'resuming' | 'tips' | 'capture' | 'sending' | 'failed' | 'retake' | 'question' | 'diagnosis' | 'escalation'
+type Step = 'resuming' | 'tips' | 'capture' | 'sending' | 'failed' | 'retake' | 'question' | 'diagnosis' | 'plan' | 'escalation'
 const MAX_PHOTOS = 3
 
 export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; fieldId: string; prefer?: string }) {
@@ -185,8 +185,13 @@ export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; field
       onNext={(n) => goTo(caseId, n)} onCaseGone={(e) => startOver(errorRef(e))} />
   )
 
-  if (step === 'diagnosis' && next?.type === 'diagnosis') return <DiagnosisScreen lang={lang} diagnosis={next} />
-  if (step === 'escalation' && next?.type === 'escalation') return <EscalationScreen lang={lang} escalation={next} />
+  if (step === 'diagnosis' && next?.type === 'diagnosis') return (
+    <DiagnosisScreen lang={lang} diagnosis={next} onSeePlan={() => setStep('plan')} />
+  )
+  if (step === 'plan') return <PlanPlaceholder lang={lang} onBack={() => setStep('diagnosis')} />
+  if (step === 'escalation' && next?.type === 'escalation') return (
+    <EscalationScreen lang={lang} escalation={next} onNewScan={() => { clearPhotos(); startOver(null) }} />
+  )
 
   return null
 }

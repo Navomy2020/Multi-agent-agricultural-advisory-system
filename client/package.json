@@ -16,6 +16,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/noto-sans-malayalam": "5.3.1",
     "js-yaml": "^5.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

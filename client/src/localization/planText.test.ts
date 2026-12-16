@@ -4,7 +4,7 @@ import plan from '../../../docs/contracts/plan_sample_blast.json'
 import { MessageError, render, safeRender, type Lang } from './renderer'
 
 type Ref = { key: string; params?: Record<string, string | number> }
-const SAFE = render('err.network.server_error')
+const SAFE = render('err.text_unavailable')
 const RAW_KEY = /\b[a-z0-9_]+\.[a-z][a-z0-9_]*\b|[{}]/
 
 /** Every text the plan screen shows for the sample. */

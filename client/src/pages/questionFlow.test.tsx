@@ -118,7 +118,7 @@ describe('each reply type', () => {
     expect(screen.getByText('Question 2 of 3')).toBeTruthy()
     expect((await button('common.next')).disabled).toBe(true)
     await answer('common.not_sure')
-    await heading('Likely condition: Rice Blast')
+    await heading('Rice Blast')
     expect(answers.map((a) => [a.question_id, a.option_id])).toEqual([
       ['q_lesion_shape', 'spindle'], ['q_spot_centre', 'not_sure'],
     ])
@@ -130,19 +130,51 @@ describe('each reply type', () => {
       type: 'escalation', reason: { key: 'esc.reason.low_confidence' }, kcc_number: '1800-180-1551',
     })]
     await answer('opt.lesion_shape.streak')
-    await heading(text('esc.title'))
+    await heading(text('esc.not_sure_title'))
     expect(screen.getByText(text('esc.reason.low_confidence'))).toBeTruthy()
-    expect(screen.getByRole('link').getAttribute('href')).toBe('tel:1800-180-1551')
+    expect(screen.getByRole('link').getAttribute('href')).toBe('tel:18001801551')
     expect(loadCase()).toBeNull()
   })
 
-  it('a diagnosis that is not confirmed is not called likely', async () => {
+  it('a diagnosis that is not confirmed is only called possible', async () => {
     await photoToQ1()
     faults['/health/answer'] = [reply(200, {
       type: 'diagnosis', disease_id: 'blast', posterior: 0.5, confirmed: false, name: { key: 'dx.blast' },
     })]
     await answer('opt.lesion_shape.oval')
     await heading('Rice Blast')
+    expect(screen.getByText('Possible')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: text('ui.diagnosis.view_plan_btn') })).toBeNull()
+  })
+
+  it('last answer -> result -> treatment plan placeholder -> back', async () => {
+    await photoToQ1()
+    await answer('opt.lesion_shape.spindle')
+    await heading(Q2)
+    await answer('opt.spot_centre.grey_centre')
+    await heading('Rice Blast')
+    await tap('ui.diagnosis.view_plan_btn')
+    await heading(text('plan.placeholder.title'))
+    expect(screen.getByText(text('plan.placeholder.body', { phone: '1800-180-1551' }))).toBeTruthy()
+    await tap('common.back')
+    await heading('Rice Blast')
+  })
+
+  it('after an escalation a new photo check on the same field is accepted', async () => {
+    const view = render(<PhotoFlow lang="en" fieldId={FIELD} prefer="example=escalate" />)
+    const sendPhoto = async () => {
+      await tap('common.next')
+      expect(view.container.querySelectorAll('img')).toHaveLength(0)   // the old photos are gone
+      const input = view.container.querySelector('input[type=file]')!
+      fireEvent.change(input, { target: { files: [new File(['x'], 'leaf.jpg', { type: 'image/jpeg' })] } })
+      await waitFor(async () => expect((await button('ui.capture.analyze_btn')).disabled).toBe(false))
+      await tap('ui.capture.analyze_btn')
+    }
+    await sendPhoto()
+    await tap('ui.diagnosis.new_scan_btn')
+    view.rerender(<PhotoFlow lang="en" fieldId={FIELD} />)
+    await sendPhoto()
+    await heading(Q1)
   })
 
   it('retake goes back to the camera with the reason', async () => {
@@ -191,7 +223,7 @@ describe('errors', () => {
     faults['/health/answer'] = [replyLost]
     await answer(last ? 'opt.spot_centre.grey_centre' : 'opt.lesion_shape.spindle')
     await tap('common.retry')
-    await heading(last ? 'Likely condition: Rice Blast' : Q2)
+    await heading(last ? 'Rice Blast' : Q2)
   })
 
   it('answer refused by the server: shows why and lets the farmer choose again', async () => {
@@ -213,7 +245,7 @@ describe('resume', () => {
     await heading(Q2)
     expect(screen.getByText('Question 2 of 3')).toBeTruthy()
     await answer('opt.spot_centre.grey_centre')
-    await heading('Likely condition: Rice Blast')
+    await heading('Rice Blast')
   })
 
   it('an unsent answer is still chosen after reopening, but is not sent by itself', async () => {

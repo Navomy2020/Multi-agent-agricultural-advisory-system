@@ -7,6 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,woff2}'] },   // woff2: the Malayalam font works offline
       manifest: {
         name: 'Krishimitra',
         short_name: 'Krishimitra',
