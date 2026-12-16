@@ -278,3 +278,292 @@ Still open:
 1. The repo offers `not_sure` only if the CSV has rows for it. OPEN_QUESTIONS.md C3 proposes that B writes none; then
    answering `not_sure` raises `InvalidOption`. B and C need to agree.
 2. The seed script and A's Postgres repo must use the same `not_sure` rule, or their numbers will differ from these.
+
+## B4 review - Day 5
+
+Reviewed 2026-12-16: B's draft `knowledge/likelihoods.csv`, read from branch `feat/knowledge-b4-likelihoods`
+(the same file is already in this branch through PR #10). B's file and the engine rules were not changed.
+Every number below comes from `engine/scripts/review_b4.py`:
+
+```
+git show feat/knowledge-b4-likelihoods:knowledge/likelihoods.csv > <scratch>/b4.csv
+py -3.11 engine/scripts/review_b4.py --likelihoods <scratch>/b4.csv
+```
+
+**For the contract owner.** Please add this line to `docs/contracts/ENGINE.md` (not edited here):
+
+> Input probabilities already include temperature scaling (applied once, in the server).
+
+### Main results
+
+1. The table loads with 0 errors and is complete.
+2. `not_sure` is neutral with the engine rule, but not with the `seed.py` rule.
+3. Counting source rows only, **1 of 45 pairs** is separated, and none of the top 5 confused pairs.
+   Counting every row, all 45 are separated.
+4. G41 is real: it changed the top-1 in 3 of 50 test cases, and moved one class by up to 0.289.
+
+### Load errors for B
+
+None. 300 rows = 10 classes x 8 questions x their options. No missing, duplicate or unknown ids, no bad levels, no
+empty `pop_ref` or `evidence_note`. All 80 (class, question) sums are 1 (largest error 2.2e-16).
+
+Not errors, but B should know:
+
+- `reviewed_by` is empty in all 300 rows.
+- What the rows rest on: 31 source text, 108 NOT DESCRIBED, 102 RULE, 59 JUDGMENT. Source rows per class: tungro 6,
+  blast 5, bacterial_leaf_blight 4, brown_spot 4, bacterial_leaf_streak 3, bacterial_panicle_blight 3, downy_mildew 3,
+  hispa 2, dead_heart 1, normal 0.
+- A (class, question) pair with no rows at all would load silently as uniform (ENGINE.md §9), so the script checks for it.
+
+### `not_sure`
+
+(a) = engine rule, fixed at 1/n. (b) = normalised with the other options, as `app/knowledge/seed.py` does.
+"Largest change" is the biggest move of any class on the 5 preview images after one `not_sure`.
+
+| question | (a) P(not_sure) | (a) largest change | (b) P(not_sure) | (b) max / min | (b) classes it favours | (b) largest change |
+|---|---|---|---|---|---|---|
+| q_spot_centre | 0.2500 to 0.2500 | 2.2e-16 | 0.200 to 0.667 | 3.33x | bacterial_leaf_blight, bacterial_panicle_blight, dead_heart, hispa, normal, tungro | 0.196 (blast, 101170.jpg) |
+| q_leaf_underside | 0.3333 to 0.3333 | 2.2e-16 | 0.240 to 0.316 | 1.32x | bacterial_leaf_blight, bacterial_leaf_streak, bacterial_panicle_blight, blast, brown_spot, dead_heart, hispa, tungro | 0.062 (normal, 108638.jpg) |
+| q_grain_head | 0.2500 to 0.2500 | 2.2e-16 | 0.240 to 0.667 | 2.78x | dead_heart, downy_mildew, tungro | 0.173 (tungro, 107273.jpg) |
+| q_husk_colour | 0.3333 to 0.3333 | 2.2e-16 | 0.240 to 0.316 | 1.32x | bacterial_leaf_blight, bacterial_leaf_streak, blast, brown_spot, dead_heart, downy_mildew, hispa, tungro | 0.050 (normal, 107273.jpg) |
+| q_white_marks | 0.2500 to 0.2500 | 2.2e-16 | 0.194 to 0.316 | 1.63x | bacterial_leaf_streak | 0.060 (normal, 108638.jpg) |
+| q_leaf_colour | 0.2500 to 0.2500 | 2.2e-16 | 0.200 to 0.316 | 1.58x | brown_spot | 0.058 (normal, 108638.jpg) |
+| q_plant_height | 0.3333 to 0.3333 | 2.2e-16 | 0.240 to 0.316 | 1.32x | bacterial_leaf_blight, bacterial_leaf_streak, bacterial_panicle_blight, blast, brown_spot, dead_heart, hispa | 0.062 (normal, 108638.jpg) |
+| q_lesion_shape | 0.2000 to 0.2000 | 2.2e-16 | 0.188 to 0.600 | 3.20x | bacterial_panicle_blight, dead_heart, downy_mildew, normal | 0.155 (normal, 107273.jpg) |
+
+- (a) never changes the posterior (2.2e-16 is rounding).
+- (b) does, although B gave `not_sure` the same level everywhere: the other options have different totals per class.
+  It favours the classes whose other options have low levels, by up to 3.33x on one question.
+
+All 8 questions answered `not_sure` (an illustration; a real case has at most 3 questions):
+
+| image | true | start | (a) after 8 x not_sure | (b) after 8 x not_sure |
+|---|---|---|---|---|
+| 101170.jpg | tungro | blast 0.432, hispa 0.158, bacterial_leaf_streak 0.157 | blast 0.432, hispa 0.158, bacterial_leaf_streak 0.157 | tungro 0.216, downy_mildew 0.200, hispa 0.176 |
+| 102498.jpg | downy_mildew | brown_spot 0.998, tungro 0.001, hispa 0.001 | brown_spot 0.998, tungro 0.001, hispa 0.001 | brown_spot 0.987, tungro 0.008, dead_heart 0.003 |
+| 108638.jpg | bacterial_panicle_blight | bacterial_panicle_blight 0.463, normal 0.425, downy_mildew 0.040 | bacterial_panicle_blight 0.463, normal 0.425, downy_mildew 0.040 | bacterial_panicle_blight 0.649, normal 0.204, dead_heart 0.072 |
+| 101385.jpg | blast | downy_mildew 0.935, blast 0.051, bacterial_panicle_blight 0.007 | downy_mildew 0.935, blast 0.051, bacterial_panicle_blight 0.007 | downy_mildew 0.980, bacterial_panicle_blight 0.010, blast 0.006 |
+| 107273.jpg | normal | tungro 0.682, normal 0.264, brown_spot 0.035 | tungro 0.682, normal 0.264, brown_spot 0.035 | tungro 0.877, normal 0.100, brown_spot 0.007 |
+
+With (b), image 101170 changes its top-1 from blast to tungro without any evidence. The database `p` column is filled by
+`seed.py`, so a Postgres repo that reads it would behave like (b). `seed.py` and the engine must use one rule.
+
+### Separation of the top 5 confused pairs
+
+"Separates" = the levels of the same option differ by at least 2 steps (rarely < sometimes < often < always).
+Strict = both levels rest on source rows (no NOT DESCRIBED, RULE or JUDGMENT).
+
+(a) Strict:
+
+| pair (A / B) | best question | option | level A | level B | separates? | both described, different answers |
+|---|---|---|---|---|---|---|
+| tungro / blast | none | - | - | - | no | q_leaf_colour |
+| downy_mildew / brown_spot | none | - | - | - | no | q_spot_centre |
+| bacterial_panicle_blight / normal | none | - | - | - | no | none |
+| downy_mildew / blast | q_spot_centre | pale_all | often | sometimes | no | q_spot_centre |
+| normal / tungro | none | - | - | - | no | none |
+
+(b) Loose (any row). Ties at the same step difference go to the option with more source rows:
+
+| pair (A / B) | best question | option | level A | level B | separates? |
+|---|---|---|---|---|---|
+| tungro / blast | q_lesion_shape | spindle | rarely (NOT DESCRIBED) | always (SOURCE) | yes |
+| downy_mildew / brown_spot | q_lesion_shape | oval | rarely (NOT DESCRIBED) | always (SOURCE) | yes |
+| bacterial_panicle_blight / normal | q_husk_colour | two_colours | always (SOURCE) | rarely (RULE) | yes |
+| downy_mildew / blast | q_lesion_shape | spindle | rarely (NOT DESCRIBED) | always (SOURCE) | yes |
+| normal / tungro | q_plant_height | shorter | rarely (RULE) | often (SOURCE) | yes |
+
+In all five, one of the two sides is not a source row: the source gives the sign for one class and does not mention it for the other.
+
+### Missing questions
+
+(a) **Strict: 44 of 45 pairs have no separating question.** Only bacterial_leaf_streak / tungro passes
+(q_lesion_shape `streak`, always vs sometimes).
+
+(b) **Loose: none missing.** Two pairs pass only through a question where dead_heart is `rarely` on every option (G41), so
+they are weak: bacterial_leaf_blight / dead_heart and brown_spot / dead_heart.
+
+**How to read the strict list.** New questions alone cannot clear it. The sources say what a disease looks like, and almost
+never what it does *not* look like: only 1 of the 31 source rows is a `rarely` (panicle blight, heads not bending). So even
+spindle against oval for blast / brown_spot fails. With JUDGMENT rows also allowed, 13 pairs pass and 32 are missing.
+`normal` has no source rows, so its 9 pairs can never pass until a source or an expert describes a healthy plant (G37).
+
+In 9 pairs the sources give *each* disease its own, different typical answer (a source row at `often` or `always`) to the
+same question. These have the best support after the one strict pair, and need only an expert's yes:
+
+- bacterial_leaf_blight / blast: q_leaf_colour, q_lesion_shape
+- bacterial_leaf_blight / brown_spot: q_lesion_shape
+- bacterial_leaf_streak / blast: q_lesion_shape
+- bacterial_leaf_streak / brown_spot: q_lesion_shape
+- blast / brown_spot: q_spot_centre, q_lesion_shape
+- blast / dead_heart: q_leaf_colour
+- blast / downy_mildew: q_spot_centre
+- blast / tungro: q_leaf_colour
+- brown_spot / downy_mildew: q_spot_centre
+
+#### Message for Sulfa (B): what the sources say you can see
+
+POP = `pop2016.pdf`, FUNGUS = `Fungus Chapter 2--Foliar Diseases.pdf`, GRAIN = `Part II Section-2 Chapter4.pdf`,
+VIRUS = `irri_virus_leafhopper_borne.pdf`, all in `sources/`. Pages are printed page numbers (POP: PDF page = printed + 8).
+Rows 1 to 5 are the top confused pairs. For the two bacterial leaf diseases only POP was available (G40).
+
+| # | Pair | What the sources say you can see |
+|---:|---|---|
+| 1 | tungro / blast | Tungro: yellow to orange leaves, shorter plants, fewer shoots (VIRUS p.58). Blast: pointed spots with a grey middle and brown edge (POP p.32). |
+| 2 | downy_mildew / brown_spot | Downy mildew: whitish spots or patches, sometimes fluff under the leaf, twisted leaves (FUNGUS p.16). Brown spot: small oval dark brown spots (POP p.33), with a pale halo (FUNGUS p.3). |
+| 3 | bacterial_panicle_blight / normal | Panicle blight: heads stay upright, and a brown line divides the sick and healthy part of the grain (GRAIN p.2). Healthy: only implied, because the heads stay upright "instead of bending" (GRAIN p.2). |
+| 4 | downy_mildew / blast | Downy mildew: whitish patches, fluff at times, twisted leaves and heads (FUNGUS p.16). Blast: pointed spots with a brown edge (POP p.32, FUNGUS p.48). A young blast spot can also be a small whitish dot (FUNGUS p.48). |
+| 5 | normal / tungro | Tungro: shorter plants, yellow to orange leaves (VIRUS p.58). Healthy: not described. |
+| 6 | bacterial_leaf_blight / bacterial_leaf_streak | Leaf blight: stripes with wavy edges, from the leaf tip down along the margins. Leaf streak: narrow see-through lines between the veins (both POP p.34). |
+| 7 | bacterial_leaf_blight / bacterial_panicle_blight | Leaf blight: long stripes along the leaf margins (POP p.34). Panicle blight: damage on the grains, and leaf spots of only 1 to 5 mm (GRAIN p.2). |
+| 8 | bacterial_leaf_blight / blast | Leaf blight: long wavy-edged stripes from the tip (POP p.34). Blast: separate pointed spots with a grey middle (POP p.32). |
+| 9 | bacterial_leaf_blight / brown_spot | Leaf blight: long wavy-edged stripes (POP p.34). Brown spot: small separate oval spots (POP p.33). |
+| 10 | bacterial_leaf_blight / dead_heart | Leaf blight: yellowing runs from the leaf tip along the margins; a cut plant base gives white milky ooze in water (POP p.34). Dead heart: only the middle shoot is yellow and dead, and it pulls out easily (POP p.26). |
+| 11 | bacterial_leaf_blight / downy_mildew | Leaf blight: yellow to straw stripes along the margins (POP p.34). Downy mildew: whitish patches, twisted leaves (FUNGUS p.16). |
+| 12 | bacterial_leaf_blight / hispa | Leaf blight: long yellow to straw stripes (POP p.34). Hispa: short white lines and white blotches (POP p.30). |
+| 13 | bacterial_leaf_blight / normal | Leaf blight: yellow to straw stripes from the tip (POP p.34). Healthy: not described. |
+| 14 | bacterial_leaf_blight / tungro | Both turn yellow from the leaf tip. Leaf blight: along the margins, with wavy edges, and milky ooze (POP p.34). Tungro: shorter plants, fewer shoots (VIRUS p.58). |
+| 15 | bacterial_leaf_streak / bacterial_panicle_blight | Leaf streak: narrow lines between the veins (POP p.34). Panicle blight: damage on the grains, small tan leaf spots (GRAIN p.2). |
+| 16 | bacterial_leaf_streak / blast | Leaf streak: narrow lines between the veins (POP p.34). Blast: pointed spots with a grey middle (POP p.32). |
+| 17 | bacterial_leaf_streak / brown_spot | Leaf streak: narrow lines between the veins (POP p.34). Brown spot: small oval spots (POP p.33). |
+| 18 | bacterial_leaf_streak / dead_heart | Leaf streak: lines on the leaf (POP p.34). Dead heart: middle shoot dead and yellow, pulls out easily (POP p.26). |
+| 19 | bacterial_leaf_streak / downy_mildew | Both can show whitish patches. Leaf streak: they start as narrow brownish yellow lines (POP p.34). Downy mildew: spots or patches on new leaves, fluff at times, twisted leaves (FUNGUS p.16). |
+| 20 | bacterial_leaf_streak / hispa | Leaf streak: lines are brownish yellow and see-through, between the veins (POP p.34). Hispa: lines are short and white (POP p.30). |
+| 21 | bacterial_leaf_streak / normal | Leaf streak: narrow brownish yellow lines (POP p.34). Healthy: not described. |
+| 22 | bacterial_panicle_blight / blast | Panicle blight: heads stay upright, brown line on the grain (GRAIN p.2). Blast: dark rotten neck that breaks (POP p.32); heads fall over (FUNGUS p.50). |
+| 23 | bacterial_panicle_blight / brown_spot | Panicle blight: two-colour grain with a brown line (GRAIN p.2). Brown spot: black oval spots on the husk, or the whole grain black and velvety (POP p.33). |
+| 24 | bacterial_panicle_blight / dead_heart | Panicle blight: damage on single grains (GRAIN p.2). Stem borer at the ear stage: the whole head is white and empty, and pulls out easily (POP p.26). |
+| 25 | bacterial_panicle_blight / downy_mildew | Panicle blight: heads upright, two-colour grain (GRAIN p.2). Downy mildew: heads twisted, smaller, only partly out (FUNGUS p.16). |
+| 26 | bacterial_panicle_blight / hispa | Panicle blight: grain damage (GRAIN p.2). Hispa: white lines and blotches on the leaf (POP p.30). |
+| 27 | bacterial_panicle_blight / tungro | Panicle blight: heads upright, two-colour grain (GRAIN p.2). Tungro: short, late heads, often not fully out; shorter yellow plants (VIRUS p.58). |
+| 28 | blast / brown_spot | Blast: long spots, pointed at both ends (POP p.32, FUNGUS p.48). Brown spot: oval spots (POP p.33, FUNGUS p.3). The grey middle does not help, both can have it. |
+| 29 | blast / dead_heart | Blast: pointed spots on the leaves (POP p.32). Dead heart: middle shoot dead and yellow, pulls out easily (POP p.26). |
+| 30 | blast / hispa | Blast: pointed spots with a brown edge (POP p.32). Hispa: short white lines and white blotches (POP p.30). |
+| 31 | blast / normal | Blast: pointed spots with a grey middle (POP p.32). Healthy: not described. |
+| 32 | brown_spot / dead_heart | Brown spot: oval dark brown spots on the leaf (POP p.33). Dead heart: middle shoot dead and yellow, pulls out easily (POP p.26). |
+| 33 | brown_spot / hispa | Brown spot: oval dark brown spots (POP p.33). Hispa: short white lines and white blotches (POP p.30). |
+| 34 | brown_spot / normal | Brown spot: oval dark brown spots (POP p.33). Healthy: not described. |
+| 35 | brown_spot / tungro | Brown spot: oval dark brown spots (POP p.33). Tungro: shorter plants, yellow to orange leaves from the tip, uneven rusty blotches on old leaves (VIRUS p.58). |
+| 36 | dead_heart / downy_mildew | Dead heart: only the middle shoot is yellow, pulls out easily (POP p.26). Downy mildew: whitish patches, twisted leaves (FUNGUS p.16), extra shoots (FUNGUS p.18). |
+| 37 | dead_heart / hispa | Dead heart: middle shoot dead and yellow (POP p.26). Hispa: white lines and blotches on the leaf (POP p.30). |
+| 38 | dead_heart / normal | Dead heart: middle shoot dead and yellow, pulls out easily (POP p.26). Healthy: not described. |
+| 39 | dead_heart / tungro | Dead heart: only the middle shoot is yellow, pulls out easily (POP p.26). Tungro: leaves yellow from the tip down, whole plant shorter (VIRUS p.58). |
+| 40 | downy_mildew / hispa | Both have white patches. Downy mildew: fluff under the leaf at times, twisted leaves (FUNGUS p.16). Hispa: also short white lines (POP p.30). |
+| 41 | downy_mildew / normal | Downy mildew: whitish patches, twisted leaves and heads (FUNGUS p.16). Healthy: not described. |
+| 42 | downy_mildew / tungro | Both are short and yellow. Downy mildew: **more** shoots than usual (FUNGUS p.18), whitish patches, twisted heads (FUNGUS p.16). Tungro: **fewer** shoots (VIRUS p.58). |
+| 43 | hispa / normal | Hispa: short white lines and white blotches (POP p.30). Healthy: not described. |
+| 44 | hispa / tungro | Hispa: white lines and blotches (POP p.30). Tungro: yellow to orange leaves, shorter plants (VIRUS p.58). |
+
+Signs in the sources that no current question asks about, most useful first:
+
+1. **Does the middle shoot pull out easily?** Dead heart: yes (POP p.26). It has only 1 source row today, and this would also
+   give the two weak pairs above a real sign to ask about.
+2. **More or fewer shoots than usual?** Downy mildew more (FUNGUS p.18), tungro fewer (VIRUS p.58). Both sides are
+   described, and q_leaf_colour and q_plant_height cannot separate these two (G39).
+3. **What does the grain head look like?** Twisted and partly out (downy mildew, FUNGUS p.16); short and often not fully out
+   (tungro, VIRUS p.58); all white and empty (stem borer, POP p.26); neck dark and broken (blast, POP p.32). Only useful after heading.
+4. **Where does the yellow start?** Middle shoot (dead heart, POP p.26); leaf tip, then down the leaf (tungro, VIRUS p.58);
+   leaf tip, then along the margins (leaf blight, POP p.34).
+
+### Preview: one simulated answer
+
+Not C3: the question is fixed, not chosen by information gain. Images = the first misclassified test image of each top pair,
+in file order. Start = `initial_posterior` (P_train correction on, flat context, T not applied again).
+The true answer is the typical option of the true class; the wrong answer is the typical option of the class the CNN chose.
+The question is the pair's best loose question for which both classes have one typical option, so it can differ from the table
+above. "wrong, then k true" adds true answers to the pair's next questions, up to the limit of 3.
+
+| image | true class | case | answer | top-3 | P(true class) |
+|---|---|---|---|---|---|
+| 101170.jpg | tungro | start | - | blast 0.432, hispa 0.158, bacterial_leaf_streak 0.157 | 0.068 |
+|  |  | true answer | q_leaf_colour = yellow_orange | downy_mildew 0.304, tungro 0.234, brown_spot 0.173 | 0.234 |
+|  |  | wrong answer | q_leaf_colour = brown | blast 0.877, hispa 0.036, bacterial_leaf_streak 0.036 | 0.011 |
+|  |  | not_sure | q_leaf_colour = not_sure | blast 0.432, hispa 0.158, bacterial_leaf_streak 0.157 | 0.068 |
+|  |  | wrong, then 1 true | q_plant_height = shorter | blast 0.730, downy_mildew 0.107, tungro 0.082 | 0.082 |
+| 102498.jpg | downy_mildew | start | - | brown_spot 0.998, tungro 0.001, hispa 0.001 | 0.000 |
+|  |  | true answer | q_spot_centre = pale_all | brown_spot 0.985, tungro 0.008, hispa 0.004 | 0.000 |
+|  |  | wrong answer | q_spot_centre = dark_uniform | brown_spot 0.999, tungro 0.001, hispa 0.000 | 0.000 |
+|  |  | not_sure | q_spot_centre = not_sure | brown_spot 0.998, tungro 0.001, hispa 0.001 | 0.000 |
+|  |  | wrong, then 1 true | q_white_marks = white_patches | brown_spot 0.997, hispa 0.002, tungro 0.001 | 0.000 |
+|  |  | wrong, then 2 true | q_plant_height = shorter | brown_spot 0.991, tungro 0.006, hispa 0.002 | 0.000 |
+| 108638.jpg | bacterial_panicle_blight | start | - | bacterial_panicle_blight 0.463, normal 0.425, downy_mildew 0.040 | 0.463 |
+|  |  | true answer | q_husk_colour = two_colours | bacterial_panicle_blight 0.934, normal 0.048, downy_mildew 0.007 | 0.934 |
+|  |  | wrong answer | q_husk_colour = one_colour | normal 0.760, downy_mildew 0.069, bacterial_panicle_blight 0.046 | 0.046 |
+|  |  | not_sure | q_husk_colour = not_sure | bacterial_panicle_blight 0.463, normal 0.425, downy_mildew 0.040 | 0.463 |
+|  |  | wrong, then 1 true | q_grain_head = upright | normal 0.375, bacterial_panicle_blight 0.273, downy_mildew 0.217 | 0.273 |
+| 101385.jpg | blast | start | - | downy_mildew 0.935, blast 0.051, bacterial_panicle_blight 0.007 | 0.051 |
+|  |  | true answer | q_leaf_colour = brown | downy_mildew 0.597, blast 0.391, bacterial_panicle_blight 0.006 | 0.391 |
+|  |  | wrong answer | q_leaf_colour = yellow_orange | downy_mildew 0.993, blast 0.005, bacterial_panicle_blight 0.001 | 0.005 |
+|  |  | not_sure | q_leaf_colour = not_sure | downy_mildew 0.935, blast 0.051, bacterial_panicle_blight 0.007 | 0.051 |
+|  |  | wrong, then 1 true | q_white_marks = none | downy_mildew 0.924, blast 0.050, bacterial_panicle_blight 0.010 | 0.050 |
+|  |  | wrong, then 2 true | q_spot_centre = grey_centre | downy_mildew 0.665, blast 0.254, bacterial_panicle_blight 0.034 | 0.254 |
+| 107273.jpg | normal | start | - | tungro 0.682, normal 0.264, brown_spot 0.035 | 0.264 |
+|  |  | true answer | q_plant_height = same_height | normal 0.475, tungro 0.432, brown_spot 0.062 | 0.475 |
+|  |  | wrong answer | q_plant_height = shorter | tungro 0.961, normal 0.029, brown_spot 0.006 | 0.029 |
+|  |  | not_sure | q_plant_height = not_sure | tungro 0.682, normal 0.264, brown_spot 0.035 | 0.264 |
+|  |  | wrong, then 1 true | q_leaf_colour = green | tungro 0.906, normal 0.079, brown_spot 0.008 | 0.079 |
+
+- **Direction is right**: the true answer raises the true class in all 5 images, the wrong answer lowers it, and `not_sure`
+  changes nothing.
+- **One true answer** puts the true class on top in 2 of 5 (108638, where it already was, and 107273).
+- **No recovery after a wrong answer**: the true class is not on top in any of the 5, even after the follow-up answers shown.
+- **Two images would never get a question**: 102498 (brown_spot 0.998) and 101385 (downy_mildew 0.935) start above the 0.85
+  confirm threshold, so `start()` would confirm the wrong disease. No likelihood table can fix that.
+- **101170**: the true answer lifts downy_mildew above tungro, because B gave both the same q_leaf_colour levels (G39).
+
+### G41: `rarely` on every option
+
+B's numbers are confirmed: q_grain_head `upright` is 0.25 for tungro, dead_heart and downy_mildew, 0.0395 for blast and
+normal, 0.4737 for bacterial_panicle_blight. The 13 pairs are the same ones.
+
+The sources say nothing about these pairs, so the answer should leave the class at its start probability. The table shows how
+far it moves instead, over the 5 images and all real options (start -> after the answer, image, option).
+
+| class | question | P per option | change in odds | largest rise | largest fall |
+|---|---|---|---|---|---|
+| bacterial_leaf_blight | q_spot_centre | 0.250 | 0.41x to 6.26x | +0.001 (0.000 -> 0.002, 101385.jpg, dark_uniform) | -0.001 (0.009 -> 0.008, 108638.jpg, pale_all) |
+| bacterial_panicle_blight | q_spot_centre | 0.250 | 0.40x to 6.26x | +0.022 (0.007 -> 0.030, 101385.jpg, dark_uniform) | -0.032 (0.463 -> 0.431, 108638.jpg, pale_all) |
+| bacterial_panicle_blight | q_lesion_shape | 0.200 | 0.29x to 5.24x | +0.030 (0.018 -> 0.048, 101170.jpg, blotch) | -0.038 (0.463 -> 0.425, 108638.jpg, streak) |
+| dead_heart | q_spot_centre | 0.250 | 0.41x to 6.26x | +0.002 (0.006 -> 0.007, 101170.jpg, dark_uniform) | -0.001 (0.014 -> 0.013, 108638.jpg, pale_all) |
+| dead_heart | q_grain_head | 0.250 | 0.53x to 6.28x | +0.011 (0.006 -> 0.017, 101170.jpg, upright) | -0.002 (0.006 -> 0.003, 101170.jpg, bending) |
+| dead_heart | q_lesion_shape | 0.200 | 0.29x to 5.24x | +0.009 (0.006 -> 0.014, 101170.jpg, blotch) | -0.002 (0.006 -> 0.004, 101170.jpg, spindle) |
+| downy_mildew | q_grain_head | 0.250 | 0.53x to 6.28x | +0.182 (0.088 -> 0.270, 101170.jpg, upright) | -0.040 (0.935 -> 0.895, 101385.jpg, bending) |
+| downy_mildew | q_lesion_shape | 0.200 | 0.29x to 5.24x | +0.142 (0.088 -> 0.230, 101170.jpg, blotch) | -0.075 (0.935 -> 0.861, 101385.jpg, spindle) |
+| hispa | q_spot_centre | 0.250 | 0.41x to 6.27x | +0.043 (0.158 -> 0.201, 101170.jpg, dark_uniform) | -0.023 (0.158 -> 0.135, 101170.jpg, pale_all) |
+| normal | q_spot_centre | 0.250 | 0.41x to 6.26x | +0.019 (0.425 -> 0.444, 108638.jpg, grey_centre) | -0.029 (0.425 -> 0.396, 108638.jpg, pale_all) |
+| normal | q_lesion_shape | 0.200 | 0.29x to 5.24x | +0.289 (0.264 -> 0.553, 107273.jpg, spindle) | -0.086 (0.264 -> 0.178, 107273.jpg, streak) |
+| tungro | q_spot_centre | 0.250 | 0.41x to 6.30x | +0.019 (0.682 -> 0.701, 107273.jpg, pale_all) | -0.020 (0.682 -> 0.663, 107273.jpg, dark_uniform) |
+| tungro | q_grain_head | 0.250 | 0.53x to 6.32x | +0.238 (0.682 -> 0.920, 107273.jpg, upright) | -0.147 (0.682 -> 0.535, 107273.jpg, bending) |
+
+- The odds of a class move by 0.29x to 6.32x on no evidence.
+- The shift in probability is large only when the class already has some probability: normal +0.289, tungro +0.238,
+  downy_mildew +0.182. For bacterial_leaf_blight and dead_heart it is 0.011 or less here.
+
+The top-1 changes in 3 of 50 (image, question, option) cases:
+
+| image | true class | answer | with B's levels | no evidence |
+|---|---|---|---|---|
+| 101170.jpg | tungro | q_grain_head = upright | downy_mildew 0.270, blast 0.210 | blast 0.349, bacterial_panicle_blight 0.177 |
+| 107273.jpg | normal | q_lesion_shape = spindle | normal 0.553, tungro 0.408 | tungro 0.686, normal 0.264 |
+| 107273.jpg | normal | q_lesion_shape = oval | normal 0.448, tungro 0.331 | tungro 0.446, brown_spot 0.275 |
+
+In 107273 the truth happens to be normal, so the shift helps there. It is still the wrong reason: a spot on the leaf makes
+"healthy" more likely.
+
+**Options (text only, nothing changed; C, B and the lead decide):**
+
+1. **Engine skips the class.** Mark the pair "not described"; the engine then gives that class the average likelihood of the
+   other classes, so the answer does not move it. Most honest, and it is the "no evidence" case measured above. Needs a new
+   level word or flag, a change to ENGINE.md §4 and §9, and the same rule in `seed.py` and the repos. The average depends on
+   the current posterior, so one fixed number in the table cannot do it.
+2. **Add a "no spots" option** to q_spot_centre and q_lesion_shape (q_white_marks already has `none`). No engine change. It
+   clearly fits 5 of the 13 pairs: normal (2), dead_heart (2) and tungro q_spot_centre. B must judge bacterial_leaf_blight
+   and hispa q_spot_centre (they have stripes or lines, not spots). It does not fit bacterial_panicle_blight (2) or downy_mildew
+   q_lesion_shape, because the sources do give them leaf spots (GRAIN p.2, FUNGUS p.16). For `normal` it would still be a RULE row.
+3. **B fills the levels from a source or an expert.** Needed for the pairs option 2 does not fit, mainly q_grain_head
+   (tungro, downy_mildew, dead_heart).
+4. **Ask the question only when it fits**, for example q_grain_head only after heading. Reduces the cases, does not fix the numbers.
+
+**Deleting the 13 pairs does not help**: a pair with no rows is uniform (ENGINE.md §9), which is what all-`rarely` already gives.
+
+My suggestion: option 2 for the spot questions and option 3 for q_grain_head first, then option 1 for whatever is left.
