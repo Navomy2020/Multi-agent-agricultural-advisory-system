@@ -555,3 +555,196 @@ opt.plant_height.same_height:
   params: {}
   voice_ok: true
   notes: "Option same_height; stunting is not described for blast in KAU-POP p.32"
+
+# ==============================================================================
+# DAY 6: new questions after Member C's B4 review (Owner: B)
+# not_sure uses common.not_sure (Member D), as in the questions above.
+# ==============================================================================
+q.head_look:
+  owner: B
+  en: "Look at the grain heads. What do you see? If there are no heads yet, choose Not sure."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Question q_head_look; separates blast, dead_heart, downy_mildew and tungro, except downy_mildew from tungro (same answer); KAU-POP p.26, p.32; IRRI Fungus Chapter 2 (Foliar diseases) p.16; IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58. ONLY AFTER HEADING (GAPS G45). Photo needed: four grain heads side by side: half out of the leaf sheath, dark broken neck, white and empty, healthy"
+
+opt.head_look.partly_out:
+  owner: B
+  en: "They have come only part of the way out"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option partly_out; tungro, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58; downy mildew, IRRI Fungus Chapter 2 (Foliar diseases) p.16"
+
+opt.head_look.neck_dark:
+  owner: B
+  en: "The neck just below the head is dark or broken"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option neck_dark; neck blast, KAU-POP p.32"
+
+opt.head_look.white_empty:
+  owner: B
+  en: "The whole head is white and empty"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option white_empty; white ear head caused by stem borer (class dead_heart), KAU-POP p.26"
+
+opt.head_look.none:
+  owner: B
+  en: "None of these"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option none; no sign from the list"
+
+q.grain_look:
+  owner: B
+  en: "Look closely at the grains. What do you see? If there are no grains yet, choose Not sure."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Question q_grain_look; separates brown_spot from downy_mildew; KAU-POP p.33; IRRI Fungus Chapter 2 (Foliar diseases) p.4, p.16. ONLY AFTER HEADING (GAPS G45). Photo needed: close-up of grains with black oval spots, and of twisted green tube-like grains"
+
+opt.grain_look.black_spots:
+  owner: B
+  en: "Black oval spots, or the whole grain is black"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option black_spots; brown spot on the glumes, KAU-POP p.33; IRRI Fungus Chapter 2 (Foliar diseases) p.4"
+
+opt.grain_look.twisted_green:
+  owner: B
+  en: "Twisted or tube-like, and still green"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option twisted_green; downy mildew, IRRI Fungus Chapter 2 (Foliar diseases) p.16"
+
+opt.grain_look.none:
+  owner: B
+  en: "None of these"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option none; no sign from the list"
+
+q.shoot_pull:
+  owner: B
+  en: "Gently pull the middle shoot of an affected plant. Does it come out easily?"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Question q_shoot_pull; separates dead_heart from bacterial_leaf_blight; KAU-POP p.26; IRRI Part II Section 2 Chapter 2 (Foliar bacterial diseases) p.5. The leaf blight side is the young-plant wilt (kresek) only. Photo needed: a hand pulling out a dead yellow middle shoot"
+
+opt.shoot_pull.easy:
+  owner: B
+  en: "Yes, it comes out easily"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option easy; stem borer dead heart, KAU-POP p.26; IRRI Part II Section 2 Chapter 2 (Foliar bacterial diseases) p.5"
+
+opt.shoot_pull.not_easy:
+  owner: B
+  en: "No, it stays firm"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option not_easy; kresek plants are not easily pulled out, IRRI Part II Section 2 Chapter 2 (Foliar bacterial diseases) p.5"
+
+q.shoot_number:
+  owner: B
+  en: "Does the affected plant have more or fewer shoots than the plants around it?"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Question q_shoot_number; separates downy_mildew from tungro, which q_leaf_colour and q_plant_height cannot (GAPS G39); IRRI Fungus Chapter 2 (Foliar diseases) p.18; IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58. Photo needed: three hills side by side with many, normal and few shoots"
+
+opt.shoot_number.more:
+  owner: B
+  en: "More shoots"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option more; downy mildew, excessive tillering, IRRI Fungus Chapter 2 (Foliar diseases) p.18"
+
+opt.shoot_number.same:
+  owner: B
+  en: "About the same"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option same; no change in the number of shoots"
+
+opt.shoot_number.fewer:
+  owner: B
+  en: "Fewer shoots"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option fewer; tungro, reduced tillering, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58"
+
+q.yellow_start:
+  owner: B
+  en: "Where does the yellow colour start?"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Question q_yellow_start; separates bacterial_leaf_blight, bacterial_leaf_streak, dead_heart and tungro; KAU-POP p.26, p.34; IRRI Part II Section 2 Chapter 2 (Foliar bacterial diseases) p.3-4, p.90; IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58. Photo needed: yellow middle shoot, leaf yellow from the tip down, leaf yellow along wavy edges"
+
+opt.yellow_start.middle_shoot:
+  owner: B
+  en: "On the middle shoot"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option middle_shoot; dead heart, KAU-POP p.26"
+
+opt.yellow_start.leaf_tip:
+  owner: B
+  en: "At the leaf tip, then down the whole leaf"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option leaf_tip; tungro, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58"
+
+opt.yellow_start.leaf_edge:
+  owner: B
+  en: "Along the leaf edges, with a wavy border"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option leaf_edge; bacterial leaf blight, KAU-POP p.34; IRRI Part II Section 2 Chapter 2 (Foliar bacterial diseases) p.3-4"
+
+opt.yellow_start.elsewhere:
+  owner: B
+  en: "Somewhere else, or the leaves are not yellow"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option elsewhere; bacterial leaf streak has brownish yellow lines between the veins, KAU-POP p.34; also the answer for leaves that are not yellow"

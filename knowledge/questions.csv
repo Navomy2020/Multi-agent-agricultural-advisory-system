@@ -7,3 +7,8 @@ q_white_marks,q.white_marks,,hispa;normal,KAU-POP p.30
 q_leaf_colour,q.leaf_colour,,blast;normal;tungro,IRRI p.58-59
 q_plant_height,q.plant_height,,blast;normal;tungro,IRRI p.58-59
 q_lesion_shape,q.lesion_shape,,blast;brown_spot;tungro,KAU-POP p.32-33
+q_head_look,q.head_look,,blast;dead_heart;downy_mildew;tungro,KAU-POP p.32
+q_grain_look,q.grain_look,,brown_spot;downy_mildew,KAU-POP p.33
+q_shoot_pull,q.shoot_pull,,bacterial_leaf_blight;dead_heart,KAU-POP p.26
+q_shoot_number,q.shoot_number,,downy_mildew;tungro,IRRI p.58
+q_yellow_start,q.yellow_start,,bacterial_leaf_blight;bacterial_leaf_streak;dead_heart;tungro,KAU-POP p.34
