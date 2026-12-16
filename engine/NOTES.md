@@ -567,3 +567,170 @@ In 107273 the truth happens to be normal, so the shift helps there. It is still 
 **Deleting the 13 pairs does not help**: a pair with no rows is uniform (ENGINE.md §9), which is what all-`rarely` already gives.
 
 My suggestion: option 2 for the spot questions and option 3 for q_grain_head first, then option 1 for whatever is left.
+
+## C3 - Day 6
+
+Part 1 only: choose the next question. No belief updates and no stop rules (Day 7).
+
+Every number below comes from:
+
+```
+py -3.11 engine/scripts/check_c3.py
+```
+
+B's file: `knowledge/likelihoods.csv` on `main` (Day 6 merged in PR #13, same content as `feat/knowledge-fix-gaps`), 510 rows:
+56 SOURCE, 184 NOT DESCRIBED, 168 RULE, 102 JUDGMENT.
+
+### `engine/question_select.py`
+
+`next_question(state, repo, cfg) -> (question_id, eig) | None`
+
+- `EIG(q) = H(post) - sum_o P(o) * H(post | o)`, `P(o) = sum_d post(d) * P(o | d, q)`, in bits, computed in log space.
+- Likelihoods come from `repo.likelihood` unchanged. T is not applied (it is already in the probabilities).
+- Questions in `state.asked` are skipped. No question left gives `None`.
+- EIGs within 1e-12 of the best count as a tie, and the smaller `question_id` wins. Without this, float rounding could break a tie.
+- A result below 0 by rounding becomes 0. A posterior of exactly 0 contributes 0.
+- `cfg.eig_top_k` works as in ENGINE.md §5. `min_info_gain_bits` is a stop rule, so it is not used here.
+
+**Why not `engine/select.py`.** The standard library has a module called `select`, used by `socket`, `selectors` and others.
+Tested on a copy with a file of that name: `cd engine` then `py -3.11 -m pytest tests` crashed, and so did `PYTHONPATH=engine`
+and running a file directly inside `engine/`. pytest from the repo root and the scripts in `engine/scripts/` were fine.
+No file in the repo mentioned `engine/select.py` or `engine.select`, so nothing else has to change.
+
+### `not_sure` adds zero information
+
+Engine rule: `P(not_sure | d, q) = 1/n` for every disease `d`. Then
+
+1. `P(not_sure) = sum_d post(d) * 1/n = 1/n`
+2. `post(d | not_sure) = post(d) * (1/n) / (1/n) = post(d)`, so `H(post | not_sure) = H(post)`
+3. EIG can be written as `sum_o P(o) * [H(post) - H(post | o)]`. The `not_sure` term is `1/n * 0 = 0`.
+
+The other options keep their proportions, so `EIG = (1 - 1/n) * EIG without the not_sure option`.
+`test_not_sure_adds_no_information` checks this on the toy table and on B's table.
+
+With the `seed.py` rule (`not_sure` normalised with the other options) `P(not_sure | d, q)` differs per disease, so it does carry
+information. "not_sure bits" = `P(not_sure) * KL(post given not_sure || post)`; summed over all options this is the EIG.
+
+| image | engine rule: first question | not_sure bits, largest of all questions | seed.py rule: first question | EIG | of which not_sure | largest not_sure bits |
+|---|---|---|---|---|---|---|
+| 101170.jpg | q_lesion_shape | 2.3e-17 | q_lesion_shape | 0.5409 | 0.0351 | 0.0685 (q_spot_centre) |
+| 102449.jpg | q_head_look | 1.1e-16 | q_lesion_shape (changed) | 0.5252 | 0.0603 | 0.0683 (q_grain_head) |
+| 102498.jpg | q_lesion_shape | 6.4e-17 | q_lesion_shape | 0.0042 | 0.0001 | 0.0008 (q_spot_centre) |
+| 108323.jpg | q_head_look | 1.1e-16 | q_grain_look (changed) | 0.4338 | 0.0024 | 0.0757 (q_grain_head) |
+| 108638.jpg | q_husk_colour | 4.8e-17 | q_husk_colour | 0.5215 | 0.0015 | 0.0188 (q_grain_head) |
+| 103759.jpg | q_husk_colour | 1.1e-16 | q_husk_colour | 0.0368 | 0.0001 | 0.0011 (q_lesion_shape) |
+| 101385.jpg | q_white_marks | 1.0e-16 | q_grain_look (changed) | 0.1098 | 0.0005 | 0.0161 (q_grain_head) |
+| 105630.jpg | q_head_look | 1.1e-16 | q_head_look | 0.0979 | 0.0014 | 0.0162 (q_lesion_shape) |
+| 107273.jpg | q_yellow_start | 8.0e-17 | q_plant_height (changed) | 0.2036 | 0.0007 | 0.0616 (q_grain_head) |
+| 109003.jpg | q_yellow_start | 9.8e-19 | q_plant_height (changed) | 0.1813 | 0.0003 | 0.0538 (q_grain_head) |
+
+With the `seed.py` rule the first question changes in 5 of the 10 images. In every one of them the engine rule and the database
+`p` column would ask different questions, so the two rules must be made the same (already open since Day 4).
+
+### Real check: 10 test images
+
+Images: the first two misclassified images of each top-5 confused pair, in file order: 101170, 102449 (tungro / blast);
+102498, 108323 (downy_mildew / brown_spot); 108638, 103759 (bacterial_panicle_blight / normal); 101385, 105630
+(downy_mildew / blast); 107273, 109003 (normal / tungro). Start = `initial_posterior`, P_train correction on, flat context.
+
+"Best separates" = the pair with the largest (posterior of both together) x (EIG of the question between just those two).
+"would not be asked" = the start is already at or above the 0.85 confirm threshold.
+
+| image | true class | starting top-3 | first question | EIG (bits) | best separates | asked? |
+|---|---|---|---|---|---|---|
+| 101170.jpg | tungro | blast 0.432, hispa 0.158, bacterial_leaf_streak 0.157 | q_lesion_shape | 0.5141 | bacterial_leaf_streak / blast | yes |
+| 102449.jpg | tungro | blast 0.356, downy_mildew 0.238, brown_spot 0.116 | q_head_look | 0.4845 | blast / downy_mildew | yes |
+| 102498.jpg | downy_mildew | brown_spot 0.998, tungro 0.001, hispa 0.001 | q_lesion_shape | 0.0046 | brown_spot / tungro | would not be asked |
+| 108323.jpg | downy_mildew | brown_spot 0.479, downy_mildew 0.434, blast 0.049 | q_head_look | 0.4532 | brown_spot / downy_mildew | yes |
+| 108638.jpg | bacterial_panicle_blight | bacterial_panicle_blight 0.463, normal 0.425, downy_mildew 0.040 | q_husk_colour | 0.4596 | bacterial_panicle_blight / normal | yes |
+| 103759.jpg | normal | bacterial_panicle_blight 0.985, normal 0.007, bacterial_leaf_streak 0.002 | q_husk_colour | 0.0339 | bacterial_panicle_blight / normal | would not be asked |
+| 101385.jpg | blast | downy_mildew 0.935, blast 0.051, bacterial_panicle_blight 0.007 | q_white_marks | 0.1146 | blast / downy_mildew | would not be asked |
+| 105630.jpg | downy_mildew | blast 0.936, downy_mildew 0.036, tungro 0.009 | q_head_look | 0.1053 | blast / downy_mildew | would not be asked |
+| 107273.jpg | normal | tungro 0.682, normal 0.264, brown_spot 0.035 | q_yellow_start | 0.1995 | normal / tungro | yes |
+| 109003.jpg | normal | tungro 0.740, normal 0.238, brown_spot 0.016 | q_yellow_start | 0.1750 | normal / tungro | yes |
+
+The 4 "would not be asked" images start with the wrong disease on top, so `start()` would confirm it. Questions cannot fix these.
+
+Next best questions:
+
+| image | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| 101170.jpg | q_lesion_shape 0.5141 | q_head_look 0.3917 | q_white_marks 0.3341 | q_leaf_colour 0.2913 |
+| 102449.jpg | q_head_look 0.4845 | q_lesion_shape 0.4577 | q_grain_look 0.3911 | q_white_marks 0.3892 |
+| 102498.jpg | q_lesion_shape 0.0046 | q_yellow_start 0.0019 | q_head_look 0.0017 | q_shoot_number 0.0016 |
+| 108323.jpg | q_head_look 0.4532 | q_grain_look 0.4444 | q_white_marks 0.4116 | q_spot_centre 0.3982 |
+| 108638.jpg | q_husk_colour 0.4596 | q_grain_head 0.2949 | q_white_marks 0.1252 | q_head_look 0.1050 |
+| 103759.jpg | q_husk_colour 0.0339 | q_grain_head 0.0194 | q_white_marks 0.0070 | q_leaf_colour 0.0061 |
+| 101385.jpg | q_white_marks 0.1146 | q_grain_look 0.1102 | q_head_look 0.1054 | q_leaf_colour 0.0807 |
+| 105630.jpg | q_head_look 0.1053 | q_grain_look 0.0786 | q_leaf_colour 0.0774 | q_white_marks 0.0746 |
+| 107273.jpg | q_yellow_start 0.1995 | q_head_look 0.1983 | q_shoot_number 0.1933 | q_leaf_colour 0.1806 |
+| 109003.jpg | q_yellow_start 0.1750 | q_head_look 0.1749 | q_shoot_number 0.1720 | q_leaf_colour 0.1650 |
+
+### What the choice rests on
+
+The option shown is the one where the likelihoods of the two classes differ most (equal ratio: more source rows first).
+"SOURCE options" = how many of the question's real options have a SOURCE row, for class 1 and class 2.
+
+| image | question | option | class 1 | class 2 | SOURCE options | flags |
+|---|---|---|---|---|---|---|
+| 101170.jpg | q_lesion_shape | streak | bacterial_leaf_streak: always (SOURCE) | blast: rarely (NOT DESCRIBED) | 1 and 1 of 4 | non-source, outside `separates`, not the confused pair |
+| 102449.jpg | q_head_look | partly_out | blast: rarely (NOT DESCRIBED) | downy_mildew: often (SOURCE) | 1 and 1 of 4 | non-source, needs heads, not the confused pair |
+| 102498.jpg | q_lesion_shape | oval | brown_spot: always (SOURCE) | tungro: rarely (NOT DESCRIBED) | 1 and 2 of 4 | non-source, not the confused pair |
+| 108323.jpg | q_head_look | partly_out | brown_spot: rarely (NOT DESCRIBED) | downy_mildew: often (SOURCE) | 0 and 1 of 4 | non-source, needs heads, outside `separates` |
+| 108638.jpg | q_husk_colour | two_colours | bacterial_panicle_blight: always (SOURCE) | normal: rarely (RULE) | 1 and 0 of 2 | non-source, needs heads |
+| 103759.jpg | q_husk_colour | two_colours | bacterial_panicle_blight: always (SOURCE) | normal: rarely (RULE) | 1 and 0 of 2 | non-source, needs heads |
+| 101385.jpg | q_white_marks | white_patches | blast: rarely (NOT DESCRIBED) | downy_mildew: often (SOURCE) | 0 and 1 of 3 | non-source, outside `separates` |
+| 105630.jpg | q_head_look | partly_out | blast: rarely (NOT DESCRIBED) | downy_mildew: often (SOURCE) | 1 and 1 of 4 | non-source, needs heads |
+| 107273.jpg | q_yellow_start | leaf_tip | normal: rarely (RULE) | tungro: often (SOURCE) | 0 and 2 of 4 | non-source, outside `separates` |
+| 109003.jpg | q_yellow_start | leaf_tip | normal: rarely (RULE) | tungro: often (SOURCE) | 0 and 2 of 4 | non-source, outside `separates` |
+
+1. **Non-source rows: all 10 images.** In each one, the sources give the sign for one class and B filled the other side with NOT
+   DESCRIBED (6) or RULE (4). The EIG is therefore only as good as the assumption "not described = rarely".
+2. **Needs heads: 5 images.** q_head_look for 102449, 108323 and 105630 (G45); q_husk_colour for 108638 and 103759.
+   q_grain_look is never first. The state has no crop stage, so the engine cannot know whether there are heads yet.
+   - q_husk_colour has no "no grains yet" option, and its text does not tell the farmer to choose Not sure. G45 does not list it.
+   - 102449: q_lesion_shape is almost as good (0.4577 against 0.4845) and needs no heads.
+   - 108323: the first two both need heads; q_white_marks (0.4116) is next.
+   - 108638: the first two both need grains; the next, q_white_marks, has only 0.1252.
+3. **Not the confused pair: 3 images** (101170, 102449, 102498). The question is best for two classes that are not both in the
+   confused pair. In 102498 the true class is so unlikely at the start that it plays no part.
+
+### Possible wrong likelihood levels (for B)
+
+Read in the PDFs in `sources/`. Nothing was changed in `knowledge/`.
+
+| # | Flag | Row | Why | Images |
+|---:|---|---|---|---|
+| 1 | possible wrong likelihood level | blast, q_white_marks, white_patches = rarely | The note says NOT DESCRIBED in IRRI Fungus Ch2 p.48-50. But p.48 says the leaf spot "begins as a small, water-soaked, whitish, grayish, or bluish dot" and that the centre is "usually grayish or whitish". A dot is not a patch, so B should decide the level, but the note is not right. | 101385 |
+| 2 | possible wrong likelihood level | brown_spot, q_white_marks, white_patches = rarely | Same problem: the note says NOT DESCRIBED in p.3-4, but p.3 says "brown with gray or whitish centers when fully developed". | none of the 10 rests on it |
+| 3 | possible wrong likelihood level | downy_mildew, q_white_marks, none = rarely | No source says that white marks are always there. p.16 gives them for "the earlier stage of the disease" and "new leaves", so a later plant may show none. | 101385 |
+| 4 | possible wrong likelihood level | blast, q_lesion_shape, oval = sometimes | The note uses the pin-head specks on p.50 and says the shape is not stated. p.48 has a direct sentence: "elliptical spots resembling a spindle shape". A farmer may call that oval, so the level may be too low. | 101170 |
+
+**Choice that looks wrong: 101385 (blast / downy_mildew) gets q_white_marks**, a question written for hispa against normal
+(`separates`), so an insect question for a disease image. It wins because of flags 1 and 3. Tested on a copy of the file:
+
+- Flags 1 and 2 set to `sometimes`: the first question for 101385 becomes q_grain_look (0.1102), which needs heads; q_white_marks
+  falls from 0.1146 to 0.0706. The other 9 first questions stay the same.
+- Flag 4 set to `often`: no first question changes; 101170 goes from 0.5141 to 0.4995.
+
+`sometimes` and `often` are only test values, not proposals.
+
+Other points for B, not wrong levels:
+
+- **q_yellow_start for normal / tungro** (107273, 109003): the option `elsewhere` means "Somewhere else, or the leaves are not yellow",
+  so a healthy plant and yellowing in an odd place give the same answer. Its lead over the next question is tiny
+  (0.0012 and 0.0001 bits), so the choice could change with any small edit. The `normal` side is a RULE.
+- **Outside `separates`**: in 5 images the question best separates two classes that are not both in its `separates` list
+  (101170, 108323, 101385, 107273, 109003). The engine does not read `separates`, so this is only information.
+- **q_head_look cannot separate tungro from downy_mildew** (G47). In 102449 the true class is tungro and downy_mildew has 0.238, so
+  this question cannot settle that image alone.
+
+### Still open
+
+1. Head questions before heading (G45): who blocks them, and how, when the state has no stage? q_husk_colour should be added to G45.
+2. One `not_sure` rule for the engine and `seed.py`.
+
+### Tests (`engine/tests/test_select.py`)
+
+19 tests: EIG against a value worked out by hand, `0 <= EIG <= H(posterior)`, identical levels give 0, two tied diseases get the
+question that separates them, asked questions never come back, ties, same input twice, `not_sure`, and tiny probabilities.

@@ -1,0 +1,104 @@
+"""C3 part 1: choose the next question by expected information gain (ENGINE.md §5).
+
+    P(o)        = sum_d post(d) * P(o | d, q)
+    post(d | o) = post(d) * P(o | d, q) / P(o)
+    EIG(q)      = H(post) - sum_o P(o) * H(post | o)          (bits)
+
+``not_sure`` is scored like any other option.  It adds nothing because the repo gives
+it the same probability for every disease, so post(d | not_sure) = post(d).
+
+The module is not called ``select.py``: with engine/ on sys.path that name would hide
+the standard library's ``select`` (engine/NOTES.md, "C3 - Day 6").
+
+No belief update and no stop rule here.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping, Sequence
+
+import numpy as np
+from engine_interface import (
+    DiseaseId,
+    EngineConfig,
+    EngineState,
+    KnowledgeRepo,
+    QuestionId,
+)
+
+# EIGs closer than this are a tie, so float rounding cannot beat the question_id rule.
+EIG_TIE_TOL = 1e-12
+
+
+def _log_sum_exp(x: np.ndarray) -> float:
+    top = float(x.max())
+    return top + math.log(math.fsum(np.exp(x - top)))
+
+
+def _entropy_bits(log_p: np.ndarray) -> float:
+    """H(p) in bits.  A p that underflows to 0 contributes 0 (its log stays finite)."""
+    return -math.fsum(np.exp(log_p) * log_p) / math.log(2)
+
+
+def _log_posterior(
+    posterior: Mapping[DiseaseId, float], top_k: int | None
+) -> tuple[list[DiseaseId], np.ndarray]:
+    """Sorted disease ids and their normalised log probabilities.
+
+    ``top_k`` keeps only the k most probable diseases (ties: smaller id first).  A
+    probability of exactly 0 is left out: 0 * log 0 = 0.
+    """
+    for d, p in posterior.items():
+        if not math.isfinite(p) or p < 0:
+            raise ValueError(f"posterior[{d!r}] = {p!r}")
+    ids = sorted(d for d, p in posterior.items() if p > 0)
+    if not ids:
+        raise ValueError("the posterior has no positive value")
+    if top_k is not None:
+        if top_k < 1:
+            raise ValueError(f"eig_top_k must be at least 1, got {top_k}")
+        ids = sorted(sorted(ids, key=lambda d: (-posterior[d], d))[:top_k])
+    log_p = np.log([posterior[d] for d in ids])
+    return ids, log_p - _log_sum_exp(log_p)
+
+
+def _eig(
+    ids: Sequence[DiseaseId], log_post: np.ndarray, question_id: QuestionId, repo: KnowledgeRepo
+) -> float:
+    terms = [_entropy_bits(log_post)]
+    for o in repo.options(question_id):
+        log_joint = log_post + np.log([repo.likelihood(d, question_id, o) for d in ids])
+        log_p_option = _log_sum_exp(log_joint)
+        terms.append(-math.exp(log_p_option) * _entropy_bits(log_joint - log_p_option))
+    return max(0.0, math.fsum(terms))  # below 0 only by rounding
+
+
+def expected_information_gain(
+    posterior: Mapping[DiseaseId, float],
+    question_id: QuestionId,
+    repo: KnowledgeRepo,
+    top_k: int | None = None,
+) -> float:
+    """EIG of one question in bits.  Raises UnknownQuestion for an unknown id."""
+    ids, log_post = _log_posterior(posterior, top_k)
+    return _eig(ids, log_post, question_id, repo)
+
+
+def next_question(
+    state: EngineState, repo: KnowledgeRepo, cfg: EngineConfig
+) -> tuple[QuestionId, float] | None:
+    """The unasked question with the highest EIG, and that EIG in bits.
+
+    Ties go to the smaller ``question_id``.  None if every question was asked.
+    ``cfg.eig_top_k`` is the only setting used; ``min_info_gain_bits`` is a stop rule
+    and is left to the caller.
+    """
+    left = sorted(set(repo.questions()) - set(state.asked))
+    if not left:
+        return None
+    ids, log_post = _log_posterior(state.posterior, cfg.eig_top_k)
+    eig = {q: _eig(ids, log_post, q, repo) for q in left}
+    best = max(eig.values())
+    choice = next(q for q in left if eig[q] >= best - EIG_TIE_TOL)
+    return choice, eig[choice]
