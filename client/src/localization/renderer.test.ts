@@ -9,7 +9,7 @@ describe('render', () => {
     expect(render('common.next', {}, 'ml')).toBe('അടുത്തത്')
   })
   it('falls back to English when Malayalam is empty', () => {
-    expect(render('plan.header', { disease: 'blast' }, 'ml')).toBe('Treatment plan for blast')
+    expect(render('fu.status.improving', {}, 'ml')).toBe('Status: Crop is improving.')
   })
   it('replaces placeholders', () => {
     expect(render('ui.question.frame', { n: 2, total: 5 }, 'en')).toBe('Question 2 of 5')

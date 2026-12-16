@@ -85,17 +85,17 @@ common.done:
 unit.ml:
   owner: D
   en: "ml"
-  ml: ""
-  ml_status: empty
+  ml: "മില്ലി"
+  ml_status: draft
   params: {}
   voice_ok: false
-  notes: "Millilitres; leave ml empty for native agronomy review"
+  notes: "Millilitres; ml is a draft, needs native agronomy review"
 
 unit.g:
   owner: D
   en: "g"
-  ml: ""
-  ml_status: empty
+  ml: "ഗ്രാം"
+  ml_status: draft
   params: {}
   voice_ok: false
   notes: "Grams"
@@ -103,8 +103,8 @@ unit.g:
 unit.kg:
   owner: D
   en: "kg"
-  ml: ""
-  ml_status: empty
+  ml: "കിലോഗ്രാം"
+  ml_status: draft
   params: {}
   voice_ok: false
   notes: "Kilograms"
@@ -112,8 +112,8 @@ unit.kg:
 unit.litre:
   owner: D
   en: "litre"
-  ml: ""
-  ml_status: empty
+  ml: "ലിറ്റർ"
+  ml_status: draft
   params: {}
   voice_ok: false
   notes: "Litres"
@@ -121,8 +121,8 @@ unit.litre:
 unit.per_hectare:
   owner: D
   en: "per hectare"
-  ml: ""
-  ml_status: empty
+  ml: "ഒരു ഹെക്ടറിന്"
+  ml_status: draft
   params: {}
   voice_ok: false
   notes: "Area dosage denominator"
@@ -859,8 +859,8 @@ opt.leaf_colour.green:
 plan.header:
   owner: D
   en: "Treatment plan for {disease}"
-  ml: ""
-  ml_status: empty
+  ml: "ചികിത്സാ പദ്ധതി: {disease}"
+  ml_status: draft
   params:
     disease: disease_key
   voice_ok: true
@@ -869,8 +869,8 @@ plan.header:
 plan.subheader_dates:
   owner: D
   en: "Started on {start_date} • Recheck on {recheck_date}"
-  ml: ""
-  ml_status: empty
+  ml: "തുടങ്ങിയത്: {start_date} • വീണ്ടും പരിശോധിക്കേണ്ടത്: {recheck_date}"
+  ml_status: draft
   params:
     start_date: date
     recheck_date: date
@@ -880,8 +880,8 @@ plan.subheader_dates:
 plan.step.spray:
   owner: B
   en: "Day {day}: spray {product} – {qty} {unit} in {water_l} litres of water per field."
-  ml: ""
-  ml_status: empty
+  ml: "ദിവസം {day}: {product} – {qty} {unit}, {water_l} ലിറ്റർ വെള്ളത്തിൽ കലർത്തി ഒരു പാടത്തിന് തളിക്കുക."
+  ml_status: draft
   params:
     day: int
     product: product_name
@@ -894,8 +894,8 @@ plan.step.spray:
 plan.step.cultural:
   owner: B
   en: "Day {day}: {action_text}"
-  ml: ""
-  ml_status: empty
+  ml: "ദിവസം {day}: {action_text}"
+  ml_status: draft
   params:
     day: int
     action_text: text_key
@@ -905,8 +905,8 @@ plan.step.cultural:
 plan.repeat.schedule:
   owner: D
   en: "Repeat after {interval_days} days if advised (maximum {max_applications} times)."
-  ml: ""
-  ml_status: empty
+  ml: "നിർദ്ദേശമുണ്ടെങ്കിൽ {interval_days} ദിവസത്തിന് ശേഷം ആവർത്തിക്കുക (പരമാവധി {max_applications} തവണ)."
+  ml_status: draft
   params:
     interval_days: int
     max_applications: int
@@ -915,9 +915,9 @@ plan.repeat.schedule:
 
 plan.recheck.notice:
   owner: D
-  en: "Check your crop again on {recheck_date} (Day {day})."
-  ml: ""
-  ml_status: empty
+  en: "Check the field again on {recheck_date} (Day {day})."
+  ml: "{recheck_date}-ന് പാടം വീണ്ടും പരിശോധിക്കുക (ദിവസം {day})."
+  ml_status: draft
   params:
     recheck_date: date
     day: int
@@ -926,14 +926,14 @@ plan.recheck.notice:
 
 plan.phi.warning:
   owner: D
-  en: "Safety wait period: do not harvest for {phi_days} days after spraying {product}."
-  ml: ""
-  ml_status: empty
+  en: "Do not spray {product} within {phi_days} days of harvest."
+  ml: "വിളവെടുപ്പിന് മുമ്പുള്ള {phi_days} ദിവസത്തിനുള്ളിൽ {product} തളിക്കരുത്."
+  ml_status: draft
   params:
     phi_days: int
     product: product_name
   voice_ok: true
-  notes: "Pre-Harvest Interval (PHI) safety warning"
+  notes: "Pre-Harvest Interval (PHI) safety warning; phi_days comes only from knowledge/treatments.csv"
 
 # ==============================================================================
 # FOLLOW-UP STATUSES & ACTIONS (Owner: D — aligned with C engine_interface.py)
@@ -1248,8 +1248,8 @@ err.case.not_found:
 err.plan.unavailable:
   owner: D
   en: "Treatment guide is not available yet. Please contact your nearest KVK."
-  ml: ""
-  ml_status: empty
+  ml: "ചികിത്സാ നിർദ്ദേശം ഇപ്പോൾ ലഭ്യമല്ല. അടുത്തുള്ള KVK-യുമായി ബന്ധപ്പെടുക."
+  ml_status: draft
   params: {}
   voice_ok: true
   notes: "Fallback when confirmed disease lacks plan rows"
@@ -1260,8 +1260,8 @@ err.plan.unavailable:
 disclaimer.advisory_notice:
   owner: D
   en: "Krishimitra gives decision support only. Confirm with your local agriculture officer if unsure."
-  ml: ""
-  ml_status: empty
+  ml: "കൃഷിമിത്ര തീരുമാനമെടുക്കാൻ സഹായിക്കുക മാത്രമാണ് ചെയ്യുന്നത്. സംശയമുണ്ടെങ്കിൽ നിങ്ങളുടെ കൃഷി ഓഫീസറോട് ചോദിച്ച് ഉറപ്പാക്കുക."
+  ml_status: draft
   params: {}
   voice_ok: true
   notes: "General advisory disclaimer"
@@ -1269,8 +1269,8 @@ disclaimer.advisory_notice:
 disclaimer.chemical_safety:
   owner: D
   en: "Always read the product label, wear protective gear, and follow the exact dose shown."
-  ml: ""
-  ml_status: empty
+  ml: "എപ്പോഴും ഉൽപ്പന്നത്തിന്റെ ലേബൽ വായിക്കുക, സുരക്ഷാ വസ്ത്രങ്ങൾ ധരിക്കുക, കാണിച്ചിരിക്കുന്ന കൃത്യമായ അളവ് മാത്രം ഉപയോഗിക്കുക."
+  ml_status: draft
   params: {}
   voice_ok: true
   notes: "Mandatory chemical safety notice on diagnosis & plan screens"
@@ -1293,8 +1293,8 @@ disclaimer.escalation_note:
 dx.blast:
   owner: B
   en: "Rice Blast"
-  ml: ""
-  ml_status: empty
+  ml: "നെല്ലിലെ ബ്ലാസ്റ്റ് രോഗം"
+  ml_status: draft
   params: {}
   voice_ok: true
   notes: "Disease name for class blast; source KAU-POP p.32"
@@ -1498,8 +1498,8 @@ opt.lesion_location.grain_husk:
 plan.prev.blast.solarised_nursery:
   owner: B
   en: "Raise seedlings in a sun-heated (solarised) nursery bed. This can help against leaf blast."
-  ml: ""
-  ml_status: empty
+  ml: "സൂര്യതാപം കൊണ്ട് ചൂടാക്കിയ (സോളറൈസ് ചെയ്ത) ഞാറ്റടിയിൽ ഞാറ് വളർത്തുക. ഇത് ഇലയിലെ ബ്ലാസ്റ്റ് രോഗം തടയാൻ സഹായിച്ചേക്കാം."
+  ml_status: draft
   params: {}
   voice_ok: true
   notes: "Preventive measure pv_blast_01; KAU-POP p.15"
@@ -1507,8 +1507,8 @@ plan.prev.blast.solarised_nursery:
 plan.prev.blast.seed_treatment:
   owner: B
   en: "Treat the seed before sowing, as advised in the Package of Practices."
-  ml: ""
-  ml_status: empty
+  ml: "പാക്കേജ് ഓഫ് പ്രാക്ടീസസിൽ (Package of Practices) പറയുന്നതുപോലെ വിതയ്ക്കുന്നതിന് മുമ്പ് വിത്ത് പരിചരിക്കുക."
+  ml_status: draft
   params: {}
   voice_ok: true
   notes: "Preventive measure pv_blast_02; KAU-POP p.14; the dose is not stated here"
@@ -1548,8 +1548,8 @@ plan.prev.brown_spot.seed_treatment:
 plan.step.spray_no_water:
   owner: B
   en: "Day {day}: spray {product} - {qty} {unit} for your whole field. Mix as the product label says."
-  ml: ""
-  ml_status: empty
+  ml: "ദിവസം {day}: {product} - {qty} {unit} നിങ്ങളുടെ മുഴുവൻ പാടത്തിനുമായി തളിക്കുക. ഉൽപ്പന്നത്തിന്റെ ലേബലിൽ പറയുന്നതുപോലെ കലർത്തുക."
+  ml_status: draft
   params:
     day: int
     product: product_name
@@ -1615,3 +1615,255 @@ err.validation:
   params: {}
   voice_ok: true
   notes: "API 422; params.field is ignored"
+
+# ==============================================================================
+# PLAN SCREEN TEXT, DATES AND PER-HECTARE UNITS (Owner: D, task D2)
+# ==============================================================================
+unit.ml_per_ha:
+  owner: D
+  en: "ml per hectare"
+  ml: "മില്ലി / ഹെക്ടർ"
+  ml_status: draft
+  params: {}
+  voice_ok: false
+  notes: "Rate unit, same four units as knowledge/treatments.csv rate_unit"
+
+unit.g_per_ha:
+  owner: D
+  en: "g per hectare"
+  ml: "ഗ്രാം / ഹെക്ടർ"
+  ml_status: draft
+  params: {}
+  voice_ok: false
+  notes: "Rate unit, same four units as knowledge/treatments.csv rate_unit"
+
+unit.kg_per_ha:
+  owner: D
+  en: "kg per hectare"
+  ml: "കിലോഗ്രാം / ഹെക്ടർ"
+  ml_status: draft
+  params: {}
+  voice_ok: false
+  notes: "Rate unit, same four units as knowledge/treatments.csv rate_unit"
+
+unit.litre_per_ha:
+  owner: D
+  en: "litres per hectare"
+  ml: "ലിറ്റർ / ഹെക്ടർ"
+  ml_status: draft
+  params: {}
+  voice_ok: false
+  notes: "Rate unit, same four units as knowledge/treatments.csv rate_unit"
+
+plan.area:
+  owner: D
+  en: "Field area: {area_ha} hectares"
+  ml: "പാടത്തിന്റെ വിസ്തീർണ്ണം: {area_ha} ഹെക്ടർ"
+  ml_status: draft
+  params:
+    area_ha: decimal(4)
+  voice_ok: true
+  notes: "Shown in hectares until the team decides on cents; 4 decimals as in the database"
+
+plan.repeat.interval:
+  owner: D
+  en: "Repeat after {interval_days} days."
+  ml: "{interval_days} ദിവസത്തിന് ശേഷം ആവർത്തിക്കുക."
+  ml_status: draft
+  params:
+    interval_days: int
+  voice_ok: true
+  notes: "Repeat step when no maximum is known; interval_days comes only from knowledge/treatments.csv repeat_days (empty in every row today)"
+
+disclaimer.kcc:
+  owner: D
+  en: "If you are not sure, call the Kisan Call Centre: {phone}."
+  ml: "സംശയമുണ്ടെങ്കിൽ കിസാൻ കോൾ സെന്ററിൽ വിളിക്കുക: {phone}."
+  ml_status: draft
+  params:
+    phone: phone
+  voice_ok: true
+  notes: "phone is kcc_number from the plan; number and hours (6 AM to 10 PM) per https://mkisan.gov.in/Home/AboutKCC"
+
+date.short:
+  owner: D
+  en: "{weekday}, {day} {month}"
+  ml: "{weekday}, {month} {day}"
+  ml_status: draft
+  params:
+    weekday: text_key
+    day: int
+    month: text_key
+  voice_ok: true
+  notes: "Friendly date, for example Tue, 22 Dec; used by the renderer for every date param"
+
+date.weekday.sun:
+  owner: D
+  en: "Sun"
+  ml: "ഞായർ"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Weekday in date.short"
+
+date.weekday.mon:
+  owner: D
+  en: "Mon"
+  ml: "തിങ്കൾ"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Weekday in date.short"
+
+date.weekday.tue:
+  owner: D
+  en: "Tue"
+  ml: "ചൊവ്വ"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Weekday in date.short"
+
+date.weekday.wed:
+  owner: D
+  en: "Wed"
+  ml: "ബുധൻ"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Weekday in date.short"
+
+date.weekday.thu:
+  owner: D
+  en: "Thu"
+  ml: "വ്യാഴം"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Weekday in date.short"
+
+date.weekday.fri:
+  owner: D
+  en: "Fri"
+  ml: "വെള്ളി"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Weekday in date.short"
+
+date.weekday.sat:
+  owner: D
+  en: "Sat"
+  ml: "ശനി"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Weekday in date.short"
+
+date.month.jan:
+  owner: D
+  en: "Jan"
+  ml: "ജനുവരി"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Month in date.short"
+
+date.month.feb:
+  owner: D
+  en: "Feb"
+  ml: "ഫെബ്രുവരി"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Month in date.short"
+
+date.month.mar:
+  owner: D
+  en: "Mar"
+  ml: "മാർച്ച്"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Month in date.short"
+
+date.month.apr:
+  owner: D
+  en: "Apr"
+  ml: "ഏപ്രിൽ"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Month in date.short"
+
+date.month.may:
+  owner: D
+  en: "May"
+  ml: "മേയ്"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Month in date.short"
+
+date.month.jun:
+  owner: D
+  en: "Jun"
+  ml: "ജൂൺ"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Month in date.short"
+
+date.month.jul:
+  owner: D
+  en: "Jul"
+  ml: "ജൂലൈ"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Month in date.short"
+
+date.month.aug:
+  owner: D
+  en: "Aug"
+  ml: "ഓഗസ്റ്റ്"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Month in date.short"
+
+date.month.sep:
+  owner: D
+  en: "Sep"
+  ml: "സെപ്റ്റംബർ"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Month in date.short"
+
+date.month.oct:
+  owner: D
+  en: "Oct"
+  ml: "ഒക്ടോബർ"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Month in date.short"
+
+date.month.nov:
+  owner: D
+  en: "Nov"
+  ml: "നവംബർ"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Month in date.short"
+
+date.month.dec:
+  owner: D
+  en: "Dec"
+  ml: "ഡിസംബർ"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Month in date.short"

@@ -21,7 +21,8 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://[::1]:4010',
+        // The mock by default. Real server: set API_TARGET=http://127.0.0.1:8000 before npm run dev.
+        target: process.env.API_TARGET ?? 'http://[::1]:4010',
         changeOrigin: true,
         rewrite: (p) => p.replace(/^\/api/, ''),
       },
