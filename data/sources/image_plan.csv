@@ -1,0 +1,39 @@
+question_id,option_id,image_hint
+q_spot_centre,pale_all,Close-up of one leaf with whitish to pale yellow spots and no brown edge | source: TBD
+q_spot_centre,grey_centre,Close-up of one leaf spot with a grey or whitish middle and a brown edge | source: own-photo
+q_spot_centre,dark_uniform,Close-up of one leaf spot that is dark brown all over | source: own-photo
+q_leaf_underside,fluff,Close-up of the underside of a leaf with white to grey fluffy growth | source: TBD
+q_leaf_underside,no_fluff,"Close-up of the clean underside of a leaf, turned over by hand | source: own-photo"
+q_grain_head,bending,"One grain head with full grains, bending down | source: own-photo"
+q_grain_head,upright,One grain head standing straight up although its grains should be filled | source: TBD
+q_grain_head,no_grain_yet,A young rice plant with no grain head yet | source: own-photo
+q_husk_colour,two_colours,"Close-up of a grain discoloured from the base, with a brown line between the discoloured and the healthy part | source: TBD"
+q_husk_colour,one_colour,Close-up of grains with husks of one even colour | source: own-photo
+q_white_marks,white_lines,Close-up of a leaf with short white lines | source: own-photo
+q_white_marks,white_patches,Close-up of a leaf with white patches | source: own-photo
+q_white_marks,none,Close-up of a green leaf with no white marks | source: own-photo
+q_leaf_colour,green,One leaf that is mostly green | source: own-photo
+q_leaf_colour,yellow_orange,"One leaf that is mostly yellow to orange, with the colour starting from the tip | source: own-photo"
+q_leaf_colour,brown,"One leaf that is mostly brown and dried up, with joined spots | source: own-photo"
+q_plant_height,shorter,"A short affected hill next to a healthy hill, both whole, seen from the side | source: own-photo"
+q_plant_height,same_height,"Two neighbouring hills of the same height, seen from the side | source: own-photo"
+q_lesion_shape,oval,Close-up of a leaf with small round or oval brown spots | source: own-photo
+q_lesion_shape,spindle,Close-up of a leaf with long spots pointed at both ends | source: own-photo
+q_lesion_shape,streak,Close-up of a leaf with thin narrow lines between the veins | source: own-photo
+q_lesion_shape,blotch,Close-up of an old leaf with uneven rust-coloured patches | source: own-photo
+q_head_look,partly_out,A grain head that is only part of the way out of the leaf sheath | source: own-photo
+q_head_look,neck_dark,"The neck just below the grain head, dark or broken | source: own-photo"
+q_head_look,white_empty,"A whole grain head that is white and empty, among green plants | source: own-photo"
+q_head_look,none,"A healthy grain head, fully out, with a green neck | source: own-photo"
+q_grain_look,black_spots,Close-up of grains with black oval spots | source: own-photo
+q_grain_look,twisted_green,"Close-up of twisted, tube-like grains that are still green | source: TBD"
+q_grain_look,none,"Close-up of clean, normally shaped grains | source: own-photo"
+q_shoot_pull,easy,A hand pulling out a dead yellow middle shoot that comes away from the plant | source: own-photo
+q_shoot_pull,not_easy,A hand pulling the middle shoot of a plant and the shoot staying in place | source: own-photo
+q_shoot_number,fewer,"A hill with clearly fewer shoots, next to a normal hill | source: own-photo"
+q_shoot_number,same,Two neighbouring hills with about the same number of shoots | source: own-photo
+q_shoot_number,more,"A hill with clearly more shoots, next to a normal hill | source: TBD"
+q_yellow_start,middle_shoot,A plant whose middle shoot is yellow while the outer leaves are green | source: own-photo
+q_yellow_start,leaf_tip,One leaf turning yellow from the tip downwards | source: own-photo
+q_yellow_start,leaf_edge,One leaf with yellow along the edges and a wavy border to the green part | source: own-photo
+q_yellow_start,elsewhere,"One leaf with brownish yellow lines between the veins, tip and edges still green | source: own-photo"
