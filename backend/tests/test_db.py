@@ -33,6 +33,7 @@ from app.db.models import (
     CaseEvent,
     CaseImage,
     CaseState,
+    CropStage,
     Disease,
     Escalation,
     Farmer,
@@ -158,7 +159,7 @@ def test_upgrade_downgrade_upgrade(test_db_url: str) -> None:
         with eng.connect() as conn:
             insp = inspect(conn)
             assert set(insp.get_table_names()) == ALL_TABLES | {"alembic_version"}
-            assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0001"
+            assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0002"
     finally:
         eng.dispose()
 
@@ -232,6 +233,20 @@ def test_likelihood_p_inside_range_is_accepted(session: Session) -> None:
         Likelihood(disease_id="blast", question_id="q_shape", option_id="a", level=LikelihoodLevel.often, p=Decimal("0.5"))
     )
     session.flush()
+
+
+def test_question_stages_default_to_all_four(session: Session) -> None:
+    q = add_question(session)
+    session.refresh(q)
+    assert q.stages == list(CropStage)
+
+
+def test_question_stages_can_be_narrowed(session: Session) -> None:
+    q = SymptomQuestion(id="q_head_look", text_key="q.q_head_look", stages=[CropStage.reproductive, CropStage.ripening])
+    session.add(q)
+    session.flush()
+    session.expire(q)
+    assert q.stages == [CropStage.reproductive, CropStage.ripening]
 
 
 # -----------------------------------------------------------------------------
@@ -347,7 +362,7 @@ def enums_in_schema_sql() -> dict[str, list[str]]:
 
 def test_enum_values_match_schema_sql(engine: Engine) -> None:
     expected = enums_in_schema_sql()
-    assert len(expected) == 12
+    assert len(expected) == 13
 
     in_models = {t.name: list(t.enums) for t in models.ALL_ENUM_TYPES}
     assert in_models == expected

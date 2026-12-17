@@ -8,7 +8,7 @@ the migration builds exactly the contract.
 Not expressible in models, created by the migration instead:
   - extension pgcrypto (for gen_random_uuid())
   - functions set_updated_at() / forbid_update() and their triggers
-  - COMMENT ON TYPE case_state and COMMENT ON INDEX uq_cases_one_open_per_field
+  - COMMENT ON TYPE case_state / crop_stage and COMMENT ON INDEX uq_cases_one_open_per_field
 """
 
 import enum
@@ -89,6 +89,15 @@ class SeasonCode(enum.StrEnum):
     puncha = "puncha"
 
 
+class CropStage(enum.StrEnum):
+    """Rice growth stage. Same names as Stage in docs/contracts/engine_interface.py (G45)."""
+
+    seedling = "seedling"
+    vegetative = "vegetative"
+    reproductive = "reproductive"
+    ripening = "ripening"
+
+
 class PlanPreference(enum.StrEnum):
     organic = "organic"
     chemical = "chemical"
@@ -159,6 +168,7 @@ treatment_type_type = pg_enum(TreatmentType, "treatment_type")
 application_method_type = pg_enum(ApplicationMethod, "application_method")
 language_code_type = pg_enum(LanguageCode, "language_code")
 season_code_type = pg_enum(SeasonCode, "season_code")
+crop_stage_type = pg_enum(CropStage, "crop_stage")
 plan_preference_type = pg_enum(PlanPreference, "plan_preference")
 case_state_type = pg_enum(CaseState, "case_state")
 case_event_type_type = pg_enum(CaseEventType, "case_event_type")
@@ -173,6 +183,7 @@ ALL_ENUM_TYPES = (
     application_method_type,
     language_code_type,
     season_code_type,
+    crop_stage_type,
     plan_preference_type,
     case_state_type,
     case_event_type_type,
@@ -253,6 +264,13 @@ class SymptomQuestion(Base):
     )
     created_at: Mapped[datetime] = created_at_col()
     updated_at: Mapped[datetime] = updated_at_col()
+    # Last column, as in schema.sql (added by migration 0002).
+    stages: Mapped[list[CropStage]] = mapped_column(
+        ARRAY(crop_stage_type),
+        nullable=False,
+        server_default=text("'{seedling,vegetative,reproductive,ripening}'::crop_stage[]"),
+        comment="Crop stages in which the engine may ask this question (G45). Default: all four stages.",
+    )
 
 
 class QuestionOption(Base):
