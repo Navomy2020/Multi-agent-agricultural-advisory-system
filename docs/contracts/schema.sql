@@ -16,6 +16,7 @@ CREATE TYPE treatment_type   AS ENUM ('chemical', 'biological', 'cultural');
 CREATE TYPE application_method AS ENUM ('spray', 'soil', 'seed');
 CREATE TYPE language_code    AS ENUM ('ml', 'en');
 CREATE TYPE season_code      AS ENUM ('virippu', 'mundakan', 'puncha');
+CREATE TYPE crop_stage       AS ENUM ('seedling', 'vegetative', 'reproductive', 'ripening');
 CREATE TYPE plan_preference  AS ENUM ('organic', 'chemical', 'any');
 CREATE TYPE case_state       AS ENUM ('NEW', 'RETAKE', 'GATED', 'PREDICTED', 'ASKING',
                                       'CONFIRMED', 'PLAN_ISSUED', 'FOLLOW_UP',
@@ -27,6 +28,8 @@ CREATE TYPE image_kind       AS ENUM ('diagnosis', 'followup', 'retake');
 CREATE TYPE followup_status  AS ENUM ('improving', 'stable', 'worsening', 'not_treated');
 CREATE TYPE escalation_status AS ENUM ('open', 'seen', 'closed');
 
+COMMENT ON TYPE crop_stage IS
+  'Rice growth stage; same names as Stage in engine_interface.py (G45).';
 COMMENT ON TYPE case_state IS
   'Case lifecycle. Open states = all except CLOSED, ESCALATED, SUPERSEDED (see uq_cases_one_open_per_field).';
 
@@ -67,11 +70,15 @@ CREATE TABLE symptom_questions (
   separates      TEXT[] NOT NULL DEFAULT '{}',
   evidence_ref   TEXT,
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+  updated_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  -- Last column on purpose: added by migration 0002, and ADD COLUMN appends.
+  stages         crop_stage[] NOT NULL
+                 DEFAULT '{seedling,vegetative,reproductive,ripening}'::crop_stage[]
 );
 COMMENT ON TABLE  symptom_questions IS 'Clarifying questions the Bayesian engine may ask.';
 COMMENT ON COLUMN symptom_questions.evidence_ref IS 'Citation for the symptom difference the question separates (e.g. KAU-POP p.32-33). Internal only, never shown to farmers. NULL allowed in the DB; check_samples.py requires it in the CSV.';
 COMMENT ON COLUMN symptom_questions.text_key IS 'Message key (e.g. q.lesion_shape), never a sentence. Member D renders it.';
+COMMENT ON COLUMN symptom_questions.stages IS 'Crop stages in which the engine may ask this question (G45). Default: all four stages.';
 COMMENT ON COLUMN symptom_questions.separates IS 'diseases.id values this question helps separate. Array, so no FK; seed script validates ids.';
 CREATE INDEX ix_symptom_questions_separates ON symptom_questions USING GIN (separates);
 
