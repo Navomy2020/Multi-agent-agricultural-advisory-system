@@ -1,0 +1,18 @@
+# Input gate settings, read by backend/app/ml/gate.py. No numbers in the code.
+
+# How a photo is measured. Changing any of these changes every measured value,
+# so scripts/tune_gate.py must be run again and the thresholds re-chosen.
+measure:
+  size: 384         # measure the 384 x 384 centre square, the same pixels the CNN sees (preprocess.json)
+  near_black: 20    # grey value 0-255 at or below which a pixel counts as near-black
+  near_white: 250   # grey value 0-255 at or above which a pixel counts as near-white (clipped glare)
+
+# Where CNN top-1 accuracy drops more than 10 points below the originals, measured on
+# synthetic degraded copies of 300 test photos (scripts/make_degraded.py + scripts/tune_gate.py,
+# 2026-12-17). Refuses 22 of 1514 good test photos (1.5%). Details: README.md in this folder.
+thresholds:
+  blur_min: 219            # Laplacian variance below this -> gate.blurry (motion-blur drop point)
+  mean_min: 55.7           # mean brightness below this -> gate.dark
+  dark_share_max: 0.2428   # more than this share of near-black pixels -> gate.dark
+  mean_max: 219.5          # mean brightness above this -> gate.overexposed
+  bright_share_max: 0.07319  # more than this share of near-white pixels -> gate.overexposed

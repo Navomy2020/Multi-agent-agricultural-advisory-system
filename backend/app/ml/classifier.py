@@ -17,6 +17,8 @@ import onnxruntime as ort
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from app.config import REPO_ROOT, get_settings
+from app.ml import gate
+from app.ml.gate import GateResult
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +50,12 @@ class Prediction:
     probs: dict[str, float]  # all classes, in class_names.json order (the engine needs all)
     logits: np.ndarray  # raw model output, before temperature; internal
     energy: float  # out-of-distribution score; lower (more negative) = more like the training photos
+
+
+@dataclass(frozen=True)
+class Classified:
+    gate: GateResult  # gate.reason is None when the photo passed
+    prediction: Prediction | None  # None when the gate refused the photo (the model did not run)
 
 
 def decode_image(image_bytes: bytes, min_side: int) -> Image.Image:
@@ -116,10 +124,33 @@ class Classifier:
         self._pre: dict = read("preprocess.json")
         self._session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
 
+    def classify(self, image_bytes: bytes) -> Classified:
+        """The classifier flow: decode, input gate, then the model only if the gate passes.
+
+        Raises the same errors as predict(). A photo the gate refuses is not an error:
+        the API answers RETAKE with result.gate.reason as the message key (wired in A6).
+        """
+        img = self._decode(image_bytes)
+        checked = gate.check(img)
+        x = checked.measurements
+        logger.info(
+            "gate %s blur=%.1f mean=%.1f dark=%.3f bright=%.3f",
+            checked.reason or "pass", x.blur, x.mean, x.dark_share, x.bright_share,
+        )
+        if not checked.passed:
+            return Classified(gate=checked, prediction=None)
+        return Classified(gate=checked, prediction=self._predict_image(img))
+
     def predict(self, image_bytes: bytes) -> Prediction:
-        """Raises InvalidImageError (or a subclass) or ImageTooLargeError for an unusable photo."""
+        """The model alone, without the gate. Raises InvalidImageError (or a subclass) or
+        ImageTooLargeError for an unusable photo."""
+        return self._predict_image(self._decode(image_bytes))
+
+    def _decode(self, image_bytes: bytes) -> Image.Image:
         # Below the model's input size a photo would have to be blown up, so it is refused.
-        img = decode_image(image_bytes, min_side=self._pre["resize_shorter_side_to"])
+        return decode_image(image_bytes, min_side=self._pre["resize_shorter_side_to"])
+
+    def _predict_image(self, img: Image.Image) -> Prediction:
         x = preprocess(img, self._pre)
         logits = self._session.run([self._pre["output_name"]], {self._pre["input_name"]: x[None]})[0][0]
         probs = softmax(logits / self.temperature)
