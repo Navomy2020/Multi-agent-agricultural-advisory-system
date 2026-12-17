@@ -134,3 +134,9 @@ Citation uses the PRINTED page number (the number printed at the top of the page
 | bacterial_panicle_blight | IRRI-BACT4 | 1 ("1. Grain rot (GnR)"; the chapter says the US name is bacterial panicle blight) | Pathogen (Burkholderia glumae, also B. gladioli): p.1; symptoms on panicles, spikelets and grains, also flag leaf and sheath: p.1-2. Only pathogen and plant_part used (GAPS G19). | Read 2026-12-12. Not found on the IRRI contents page under this name (2026-12-04); this chapter covers it as grain rot. |
 
 Status of this section: DRAFT. Page numbers are from my reading of page text, not from the books' own indexes. Nothing here is expert-reviewed. IRRI is a symptom and look-alike source only; it gives no doses for Kerala.
+
+## 6. Photo dataset (added 2026-12-17)
+
+| Dataset | Where it is named | Licence | Use |
+|---|---|---|---|
+| Paddy Doctor: Paddy Disease Classification (Kaggle competition) | `training/GUIDE.md` section 2 | TBD, NOT VERIFIED. No README or LICENSE file for the photos in this repo. To check: the Rules tab of https://www.kaggle.com/competitions/paddy-disease-classification | No photo in the app until the team and the guide confirm that reuse is allowed and what credit is required (GAPS G52). |

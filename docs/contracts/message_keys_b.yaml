@@ -2,7 +2,8 @@
 # Status: DRAFT for the Day-0 Contracts Meeting (Member B). Not expert-reviewed.
 # Format follows Member D's catalogue (docs/contracts/message_keys.yaml):
 #   owner, en, ml, ml_status, params, voice_ok, notes
-# Malayalam (ml) stays empty; Member D's language catalogue merges the translations.
+# Malayalam (ml): the question and option keys used in knowledge/ have a draft, marked CLAUDE DRAFT - CHECK
+# in notes; a native speaker must review it. All other ml fields stay empty. No disease or chemical names in ml.
 # Merge note: dx.blast, dx.brown_spot, q.lesion_shape, opt.lesion_shape.oval and
 # opt.lesion_shape.streak already exist as B-owned placeholders in message_keys.yaml.
 # check_keys.py rejects duplicate keys, so the placeholders must be removed when merging.
@@ -34,84 +35,84 @@ dx.brown_spot:
 # ==============================================================================
 q.lesion_shape:
   owner: B
-  en: "What shape are the spots on the leaf?"
-  ml: ""
-  ml_status: empty
+  en: "What shape are the spots on the leaf? If there are no spots, choose Not sure."
+  ml: "ഇലയിലെ പുള്ളികൾക്ക് എന്ത് ആകൃതിയാണ്? പുള്ളികൾ ഇല്ലെങ്കിൽ ഉറപ്പില്ല എന്ന് തിരഞ്ഞെടുക്കുക."
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Question q_lesion_shape; separates blast and brown_spot; KAU-POP p.32-33. CHANGED 2026-12-12 (B3): existing question, option blotch added so that it also separates tungro from blast (IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58). Tungro leaves may have no marks at all, then the farmer answers not_sure. Photo needed: close-up of four leaves: eye-shaped spot pointed at both ends, small oval spot, thin narrow lines, uneven rusty patch"
+  notes: "Question q_lesion_shape; separates blast and brown_spot; KAU-POP p.32-33. CHANGED 2026-12-12 (B3): existing question, option blotch added so that it also separates tungro from blast (IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58). Tungro leaves may have no marks at all, then the farmer answers not_sure. Photo needed: close-up of four leaves: eye-shaped spot pointed at both ends, small oval spot, thin narrow lines, uneven rusty patch. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.lesion_shape.spindle:
   owner: B
   en: "Long spots, pointed at both ends"
-  ml: ""
-  ml_status: empty
+  ml: "രണ്ടറ്റവും കൂർത്ത നീണ്ട പുള്ളികൾ"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option spindle; blast leaf spots are described as spindle shaped, KAU-POP p.32"
+  notes: "Option spindle; blast leaf spots are described as spindle shaped, KAU-POP p.32. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.lesion_shape.oval:
   owner: B
   en: "Small round or oval spots"
-  ml: ""
-  ml_status: empty
+  ml: "ചെറിയ ഉരുണ്ടതോ നീണ്ടുരുണ്ടതോ ആയ പുള്ളികൾ"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option oval; brown spot spots are described as oval or oblong, KAU-POP p.33"
+  notes: "Option oval; brown spot spots are described as oval or oblong, KAU-POP p.33. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.lesion_shape.streak:
   owner: B
   en: "Thin, narrow lines along the leaf"
-  ml: ""
-  ml_status: empty
+  ml: "ഇലയുടെ നീളത്തിൽ നേർത്ത വരകൾ"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option streak; not described for blast or brown spot, KAU-POP p.33 lists narrow brown spot separately"
+  notes: "Option streak; not described for blast or brown spot, KAU-POP p.33 lists narrow brown spot separately. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.lesion_shape.blotch:
   owner: B
-  en: "Uneven rust-coloured patches with no regular shape"
-  ml: ""
-  ml_status: empty
+  en: "Rust-coloured patches with uneven edges"
+  ml: "അരികുകൾ ക്രമമില്ലാത്ത, തുരുമ്പിന്റെ നിറമുള്ള പാടുകൾ"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option blotch, ADDED 2026-12-12 to an existing question; tungro, old leaves may show irregularly shaped rusty-coloured blotches, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58"
+  notes: "Option blotch, ADDED 2026-12-12 to an existing question; tungro, old leaves may show irregularly shaped rusty-coloured blotches, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58. Malayalam: CLAUDE DRAFT - CHECK"
 
 q.spot_centre:
   owner: B
-  en: "Look closely at one spot. What does the middle of it look like?"
-  ml: ""
-  ml_status: empty
+  en: "Look closely at one spot. What does the middle of it look like? If there are no spots, choose Not sure."
+  ml: "ഒരു പുള്ളി അടുത്തുനിന്ന് നോക്കുക. അതിന്റെ നടുഭാഗം എങ്ങനെയാണ്? പുള്ളികൾ ഇല്ലെങ്കിൽ ഉറപ്പില്ല എന്ന് തിരഞ്ഞെടുക്കുക."
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Question q_spot_centre; KAU-POP p.32-33. CHANGED 2026-12-12 (B3): existing question, option pale_all added so that it also separates downy_mildew from brown_spot and blast (IRRI Fungus Chapter 2 (Foliar diseases) p.16, p.18). Still weak for blast against brown_spot, both can show a grey centre; EXPERT REVIEW REQUIRED. Photo needed: close-up of three leaf spots side by side: grey middle with brown edge, dark brown all over, whitish or pale yellow all over"
+  notes: "Question q_spot_centre; KAU-POP p.32-33. CHANGED 2026-12-12 (B3): existing question, option pale_all added so that it also separates downy_mildew from brown_spot and blast (IRRI Fungus Chapter 2 (Foliar diseases) p.16, p.18). Still weak for blast against brown_spot, both can show a grey centre; EXPERT REVIEW REQUIRED. Photo needed: close-up of three leaf spots side by side: grey middle with brown edge, dark brown all over, whitish or pale yellow all over. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.spot_centre.grey_centre:
   owner: B
   en: "The middle is grey or whitish, with a brown edge"
-  ml: ""
-  ml_status: empty
+  ml: "നടുഭാഗം ചാരനിറമോ വെളുത്തതോ ആണ്, അരികിൽ തവിട്ടുനിറം"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option grey_centre; KAU-POP p.32 (blast), p.33 (susceptible varieties of brown spot)"
+  notes: "Option grey_centre; KAU-POP p.32 (blast), p.33 (susceptible varieties of brown spot). Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.spot_centre.dark_uniform:
   owner: B
   en: "The spot is dark brown all over"
-  ml: ""
-  ml_status: empty
+  ml: "പുള്ളി മുഴുവൻ കടും തവിട്ടുനിറമാണ്"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option dark_uniform; KAU-POP p.33"
+  notes: "Option dark_uniform; KAU-POP p.33. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.spot_centre.pale_all:
   owner: B
   en: "The spot is whitish or pale yellow all over"
-  ml: ""
-  ml_status: empty
+  ml: "പുള്ളി മുഴുവൻ വെളുത്തതോ ഇളം മഞ്ഞയോ ആണ്"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option pale_all, ADDED 2026-12-12 to an existing question; downy mildew, whitish to yellowish spots or patches, IRRI Fungus Chapter 2 (Foliar diseases) p.16 and p.18. Photo needed: close-up of a leaf with whitish to pale yellow spots, no brown edge"
+  notes: "Option pale_all, ADDED 2026-12-12 to an existing question; downy mildew, whitish to yellowish spots or patches, IRRI Fungus Chapter 2 (Foliar diseases) p.16 and p.18. Photo needed: close-up of a leaf with whitish to pale yellow spots, no brown edge. Malayalam: CLAUDE DRAFT - CHECK"
 
 q.lesion_location:
   owner: B
@@ -370,191 +371,191 @@ plan.prev.tungro.check_threshold:
 q.leaf_underside:
   owner: B
   en: "Turn the leaf over. Do you see white or grey fluff on the underside?"
-  ml: ""
-  ml_status: empty
+  ml: "ഇല മറിച്ചുനോക്കുക. അടിയിൽ വെള്ളയോ ചാരനിറമോ ഉള്ള പഞ്ഞി പോലെ എന്തെങ്കിലും കാണുന്നുണ്ടോ?"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Question q_leaf_underside; separates downy_mildew from brown_spot and blast; IRRI Fungus Chapter 2 (Foliar diseases) p.16. The source says the fluff is seen only at times, so a no is weak evidence. Photo needed: close-up of the underside of a leaf with white to grey fluffy growth"
+  notes: "Question q_leaf_underside; separates downy_mildew from brown_spot and blast; IRRI Fungus Chapter 2 (Foliar diseases) p.16. The source says the fluff is seen only at times, so a no is weak evidence. Photo needed: close-up of the underside of a leaf with white to grey fluffy growth. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.leaf_underside.fluff:
   owner: B
   en: "Yes, there is white or grey fluff"
-  ml: ""
-  ml_status: empty
+  ml: "ഉണ്ട്, വെള്ളയോ ചാരനിറമോ ഉള്ള പഞ്ഞി പോലെ കാണുന്നു"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option fluff; downy mildew, IRRI Fungus Chapter 2 (Foliar diseases) p.16"
+  notes: "Option fluff; downy mildew, IRRI Fungus Chapter 2 (Foliar diseases) p.16. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.leaf_underside.no_fluff:
   owner: B
   en: "No, there is no fluff"
-  ml: ""
-  ml_status: empty
+  ml: "ഇല്ല, പഞ്ഞി പോലെ ഒന്നും ഇല്ല"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option no_fluff; fluff under the leaf is not described for blast (KAU-POP p.32) or brown spot (KAU-POP p.33)"
+  notes: "Option no_fluff; fluff under the leaf is not described for blast (KAU-POP p.32) or brown spot (KAU-POP p.33). Malayalam: CLAUDE DRAFT - CHECK"
 
 q.grain_head:
   owner: B
   en: "Look at the grain heads. Are they bending down, or standing straight up?"
-  ml: ""
-  ml_status: empty
+  ml: "നെൽക്കതിരുകൾ നോക്കുക. അവ താഴേക്ക് വളഞ്ഞാണോ, നേരെ മുകളിലേക്കാണോ നിൽക്കുന്നത്?"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Question q_grain_head; separates bacterial_panicle_blight from normal; IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2. Only useful once the grains are filling; healthy bending is implied by the source wording (erect instead of bending). Photo needed: two grain heads side by side, one bending down with full grains, one standing straight up"
+  notes: "Question q_grain_head; separates bacterial_panicle_blight from normal; IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2. Only useful once the grains are filling; healthy bending is implied by the source wording (erect instead of bending). Photo needed: two grain heads side by side, one bending down with full grains, one standing straight up. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.grain_head.bending:
   owner: B
   en: "Bending down"
-  ml: ""
-  ml_status: empty
+  ml: "താഴേക്ക് വളഞ്ഞുനിൽക്കുന്നു"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option bending; healthy heads, implied by IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2"
+  notes: "Option bending; healthy heads, implied by IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.grain_head.upright:
   owner: B
   en: "Standing straight up"
-  ml: ""
-  ml_status: empty
+  ml: "നേരെ മുകളിലേക്ക് നിൽക്കുന്നു"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option upright; infected heads stay erect because the grains lose weight, IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2"
+  notes: "Option upright; infected heads stay erect because the grains lose weight, IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.grain_head.no_grain_yet:
   owner: B
   en: "There are no grain heads yet, or the grains are not filling yet"
-  ml: ""
-  ml_status: empty
+  ml: "കതിരുകൾ വന്നിട്ടില്ല, അല്ലെങ്കിൽ നെന്മണികൾ നിറഞ്ഞുതുടങ്ങിയിട്ടില്ല"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option no_grain_yet; the crop is too young for this question"
+  notes: "Option no_grain_yet; the crop is too young for this question. Malayalam: CLAUDE DRAFT - CHECK"
 
 q.husk_colour:
   owner: B
-  en: "Look closely at a few grain husks. Do they have two colours, with a brown line in between?"
-  ml: ""
-  ml_status: empty
+  en: "Look closely at a few grain husks. Do they have two colours, with a brown line in between? If there are no grains yet, choose Not sure."
+  ml: "കുറച്ച് നെന്മണികളുടെ ഉമി അടുത്തുനിന്ന് നോക്കുക. ഉമിയിൽ രണ്ട് നിറവും അവയ്ക്കിടയിൽ തവിട്ടുനിറത്തിലുള്ള ഒരു വരയും ഉണ്ടോ? നെന്മണികൾ വന്നിട്ടില്ലെങ്കിൽ ഉറപ്പില്ല എന്ന് തിരഞ്ഞെടുക്കുക."
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Question q_husk_colour; separates bacterial_panicle_blight from normal; IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2: a brown margin between the infected and healthy parts of the grain is a diagnostic feature. Photo needed: close-up of rice grains, discoloured at the bottom, with a brown line between the discoloured and the healthy part"
+  notes: "Question q_husk_colour; separates bacterial_panicle_blight from normal; IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2: a brown margin between the infected and healthy parts of the grain is a diagnostic feature. Photo needed: close-up of rice grains, discoloured at the bottom, with a brown line between the discoloured and the healthy part. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.husk_colour.two_colours:
   owner: B
   en: "Yes, two colours with a brown line"
-  ml: ""
-  ml_status: empty
+  ml: "ഉണ്ട്, രണ്ട് നിറവും ഇടയിൽ തവിട്ടുനിറത്തിലുള്ള വരയും"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option two_colours; the colour change starts from the base of the husk, IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2"
+  notes: "Option two_colours; the colour change starts from the base of the husk, IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.husk_colour.one_colour:
   owner: B
   en: "No, the husk is one colour"
-  ml: ""
-  ml_status: empty
+  ml: "ഇല്ല, ഉമിക്ക് ഒറ്റ നിറമാണ്"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option one_colour; healthy husks, implied by IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2"
+  notes: "Option one_colour; healthy husks, implied by IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2. Malayalam: CLAUDE DRAFT - CHECK"
 
 q.white_marks:
   owner: B
   en: "Do you see white marks on the leaf?"
-  ml: ""
-  ml_status: empty
+  ml: "ഇലയിൽ വെളുത്ത അടയാളങ്ങൾ കാണുന്നുണ്ടോ?"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Question q_white_marks; separates hispa from normal; KAU-POP p.30. Photo needed: close-up of a leaf with short white lines, and one with white patches"
+  notes: "Question q_white_marks; separates hispa from normal; KAU-POP p.30. Photo needed: close-up of a leaf with short white lines, and one with white patches. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.white_marks.white_lines:
   owner: B
   en: "Yes, short white lines"
-  ml: ""
-  ml_status: empty
+  ml: "ഉണ്ട്, നീളം കുറഞ്ഞ വെളുത്ത വരകൾ"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option white_lines; feeding scars of the adult beetles, KAU-POP p.30"
+  notes: "Option white_lines; feeding scars of the adult beetles, KAU-POP p.30. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.white_marks.white_patches:
   owner: B
   en: "Yes, white patches"
-  ml: ""
-  ml_status: empty
+  ml: "ഉണ്ട്, വെളുത്ത പാടുകൾ"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option white_patches; white blotches where the grubs mine the leaf, KAU-POP p.30"
+  notes: "Option white_patches; white blotches where the grubs mine the leaf, KAU-POP p.30. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.white_marks.none:
   owner: B
   en: "No white marks"
-  ml: ""
-  ml_status: empty
+  ml: "വെളുത്ത അടയാളങ്ങൾ ഇല്ല"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option none; healthy leaf"
+  notes: "Option none; healthy leaf. Malayalam: CLAUDE DRAFT - CHECK"
 
 q.leaf_colour:
   owner: B
   en: "What colour is most of the affected leaf?"
-  ml: ""
-  ml_status: empty
+  ml: "കേടുവന്ന ഇലയുടെ ഭൂരിഭാഗവും എന്ത് നിറമാണ്?"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Question q_leaf_colour; separates tungro from blast and normal; IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58-59. Replaces the placeholder in message_keys.yaml, same question text and option ids. Milder on tolerant varieties and on plants infected late (p.59). Yellowing has other causes too, such as a severe leaf hopper attack (KAU-POP p.30). Photo needed: a yellow-orange leaf next to a green leaf, the colour starting from the leaf tip"
+  notes: "Question q_leaf_colour; separates tungro from blast and normal; IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58-59. Replaces the placeholder in message_keys.yaml, same question text and option ids. Milder on tolerant varieties and on plants infected late (p.59). Yellowing has other causes too, such as a severe leaf hopper attack (KAU-POP p.30). Photo needed: a yellow-orange leaf next to a green leaf, the colour starting from the leaf tip. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.leaf_colour.yellow_orange:
   owner: B
   en: "Yellow or orange"
-  ml: ""
-  ml_status: empty
+  ml: "മഞ്ഞ അല്ലെങ്കിൽ ഓറഞ്ച്"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option yellow_orange; tungro, yellow or yellow-orange, starting from the leaf tip, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58; mostly orange in indica varieties, p.59"
+  notes: "Option yellow_orange; tungro, yellow or yellow-orange, starting from the leaf tip, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58; mostly orange in indica varieties, p.59. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.leaf_colour.brown:
   owner: B
   en: "Brown or dried up"
-  ml: ""
-  ml_status: empty
+  ml: "തവിട്ടുനിറം, അല്ലെങ്കിൽ ഉണങ്ങിയത്"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option brown; blast, spots with a brown margin join together and the leaves dry up, KAU-POP p.32. The placeholder text was Dark brown spots; changed because this question asks about the whole leaf"
+  notes: "Option brown; blast, spots with a brown margin join together and the leaves dry up, KAU-POP p.32. The placeholder text was Dark brown spots; changed because this question asks about the whole leaf. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.leaf_colour.green:
   owner: B
   en: "Mostly green"
-  ml: ""
-  ml_status: empty
+  ml: "കൂടുതലും പച്ച"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option green; healthy leaf, or a leaf with only a few spots"
+  notes: "Option green; healthy leaf, or a leaf with only a few spots. Malayalam: CLAUDE DRAFT - CHECK"
 
 q.plant_height:
   owner: B
   en: "Are the affected plants shorter than the healthy plants around them?"
-  ml: ""
-  ml_status: empty
+  ml: "കേടുവന്ന ചെടികൾക്ക് ചുറ്റുമുള്ള നല്ല ചെടികളേക്കാൾ ഉയരം കുറവാണോ?"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Question q_plant_height; separates tungro from blast and normal; IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58-59. Height loss is large when young plants are infected and small when infected late (p.59), so same_height does not rule tungro out. Photo needed: a short yellowish hill next to a hill of normal height"
+  notes: "Question q_plant_height; separates tungro from blast and normal; IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58-59. Height loss is large when young plants are infected and small when infected late (p.59), so same_height does not rule tungro out. Photo needed: a short yellowish hill next to a hill of normal height. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.plant_height.shorter:
   owner: B
   en: "Yes, clearly shorter"
-  ml: ""
-  ml_status: empty
+  ml: "അതെ, ഉയരം നന്നായി കുറവാണ്"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option shorter; tungro, stunting, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58"
+  notes: "Option shorter; tungro, stunting, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.plant_height.same_height:
   owner: B
   en: "No, about the same height"
-  ml: ""
-  ml_status: empty
+  ml: "അല്ല, ഏകദേശം ഒരേ ഉയരമാണ്"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option same_height; stunting is not described for blast in KAU-POP p.32"
+  notes: "Option same_height; stunting is not described for blast in KAU-POP p.32. Malayalam: CLAUDE DRAFT - CHECK"
 
 # ==============================================================================
 # DAY 6: new questions after Member C's B4 review (Owner: B)
@@ -563,188 +564,188 @@ opt.plant_height.same_height:
 q.head_look:
   owner: B
   en: "Look at the grain heads. What do you see? If there are no heads yet, choose Not sure."
-  ml: ""
-  ml_status: empty
+  ml: "നെൽക്കതിരുകൾ നോക്കുക. എന്താണ് കാണുന്നത്? കതിരുകൾ വന്നിട്ടില്ലെങ്കിൽ ഉറപ്പില്ല എന്ന് തിരഞ്ഞെടുക്കുക."
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Question q_head_look; separates blast, dead_heart, downy_mildew and tungro, except downy_mildew from tungro (same answer); KAU-POP p.26, p.32; IRRI Fungus Chapter 2 (Foliar diseases) p.16; IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58. ONLY AFTER HEADING (GAPS G45). Photo needed: four grain heads side by side: half out of the leaf sheath, dark broken neck, white and empty, healthy"
+  notes: "Question q_head_look; separates blast, dead_heart, downy_mildew and tungro, except downy_mildew from tungro (same answer); KAU-POP p.26, p.32; IRRI Fungus Chapter 2 (Foliar diseases) p.16; IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58. ONLY AFTER HEADING (GAPS G45). Photo needed: four grain heads side by side: half out of the leaf sheath, dark broken neck, white and empty, healthy. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.head_look.partly_out:
   owner: B
-  en: "They have come only part of the way out"
-  ml: ""
-  ml_status: empty
+  en: "The heads have come only part of the way out"
+  ml: "കതിരുകളുടെ കുറച്ചുഭാഗം മാത്രമേ പുറത്തുവന്നിട്ടുള്ളൂ"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option partly_out; tungro, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58; downy mildew, IRRI Fungus Chapter 2 (Foliar diseases) p.16"
+  notes: "Option partly_out; tungro, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58; downy mildew, IRRI Fungus Chapter 2 (Foliar diseases) p.16. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.head_look.neck_dark:
   owner: B
   en: "The neck just below the head is dark or broken"
-  ml: ""
-  ml_status: empty
+  ml: "കതിരിന് തൊട്ടുതാഴെയുള്ള ഭാഗം ഇരുണ്ടതോ ഒടിഞ്ഞതോ ആണ്"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option neck_dark; neck blast, KAU-POP p.32"
+  notes: "Option neck_dark; neck blast, KAU-POP p.32. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.head_look.white_empty:
   owner: B
   en: "The whole head is white and empty"
-  ml: ""
-  ml_status: empty
+  ml: "കതിര് മുഴുവൻ വെളുത്ത് പതിരായിരിക്കുന്നു"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option white_empty; white ear head caused by stem borer (class dead_heart), KAU-POP p.26"
+  notes: "Option white_empty; white ear head caused by stem borer (class dead_heart), KAU-POP p.26. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.head_look.none:
   owner: B
   en: "None of these"
-  ml: ""
-  ml_status: empty
+  ml: "ഇവയൊന്നുമല്ല"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option none; no sign from the list"
+  notes: "Option none; no sign from the list. Malayalam: CLAUDE DRAFT - CHECK"
 
 q.grain_look:
   owner: B
   en: "Look closely at the grains. What do you see? If there are no grains yet, choose Not sure."
-  ml: ""
-  ml_status: empty
+  ml: "നെന്മണികൾ അടുത്തുനിന്ന് നോക്കുക. എന്താണ് കാണുന്നത്? നെന്മണികൾ വന്നിട്ടില്ലെങ്കിൽ ഉറപ്പില്ല എന്ന് തിരഞ്ഞെടുക്കുക."
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Question q_grain_look; separates brown_spot from downy_mildew; KAU-POP p.33; IRRI Fungus Chapter 2 (Foliar diseases) p.4, p.16. ONLY AFTER HEADING (GAPS G45). Photo needed: close-up of grains with black oval spots, and of twisted green tube-like grains"
+  notes: "Question q_grain_look; separates brown_spot from downy_mildew; KAU-POP p.33; IRRI Fungus Chapter 2 (Foliar diseases) p.4, p.16. ONLY AFTER HEADING (GAPS G45). Photo needed: close-up of grains with black oval spots, and of twisted green tube-like grains. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.grain_look.black_spots:
   owner: B
   en: "Black oval spots, or the whole grain is black"
-  ml: ""
-  ml_status: empty
+  ml: "കറുത്ത നീണ്ടുരുണ്ട പുള്ളികൾ, അല്ലെങ്കിൽ നെന്മണി മുഴുവൻ കറുപ്പ്"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option black_spots; brown spot on the glumes, KAU-POP p.33; IRRI Fungus Chapter 2 (Foliar diseases) p.4"
+  notes: "Option black_spots; brown spot on the glumes, KAU-POP p.33; IRRI Fungus Chapter 2 (Foliar diseases) p.4. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.grain_look.twisted_green:
   owner: B
   en: "Twisted or tube-like, and still green"
-  ml: ""
-  ml_status: empty
+  ml: "പിരിഞ്ഞതോ കുഴൽ പോലെയോ ആണ്, ഇപ്പോഴും പച്ചനിറം"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option twisted_green; downy mildew, IRRI Fungus Chapter 2 (Foliar diseases) p.16"
+  notes: "Option twisted_green; downy mildew, IRRI Fungus Chapter 2 (Foliar diseases) p.16. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.grain_look.none:
   owner: B
   en: "None of these"
-  ml: ""
-  ml_status: empty
+  ml: "ഇവയൊന്നുമല്ല"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option none; no sign from the list"
+  notes: "Option none; no sign from the list. Malayalam: CLAUDE DRAFT - CHECK"
 
 q.shoot_pull:
   owner: B
   en: "Gently pull the middle shoot of an affected plant. Does it come out easily?"
-  ml: ""
-  ml_status: empty
+  ml: "കേടുവന്ന ചെടിയുടെ നടുനാമ്പ് പതുക്കെ വലിച്ചുനോക്കുക. അത് എളുപ്പത്തിൽ ഊരിവരുന്നുണ്ടോ?"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Question q_shoot_pull; separates dead_heart from bacterial_leaf_blight; KAU-POP p.26; IRRI Part II Section 2 Chapter 2 (Foliar bacterial diseases) p.5. The leaf blight side is the young-plant wilt (kresek) only. Photo needed: a hand pulling out a dead yellow middle shoot"
+  notes: "Question q_shoot_pull; separates dead_heart from bacterial_leaf_blight; KAU-POP p.26; IRRI Part II Section 2 Chapter 2 (Foliar bacterial diseases) p.5. The leaf blight side is the young-plant wilt (kresek) only. Photo needed: a hand pulling out a dead yellow middle shoot. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.shoot_pull.easy:
   owner: B
   en: "Yes, it comes out easily"
-  ml: ""
-  ml_status: empty
+  ml: "ഉണ്ട്, എളുപ്പത്തിൽ ഊരിവരുന്നു"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option easy; stem borer dead heart, KAU-POP p.26; IRRI Part II Section 2 Chapter 2 (Foliar bacterial diseases) p.5"
+  notes: "Option easy; stem borer dead heart, KAU-POP p.26; IRRI Part II Section 2 Chapter 2 (Foliar bacterial diseases) p.5. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.shoot_pull.not_easy:
   owner: B
   en: "No, it stays firm"
-  ml: ""
-  ml_status: empty
+  ml: "ഇല്ല, അത് ഉറച്ചുനിൽക്കുന്നു"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option not_easy; kresek plants are not easily pulled out, IRRI Part II Section 2 Chapter 2 (Foliar bacterial diseases) p.5"
+  notes: "Option not_easy; kresek plants are not easily pulled out, IRRI Part II Section 2 Chapter 2 (Foliar bacterial diseases) p.5. Malayalam: CLAUDE DRAFT - CHECK"
 
 q.shoot_number:
   owner: B
   en: "Does the affected plant have more or fewer shoots than the plants around it?"
-  ml: ""
-  ml_status: empty
+  ml: "കേടുവന്ന ചെടിയിൽ ചുറ്റുമുള്ള ചെടികളേക്കാൾ ചിനപ്പുകൾ കൂടുതലാണോ കുറവാണോ?"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Question q_shoot_number; separates downy_mildew from tungro, which q_leaf_colour and q_plant_height cannot (GAPS G39); IRRI Fungus Chapter 2 (Foliar diseases) p.18; IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58. Photo needed: three hills side by side with many, normal and few shoots"
+  notes: "Question q_shoot_number; separates downy_mildew from tungro, which q_leaf_colour and q_plant_height cannot (GAPS G39); IRRI Fungus Chapter 2 (Foliar diseases) p.18; IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58. Photo needed: three hills side by side with many, normal and few shoots. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.shoot_number.more:
   owner: B
   en: "More shoots"
-  ml: ""
-  ml_status: empty
+  ml: "ചിനപ്പുകൾ കൂടുതലാണ്"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option more; downy mildew, excessive tillering, IRRI Fungus Chapter 2 (Foliar diseases) p.18"
+  notes: "Option more; downy mildew, excessive tillering, IRRI Fungus Chapter 2 (Foliar diseases) p.18. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.shoot_number.same:
   owner: B
   en: "About the same"
-  ml: ""
-  ml_status: empty
+  ml: "ഏകദേശം ഒരുപോലെയാണ്"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option same; no change in the number of shoots"
+  notes: "Option same; no change in the number of shoots. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.shoot_number.fewer:
   owner: B
   en: "Fewer shoots"
-  ml: ""
-  ml_status: empty
+  ml: "ചിനപ്പുകൾ കുറവാണ്"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option fewer; tungro, reduced tillering, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58"
+  notes: "Option fewer; tungro, reduced tillering, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58. Malayalam: CLAUDE DRAFT - CHECK"
 
 q.yellow_start:
   owner: B
   en: "Where does the yellow colour start?"
-  ml: ""
-  ml_status: empty
+  ml: "മഞ്ഞനിറം എവിടെയാണ് തുടങ്ങുന്നത്?"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Question q_yellow_start; separates bacterial_leaf_blight, bacterial_leaf_streak, dead_heart and tungro; KAU-POP p.26, p.34; IRRI Part II Section 2 Chapter 2 (Foliar bacterial diseases) p.3-4, p.90; IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58. Photo needed: yellow middle shoot, leaf yellow from the tip down, leaf yellow along wavy edges"
+  notes: "Question q_yellow_start; separates bacterial_leaf_blight, bacterial_leaf_streak, dead_heart and tungro; KAU-POP p.26, p.34; IRRI Part II Section 2 Chapter 2 (Foliar bacterial diseases) p.3-4, p.90; IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58. Photo needed: yellow middle shoot, leaf yellow from the tip down, leaf yellow along wavy edges. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.yellow_start.middle_shoot:
   owner: B
   en: "On the middle shoot"
-  ml: ""
-  ml_status: empty
+  ml: "നടുനാമ്പിൽ"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option middle_shoot; dead heart, KAU-POP p.26"
+  notes: "Option middle_shoot; dead heart, KAU-POP p.26. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.yellow_start.leaf_tip:
   owner: B
   en: "At the leaf tip, then down the whole leaf"
-  ml: ""
-  ml_status: empty
+  ml: "ഇലയുടെ അറ്റത്ത്, പിന്നെ താഴേക്ക് ഇല മുഴുവൻ"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option leaf_tip; tungro, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58"
+  notes: "Option leaf_tip; tungro, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.yellow_start.leaf_edge:
   owner: B
   en: "Along the leaf edges, with a wavy border"
-  ml: ""
-  ml_status: empty
+  ml: "ഇലയുടെ അരികുകളിലൂടെ, വളഞ്ഞുപുളഞ്ഞ അതിരോടെ"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option leaf_edge; bacterial leaf blight, KAU-POP p.34; IRRI Part II Section 2 Chapter 2 (Foliar bacterial diseases) p.3-4"
+  notes: "Option leaf_edge; bacterial leaf blight, KAU-POP p.34; IRRI Part II Section 2 Chapter 2 (Foliar bacterial diseases) p.3-4. Malayalam: CLAUDE DRAFT - CHECK"
 
 opt.yellow_start.elsewhere:
   owner: B
   en: "Somewhere else, or the leaves are not yellow"
-  ml: ""
-  ml_status: empty
+  ml: "മറ്റെവിടെയെങ്കിലും, അല്ലെങ്കിൽ ഇലകൾക്ക് മഞ്ഞനിറമില്ല"
+  ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Option elsewhere; bacterial leaf streak has brownish yellow lines between the veins, KAU-POP p.34; also the answer for leaves that are not yellow"
+  notes: "Option elsewhere; bacterial leaf streak has brownish yellow lines between the veins, KAU-POP p.34; also the answer for leaves that are not yellow. Malayalam: CLAUDE DRAFT - CHECK"
