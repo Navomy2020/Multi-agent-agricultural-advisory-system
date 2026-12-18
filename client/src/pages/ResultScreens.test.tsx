@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import classNames from '../../../disease_classifier_v1/class_names.json'
 import bRaw from '../../../docs/contracts/message_keys_b.yaml?raw'
 import { render as text } from '../localization/renderer'
-import { DiagnosisScreen, EscalationScreen, PlanPlaceholder } from './ResultScreens'
+import { DiagnosisScreen, EscalationScreen } from './ResultScreens'
 
 const bKeys = load(bRaw) as Record<string, { en: string }>
 const diagnosis = (over = {}) => ({
@@ -71,7 +71,6 @@ it('no screen shows advice that has no source', () => {
     <DiagnosisScreen lang="en" diagnosis={diagnosis()} onSeePlan={() => {}} />
     <DiagnosisScreen lang="en" diagnosis={diagnosis({ disease_id: 'normal', name: { key: 'dx.normal' } })} onSeePlan={() => {}} />
     <EscalationScreen lang="en" onNewScan={() => {}} escalation={{ type: 'escalation', reason: { key: 'esc.reason.ood' } }} />
-    <PlanPlaceholder lang="en" onBack={() => {}} />
   </>)
   for (const key of ['dx.result.normal_title', 'dx.result.normal_body', 'dx.result.confirmed_body', 'esc.subtitle']) {
     expect(screen.queryByText(text(key)), key).toBeNull()

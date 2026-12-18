@@ -11,6 +11,35 @@ export type NextStep =
 export type DiagnoseResponse = { case_id: string; state: string; top3: { disease_id: string; prob: number }[]; next: NextStep }
 export type CaseView = { case_id: string; field_id: string; state: string; next: NextStep | null }
 
+// docs/contracts/plan.schema.json
+export type Preference = 'organic' | 'chemical' | 'any'
+export type PlanStep = {
+  day_offset: number
+  action: 'spray' | 'cultural' | 'check'
+  text: MessageRef
+  treatment_id?: string
+  product?: string
+  quantity?: number
+  unit?: string
+  water_l?: number | null
+  phi_warning?: MessageRef | null
+  pop_ref?: string
+}
+export type Plan = {
+  plan_schema_version: string
+  case_id: string
+  disease_id: string
+  field: { area_ha: number; stage_das: number | null; days_to_harvest: number | null }
+  preference: Preference
+  steps: PlanStep[]
+  preventive: MessageRef[]
+  next_check_date: string
+  disclaimer: MessageRef
+  kcc_number: string
+}
+export type PlanReply = { plan_id: string; plan: Plan }
+export type PlanAnswers = { preference: Preference; days_to_harvest: number | null }
+
 export type ApiError = Error & { status: number; error_code?: string; message_ref?: MessageRef }
 
 const CALL_TIMEOUT_MS = 20000
@@ -70,8 +99,12 @@ export function diagnose(fieldId: string, photos: File[], prefer?: string) {
 export const answerQuestion = (d: { case_id: string; question_id: string; option_id: string }, prefer?: string) =>
   call<NextStep>('/health/answer', jsonPost(d), prefer)
 
+/** Issues the plan. 409 if it was already issued: then use getPlan. */
+export const createPlan = (caseId: string, answers: PlanAnswers, prefer?: string) =>
+  call<PlanReply>(`/health/plan/${caseId}`, jsonPost(answers), prefer)
+
 export const getPlan = (caseId: string, prefer?: string) =>
-  call(`/health/plan/${caseId}`, {}, prefer)
+  call<PlanReply>(`/health/plan/${caseId}`, {}, prefer)
 
 export const getCase = (caseId: string, prefer?: string) =>
   call<CaseView>(`/health/cases/${caseId}`, {}, prefer)

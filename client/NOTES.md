@@ -44,7 +44,10 @@ All Malayalam is `ml_status: draft` and needs a native speaker's review, the dos
 | A soil application step: `action` allows only spray, cultural, check, so `tr_blast_04` cannot be shown | B |
 | B's keys not yet in the catalogue, including `dx.hispa` and `dx.tungro`. Until merged, a plan for these shows the "Service is temporarily busy" text. | B + D |
 | `openapi.yaml` examples use keys that do not exist: `opt.lesion_diamond`, `opt.lesion_oval`, `opt.lesion_streak`, `disease.blast`, `q.lesion_color`, `opt.grey_center`, `opt.brown_all`, `followup.continue_plan`, `followup.escalate_to_kvk` | A |
-| `POST /health/plan/{case_id}` in `api_client.ts` (it can only fetch a plan, not create one), and text for the two questions asked before it | D, with the plan screen |
+| Start date in the plan. The app counts dates back from `next_check_date` | A + B |
+| Area unit: `DECISIONS.md` names neither cents nor hectares. The app shows hectares | Lead |
+| `dx.blast` and `plan.prev.blast.solarised_nursery` have the disease name in Malayalam. The plan heading uses the English name; the result screen and the prevention tip still show the contract's text | Contract owner |
+| Approval of `plan.repeat.ask` and of the other new keys in `src/localization/pending_keys.yaml` | B + contract owner |
 
 ## Gate G1 demo: use the mock
 

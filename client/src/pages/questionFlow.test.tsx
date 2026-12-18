@@ -147,19 +147,6 @@ describe('each reply type', () => {
     expect(screen.queryByRole('button', { name: text('ui.diagnosis.view_plan_btn') })).toBeNull()
   })
 
-  it('last answer -> result -> treatment plan placeholder -> back', async () => {
-    await photoToQ1()
-    await answer('opt.lesion_shape.spindle')
-    await heading(Q2)
-    await answer('opt.spot_centre.grey_centre')
-    await heading('Rice Blast')
-    await tap('ui.diagnosis.view_plan_btn')
-    await heading(text('plan.placeholder.title'))
-    expect(screen.getByText(text('plan.placeholder.body', { phone: '1800-180-1551' }))).toBeTruthy()
-    await tap('common.back')
-    await heading('Rice Blast')
-  })
-
   it('after an escalation a new photo check on the same field is accepted', async () => {
     const view = render(<PhotoFlow lang="en" fieldId={FIELD} prefer="example=escalate" />)
     const sendPhoto = async () => {
@@ -277,5 +264,115 @@ describe('resume', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(text('err.not_found'))
     await heading(text('ui.capture.title'))
     expect(loadCase()).toBeNull()
+  })
+})
+
+describe('treatment plan', () => {
+  const PLAN = text('plan.header', { disease: 'blast' })
+  const savedLine = () => screen.queryByText(/^Saved on /)
+  async function toResult() {
+    await photoToQ1()
+    await answer('opt.lesion_shape.spindle')
+    await heading(Q2)
+    await answer('opt.spot_centre.grey_centre')
+    await heading('Rice Blast')
+  }
+  async function toPlanQuestions() {
+    await toResult()
+    await tap('ui.diagnosis.view_plan_btn')
+    await heading(text('ui.plan.preference_title'))
+  }
+  async function toPlan() {
+    await toPlanQuestions()
+    await tap('ui.plan.preference_chemical')
+    await tap('ui.plan.harvest_unknown')
+    await tap('ui.diagnosis.view_plan_btn')
+    await heading(PLAN)
+  }
+  const serverPlan = async () =>
+    (await realFetch(`${base}/health/plan/${loadCase()!.caseId}`)).json() as Promise<{ plan: { preference: string; field: { days_to_harvest: number | null } } }>
+
+  it('result -> two questions -> plan -> back -> plan, without asking again', async () => {
+    await toPlanQuestions()
+    const go = await button('ui.diagnosis.view_plan_btn')
+    expect(go.disabled).toBe(true)
+    await tap('ui.plan.preference_organic')
+    const days = screen.getByLabelText(text('ui.plan.days_to_harvest_label'))
+    for (const bad of ['', '-1', '2.5', 'abc']) {
+      fireEvent.change(days, { target: { value: bad } })
+      expect(go.disabled, bad).toBe(true)
+    }
+    fireEvent.change(days, { target: { value: '30' } })
+    await tap('ui.diagnosis.view_plan_btn')
+    await heading(PLAN)
+    expect(savedLine()).toBeNull()
+    const { plan } = await serverPlan()
+    expect([plan.preference, plan.field.days_to_harvest]).toEqual(['organic', 30])
+    await tap('common.back')
+    await heading('Rice Blast')
+    await tap('ui.diagnosis.view_plan_btn')
+    await heading(PLAN)
+  })
+
+  it('"I do not know" sends null', async () => {
+    await toPlan()
+    expect((await serverPlan()).plan.field.days_to_harvest).toBeNull()
+  })
+
+  it('the plan was issued but the reply was lost: retry shows it', async () => {
+    await toPlanQuestions()
+    faults['/health/plan/'] = [replyLost]
+    await tap('ui.plan.preference_any')
+    await tap('ui.plan.harvest_unknown')
+    await tap('ui.diagnosis.view_plan_btn')
+    expect((await screen.findByRole('alert')).textContent).toBe(text('err.network.server_error'))
+    await tap('ui.diagnosis.view_plan_btn')
+    await heading(PLAN)
+  })
+
+  it('reopened with no internet: the saved plan opens, with the date it was saved', async () => {
+    await toPlan()
+    cleanup()
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))))
+    await act(async () => { open() })
+    expect(screen.getByRole('heading', { name: PLAN })).toBeTruthy()
+    expect(savedLine()).toBeTruthy()
+    expect(screen.getByText('1500 ml')).toBeTruthy()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('reopened with internet: the server copy replaces the saved one', async () => {
+    await toPlan()
+    reopen()
+    expect(savedLine()).toBeTruthy()
+    await waitFor(() => expect(savedLine()).toBeNull())
+    await heading(PLAN)
+  })
+
+  it('reopened with internet but nothing saved: the plan comes from the server', async () => {
+    await toPlan()
+    localStorage.removeItem('krishimitra.plan')
+    reopen()
+    await heading(PLAN)
+  })
+
+  it('no internet and nothing saved: says so, and retry works', async () => {
+    await toResult()
+    faults['/health/plan/'] = [offline]
+    await tap('ui.diagnosis.view_plan_btn')
+    await screen.findByRole('alert')
+    await tap('common.retry')
+    await heading(text('ui.plan.preference_title'))
+  })
+
+  it('a healthy leaf has no way to the plan', async () => {
+    await photoToQ1()
+    faults['/health/answer'] = [reply(200, {
+      type: 'diagnosis', disease_id: 'normal', posterior: 0.95, confirmed: true, name: { key: 'dx.normal' },
+    })]
+    await answer('opt.lesion_shape.oval')
+    await heading(text('dx.normal'))
+    expect(screen.queryAllByRole('button')).toHaveLength(0)
+    expect(screen.queryByText(text('ui.diagnosis.view_plan_btn'))).toBeNull()
   })
 })
