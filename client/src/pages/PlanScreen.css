@@ -1,12 +1,13 @@
-/* Buttons, .result-main and the column come from ResultScreens.css; .spinner from QuestionScreen.css. */
-.result h3 {
-  margin: 0 0 8px;
-  color: var(--text-h);
+/* Buttons and the column come from index.css; .spinner from QuestionScreen.css. */
+.plan-choice {
+  border-color: var(--outline);
+  color: var(--text);
 }
 
-.result .plan-choice[aria-pressed='true'] {
-  border-width: 4px;
-  background: #a5d6a7;
+.plan-choice[aria-pressed='true'] {
+  border-width: var(--line-chosen);
+  border-color: var(--green);
+  background: var(--selected);
 }
 
 /* A tick as well as colour, so the choice does not depend on colour alone. */
@@ -15,26 +16,22 @@
   content: '\2713\00a0' / '';
 }
 
-.result .result-main:disabled {
-  border-color: #e0e0e0;
-  background: #e0e0e0;
-  color: #616161;
-}
-
 .plan-days {
   box-sizing: border-box;
   width: 100%;
-  min-height: 56px;
-  padding: 12px;
-  border: 2px solid #767676;
-  border-radius: 12px;
+  min-height: var(--tap-main);
+  padding: var(--space-m);
+  border: var(--line-strong) solid var(--outline);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
   font: inherit;
-  font-size: 24px;
+  font-size: var(--text-number);
   text-align: center;
 }
 
 .plan-saved {
-  font-weight: 700;
+  font-weight: var(--bold);
 }
 
 .plan-timeline,
@@ -46,57 +43,59 @@
 .plan-timeline {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 0 0 0 12px;
-  border-inline-start: 4px solid #2e7d32;
+  gap: var(--space-m);
+  padding: 0 0 0 var(--space-m);
+  border-inline-start: var(--line-chosen) solid var(--green);
   list-style: none;
 }
 
 .plan-step {
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  padding: var(--space-m);
+  border: var(--line) solid var(--divider);
+  border-radius: var(--radius);
+  background: var(--surface);
   overflow-wrap: anywhere;
 }
 
+.plan-step h3 {
+  margin-bottom: var(--space-s);
+}
+
 .plan-step p + p {
-  margin-top: 8px;
+  margin-top: var(--space-s);
 }
 
 .plan-product {
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--text-h);
+  font-size: var(--text-product);
+  font-weight: var(--bold);
+  line-height: var(--line-height-heading);
 }
 
 .plan-quantity {
-  font-size: 36px;
-  font-weight: 700;
-  line-height: 1.4; /* Malayalam unit names are tall */
-  color: var(--text-h);
+  font-size: var(--text-quantity);
+  font-weight: var(--bold);
+  line-height: var(--line-height-heading); /* Malayalam unit names are tall */
 }
 
 .plan-water {
-  font-size: 22px;
-  color: var(--text-h);
+  font-size: var(--text-product);
 }
 
-/* Fixed colours: the warning must look the same in dark mode. */
+/* The warning looks the same in dark mode: see theme.css. */
 .plan-phi {
-  padding: 12px;
-  border: 2px solid #b71c1c;
-  border-radius: 8px;
-  background: #ffebee;
-  color: #7f0000;
-  font-weight: 700;
+  padding: var(--space-m);
+  border: var(--line-strong) solid var(--warning-border);
+  border-radius: var(--radius-s);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-weight: var(--bold);
 }
 
 .plan-tips {
-  padding-inline-start: 24px;
+  margin-top: var(--space-s);
+  padding-inline-start: var(--space-xl);
 }
 
 .plan-disclaimer {
-  color: var(--text-h);
-  font-weight: 700;
+  font-weight: var(--bold);
 }

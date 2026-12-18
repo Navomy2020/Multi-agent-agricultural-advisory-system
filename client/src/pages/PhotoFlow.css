@@ -1,0 +1,48 @@
+/* Photo tips, capture, sending and failed. Buttons, warnings and the column come from index.css. */
+.photo-tips {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  margin: 0;
+  padding: var(--space-l);
+  border: var(--line) solid var(--divider);
+  border-radius: var(--radius);
+  background: var(--surface);
+  list-style: none;
+  text-align: start;
+}
+
+.photo-tips li {
+  display: flex;
+  gap: var(--space-s);
+}
+
+.photo-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--photo-width), 1fr));
+  gap: var(--space-m);
+}
+
+.photo-list:empty {
+  display: none;
+}
+
+.photo-list figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  margin: 0;
+}
+
+.photo-list img {
+  width: 100%;
+  height: var(--photo-width);
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+.photo progress {
+  width: 100%;
+  height: var(--space-l);
+  accent-color: var(--green);
+}

@@ -1,0 +1,89 @@
+/* The look of the app: every colour, font, size and space is set here and only here.
+   Text and background pairs meet WCAG AA (4.5:1). Check the contrast again after changing a colour. */
+:root {
+  /* Surfaces and text */
+  --bg: #f6faf2;
+  --surface: #ffffff;
+  --text: #1f2a1c;
+  --divider: #c9d8c0;
+  --outline: #6b7f66;           /* edge of buttons and fields */
+
+  /* Brand green */
+  --brand: #1b5e20;             /* header */
+  --button: #1b5e20;            /* main buttons */
+  --on-brand: #ffffff;          /* text on either of them */
+  --leaf: #c5e1a5;              /* leaf mark on the header */
+  --green: #1b5e20;             /* green text, lines and chosen borders on a surface */
+  --on-green: #ffffff;
+  --selected: #dcefd3;
+  --picture: #dde3d8;           /* placeholder where the team's photos will go */
+  --disabled: #e0e4dc;
+  --on-disabled: #545c50;
+
+  /* Warnings: never green, and the same in dark mode. */
+  --warning-bg: #ffebee;
+  --warning-border: #b71c1c;
+  --warning-text: #7f0000;
+
+  /* The phone's own font first. The bundled Noto Sans Malayalam is for phones without Malayalam letters. */
+  --font: system-ui, 'Segoe UI', Roboto, 'Noto Sans Malayalam', sans-serif;
+  --bold: 700;
+  --line-height: 1.5;           /* Malayalam letters are tall */
+  --line-height-heading: 1.4;
+
+  --text-body: 16px;            /* never smaller, also for small print */
+  --text-app-name: 20px;
+  --text-h2: 20px;              /* the longest Malayalam word must fit a 320px phone */
+  --text-h3: 18px;
+  --text-product: 22px;
+  --text-number: 24px;
+  --text-quantity: 36px;
+
+  --space-xs: 4px;
+  --space-s: 8px;
+  --space-m: 12px;
+  --space-l: 16px;
+  --space-xl: 24px;
+
+  --tap: 48px;                  /* smallest tap target */
+  --tap-main: 56px;
+  --column: 480px;
+  --picture-height: 150px;
+  --photo-width: 128px;
+  --logo: 36px;
+  --badge: 28px;
+  --spinner: 40px;
+
+  --line: 1px;
+  --line-strong: 2px;
+  --line-chosen: 4px;
+  --radius-s: 8px;
+  --radius: 12px;
+  --round: 50%;
+}
+
+@media (min-width: 1025px) {
+  :root {
+    --text-body: 18px;
+    --text-app-name: 24px;
+    --text-h2: 24px;
+    --text-h3: 20px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #10170f;
+    --surface: #1a241a;
+    --text: #dce6d6;
+    --divider: #34452f;
+    --outline: #7f947a;
+    --button: #2e7d32;
+    --green: #a5d6a7;
+    --on-green: #10170f;
+    --selected: #24452a;
+    --picture: #324034;
+    --disabled: #2c352b;
+    --on-disabled: #a3aea0;
+  }
+}

@@ -5,6 +5,16 @@ import PhotoFlow from './pages/PhotoFlow'
 const DEV_FIELD = '7b1e2f90-1c3d-4e5f-8a9b-0c1d2e3f4a5b'
 const prefer = new URLSearchParams(window.location.search).get('prefer') ?? undefined
 
+/** The leaf mark, drawn for this app. The same shape is in public/favicon.svg. */
+function Leaf() {
+  return (
+    <svg className="app-leaf" viewBox="0 0 32 32" aria-hidden="true">
+      <path stroke="none" d="M4 28C2 13 11 4 28 4c1 16-8 25-24 24Z" />
+      <path fill="none" strokeWidth="2" strokeLinecap="round" d="M4 28 21 11M11 21v-7M11 21h7M16 16v-5M16 16h5" />
+    </svg>
+  )
+}
+
 export default function App() {
   const [lang, setLang] = useState<Lang>('ml')
   const [online, setOnline] = useState(navigator.onLine)
@@ -18,14 +28,20 @@ export default function App() {
   }, [])
 
   return (
-    <div style={{ padding: 16 }}>
-      {!online && <div>{safeRender('err.offline.banner', {}, lang)}</div>}
-      <button onClick={() => setLang(lang === 'ml' ? 'en' : 'ml')}>
-        {safeRender(lang === 'ml' ? 'ui.language.option_en' : 'ui.language.option_ml', {}, lang)}
-      </button>
-      <h1>{safeRender('ui.language.title', {}, lang)}</h1>
-
-      <PhotoFlow lang={lang} fieldId={DEV_FIELD} prefer={prefer} />
-    </div>
+    <>
+      <header className="app-header">
+        <div className="app-header-inner">
+          <div className="app-brand"><Leaf />{safeRender('ui.app.name', {}, lang)}</div>
+          <button onClick={() => setLang(lang === 'ml' ? 'en' : 'ml')}>
+            {safeRender(lang === 'ml' ? 'ui.language.option_en' : 'ui.language.option_ml', {}, lang)}
+          </button>
+          <h1>{safeRender('ui.language.title', {}, lang)}</h1>
+        </div>
+      </header>
+      <main className="app-main">
+        {!online && <div className="warning">{safeRender('err.offline.banner', {}, lang)}</div>}
+        <PhotoFlow lang={lang} fieldId={DEV_FIELD} prefer={prefer} />
+      </main>
+    </>
   )
 }

@@ -1,47 +1,24 @@
-.question {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-width: 480px;
-  margin: 0 auto;
-}
-
+/* The column and the Next button come from index.css. */
 .question-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.question button {
-  font: inherit;
-  width: 100%;
-  min-height: 56px;
-  padding: 12px;
-  border-radius: 12px;
-  cursor: pointer;
-  overflow-wrap: anywhere;
-  touch-action: manipulation;
+  gap: var(--space-m);
 }
 
 .question-option {
   position: relative;
-  border: 4px solid transparent;
-  color: #1a1a1a;
+  border: var(--line-chosen) solid var(--outline);
+  color: var(--text);
 }
 
-.question .question-picture {
-  min-height: 150px;
-  background: #d0d0d0;
+.question-picture {
+  min-height: var(--picture-height);
+  background: var(--picture);
 }
 
-.question .question-not-sure {
-  background: #fff;
-  border-color: #767676;
-}
-
-.question .question-option[aria-pressed='true'] {
-  border-color: #2e7d32;
-  box-shadow: 0 0 0 3px #a5d6a7;
+.question-option[aria-pressed='true'] {
+  border-color: var(--green);
+  background: var(--selected);
 }
 
 /* A tick as well as colour, so the choice does not depend on colour alone. */
@@ -49,33 +26,22 @@
   content: '\2713';
   content: '\2713' / '';
   position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 28px;
-  line-height: 28px;
-  border-radius: 50%;
-  background: #2e7d32;
-  color: #fff;
-}
-
-.question .question-next {
-  border: 0;
-  background: #2e7d32;
-  color: #fff;
-}
-
-.question .question-next:disabled {
-  background: #e0e0e0;
-  color: #616161;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  width: var(--badge);
+  line-height: var(--badge);
+  border-radius: var(--round);
+  background: var(--green);
+  color: var(--on-green);
 }
 
 .spinner {
-  width: 40px;
-  height: 40px;
+  width: var(--spinner);
+  height: var(--spinner);
   margin: 0 auto;
-  border: 5px solid #d0d0d0;
-  border-top-color: #2e7d32;
-  border-radius: 50%;
+  border: var(--line-chosen) solid var(--divider);
+  border-top-color: var(--green);
+  border-radius: var(--round);
   animation: spin 1s linear infinite;
 }
 
