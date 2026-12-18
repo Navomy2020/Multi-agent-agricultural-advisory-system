@@ -121,7 +121,7 @@ q.lesion_location:
   ml_status: empty
   params: {}
   voice_ok: true
-  notes: "Question q_lesion_location; KAU-POP p.32-33"
+  notes: "Question q_lesion_location; broad question, ADDED to questions.csv 2026-12-18 (Day 8). KAU-POP p.32-33, p.26; IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58. Asked at all four crop stages."
 
 opt.lesion_location.leaf:
   owner: B
@@ -143,12 +143,111 @@ opt.lesion_location.node_or_neck:
 
 opt.lesion_location.grain_husk:
   owner: B
-  en: "On the grain husks"
+  en: "On the head (panicle) or the grains"
   ml: ""
   ml_status: empty
   params: {}
   voice_ok: true
-  notes: "Option grain_husk; spots on the glume, KAU-POP p.33"
+  notes: "Option grain_husk; spots on the glume, KAU-POP p.33. CHANGED 2026-12-18 (Day 8): label widened from 'On the grain husks' to the head or grains; IRRI Part II Section 2 Chapter 4 (Grain diseases) p.2, IRRI Fungus Chapter 2 (Foliar diseases) p.16. Exists only after heading."
+
+opt.lesion_location.whole_plant:
+  owner: B
+  en: "The whole plant is stunted, yellow or wilting"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option whole_plant, ADDED 2026-12-18 (Day 8); tungro stunting, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58; kresek wilting, KAU-POP p.33, IRRI Part II Section 2 Chapter 2 (Foliar bacterial diseases) p.5."
+
+opt.lesion_location.middle_shoot_dead:
+  owner: B
+  en: "The middle shoot has dried up"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option middle_shoot_dead, ADDED 2026-12-18 (Day 8); dead heart, the central shoot dies off, KAU-POP p.26."
+
+q.insects_seen:
+  owner: B
+  en: "Look closely at the affected plants. Do you see any of these insects?"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Question q_insects_seen; broad question, ADDED 2026-12-18 (Day 8). Hispa adults, green leafhopper and stem borer moths or egg masses, KAU-POP p.26-27 and p.30; green leafhopper spreads tungro, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.51. No source describes what the hispa beetle looks like. Asked at all four crop stages."
+
+opt.insects_seen.beetles_on_leaf:
+  owner: B
+  en: "Small beetles on the leaves"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option beetles_on_leaf; hispa adults feed on the leaves, KAU-POP p.30."
+
+opt.insects_seen.green_hoppers:
+  owner: B
+  en: "Small green insects that jump away when the plant is touched"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option green_hoppers; leafhoppers jump out when the plants are disturbed, KAU-POP p.30; green leafhopper spreads tungro, IRRI Part II Section 3 Chapter 1 p.51."
+
+opt.insects_seen.moths_or_egg_masses:
+  owner: B
+  en: "Moths, or egg masses on the plants"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option moths_or_egg_masses; stem borer threshold of 1 moth or 1 egg mass per m2, KAU-POP p.27; egg masses on nursery plants, KAU-POP p.26."
+
+opt.insects_seen.no_insects:
+  owner: B
+  en: "No insects"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option no_insects; absence option (RULE: absence option, Day 8)."
+
+q.spots_or_yellowing:
+  owner: B
+  en: "Look at the affected leaves. Do you see spots, or is the whole leaf turning yellow or orange?"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Question q_spots_or_yellowing; broad question, ADDED 2026-12-18 (Day 8). Spots: KAU-POP p.32-33; yellow or yellow-orange leaves: IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58. Asked at all four crop stages."
+
+opt.spots_or_yellowing.spots:
+  owner: B
+  en: "Spots or short streaks on the leaf"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option spots; blast and brown spot, KAU-POP p.32-33; short streaks of bacterial leaf streak, IRRI Part II Section 2 Chapter 2 (Foliar bacterial diseases) p.87; hispa short white lines, KAU-POP p.30."
+
+opt.spots_or_yellowing.yellow_whole_leaf:
+  owner: B
+  en: "The whole leaf is turning yellow or orange"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option yellow_whole_leaf; tungro, IRRI Part II Section 3 Chapter 1 (Leafhopper-borne virus diseases) p.58."
+
+opt.spots_or_yellowing.neither:
+  owner: B
+  en: "Neither"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option neither; absence option (RULE: absence option, Day 8)."
 
 # ==============================================================================
 # PREVENTIVE MEASURES (Owner: B)
