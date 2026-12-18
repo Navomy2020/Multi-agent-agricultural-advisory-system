@@ -9,6 +9,7 @@ import { loadPlan } from '../utils/savedPlan'
 import QuestionScreen from './QuestionScreen'
 import PlanScreen from './PlanScreen'
 import { DiagnosisScreen, EscalationScreen } from './ResultScreens'
+import './PhotoFlow.css'
 
 type Photo = { id: number; file: File; url: string }
 type Step = 'resuming' | 'tips' | 'capture' | 'sending' | 'failed' | 'retake' | 'question' | 'diagnosis' | 'plan' | 'escalation'
@@ -120,39 +121,39 @@ export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; field
   const msg = show(message)
 
   if (step === 'resuming') return (
-    <section aria-busy={!msg}>
+    <section className="photo" aria-busy={!msg}>
       {msg
         ? <>
             <p role="alert">{msg}</p>
-            <button onClick={() => { setMessage(null); setResumeTry((n) => n + 1) }}>{t('common.retry')}</button>
+            <button className="button-main" onClick={() => { setMessage(null); setResumeTry((n) => n + 1) }}>{t('common.retry')}</button>
           </>
         : <div className="spinner" role="status" />}
     </section>
   )
 
   if (step === 'tips') return (
-    <section>
+    <section className="photo">
       {msg && <p role="alert">{msg}</p>}
       <h2>{t('ui.capture.title')}</h2>
-      <ul>
+      <ul className="photo-tips">
         <li><span aria-hidden="true">🍃 </span>{t('ui.capture.tip_single_leaf')}</li>
         <li><span aria-hidden="true">☀️ </span>{t('ui.capture.tip_good_light')}</li>
         <li><span aria-hidden="true">✋ </span>{t('ui.capture.tip_steady_focus')}</li>
       </ul>
       <p>{t('ui.capture.camera_why')}</p>
-      <button onClick={() => { setMessage(null); setStep('capture') }}>{t('common.next')}</button>
+      <button className="button-main" onClick={() => { setMessage(null); setStep('capture') }}>{t('common.next')}</button>
     </section>
   )
 
   if (step === 'capture' || step === 'retake') return (
-    <section>
+    <section className="photo">
       <h2>{t('ui.capture.title')}</h2>
       {step === 'retake' && msg && <p role="alert">{msg}</p>}
       <p>{t('ui.capture.photo_count', { n: photos.length, max: MAX_PHOTOS })}</p>
-      <div style={{ display: 'flex', gap: 8 }}>
+      <div className="photo-list">
         {photos.map((p) => (
-          <figure key={p.id} style={{ margin: 0 }}>
-            <img src={p.url} alt="" width={96} height={96} style={{ objectFit: 'cover' }} />
+          <figure key={p.id}>
+            <img src={p.url} alt="" width={96} height={96} />
             <button onClick={() => remove(p.id)}>{t('ui.capture.remove_photo')}</button>
           </figure>
         ))}
@@ -160,31 +161,31 @@ export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; field
       <label>
         <input type="file" accept="image/*" capture="environment" hidden disabled={busy}
           onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} />
-        <span role="button">{t('ui.capture.take_photo_btn')}</span>
+        <span role="button" className="button">{t('ui.capture.take_photo_btn')}</span>
       </label>{' '}
       <label>
         <input type="file" accept="image/*" multiple hidden disabled={busy}
           onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} />
-        <span role="button">{t('ui.capture.gallery_btn')}</span>
+        <span role="button" className="button">{t('ui.capture.gallery_btn')}</span>
       </label>
-      {step === 'capture' && msg && <p role="alert">{msg}</p>}
+      {step === 'capture' && msg && <p role="alert" className={busy ? 'notice' : undefined}>{msg}</p>}
       <p>
-        <button disabled={busy || photos.length === 0} onClick={send}>{t('ui.capture.analyze_btn')}</button>
+        <button className="button-main" disabled={busy || photos.length === 0} onClick={send}>{t('ui.capture.analyze_btn')}</button>
       </p>
     </section>
   )
 
   if (step === 'sending') return (
-    <section>
+    <section className="photo">
       <p>{t('ui.uploading.progress', { pct })}</p>
       <progress value={pct} max={100} />
     </section>
   )
 
   if (step === 'failed') return (
-    <section>
+    <section className="photo">
       <p role="alert">{msg}</p>
-      <button onClick={send}>{t('common.retry')}</button>{' '}
+      <button className="button-main" onClick={send}>{t('common.retry')}</button>{' '}
       <button onClick={() => setStep('capture')}>{t('common.back')}</button>
     </section>
   )

@@ -1,115 +1,181 @@
+/* Shared by every screen. All values come from theme.css. */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: 'Noto Sans Malayalam', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: 'Noto Sans Malayalam', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
+  font: var(--text-body)/var(--line-height) var(--font);
   color-scheme: light dark;
   color: var(--text);
   background: var(--bg);
-  font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
 }
 
 body {
   margin: 0;
 }
 
-button {
-  font-family: inherit; /* browsers give buttons their own font */
+#root {
+  min-height: 100svh;
+  text-align: center;
 }
 
 h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 700;
-  letter-spacing: 0; /* squeezing the letters makes Malayalam overlap */
-  color: var(--text-h);
+h2,
+h3 {
+  margin: 0;
+  font-weight: var(--bold);
+  line-height: var(--line-height-heading);
+  overflow-wrap: anywhere;
 }
 
-h1 {
-  font-size: 56px;
-  line-height: 1.4; /* Malayalam letters are tall: the inherited line height overlaps */
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 26px; /* the longest Malayalam word must fit a 320px phone */
-    margin: 20px 0;
-  }
-}
 h2 {
-  font-size: 24px;
-  line-height: 1.4;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+  font-size: var(--text-h2);
 }
+
+h3 {
+  font-size: var(--text-h3);
+}
+
 p {
   margin: 0;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+small {
+  font-size: inherit; /* small print is also read outdoors */
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+/* ---- Header ---- */
+.app-header {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.app-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  box-sizing: border-box;
+  max-width: calc(var(--column) + 2 * var(--space-l));
+  margin: 0 auto;
+  padding: var(--space-m) var(--space-l);
+  text-align: start;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  font-size: var(--text-app-name);
+  font-weight: var(--bold);
+  line-height: var(--line-height-heading);
+}
+
+.app-leaf {
+  flex: none;
+  width: var(--logo);
+  height: var(--logo);
+  fill: var(--leaf);
+  stroke: var(--brand);
+}
+
+.app-header h1 {
+  flex-basis: 100%;
+  font-size: var(--text-body);
+  font-weight: inherit;
+}
+
+.app-header button {
+  width: auto;
+  min-height: var(--tap);
+  padding: var(--space-xs) var(--space-l);
+  border-color: var(--on-brand);
+  background: transparent;
+  color: var(--on-brand);
+}
+
+.app-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+  max-width: var(--column);
+  margin: 0 auto;
+  padding: var(--space-l);
+}
+
+/* ---- One column for every screen ---- */
+.photo,
+.question,
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+
+/* ---- Buttons ---- */
+button,
+.button,
+.result-call {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: var(--tap-main);
+  padding: var(--space-m);
+  border: var(--line-strong) solid var(--green);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--green);
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.button-main,
+.question-next,
+.result-main,
+.result-call {
+  border-color: var(--button);
+  background: var(--button);
+  color: var(--on-brand);
+  font-weight: var(--bold);
+}
+
+.button-main:disabled,
+.question-next:disabled,
+.result-main:disabled,
+input:disabled + .button {
+  border-color: var(--disabled);
+  background: var(--disabled);
+  color: var(--on-disabled);
+  cursor: default;
+}
+
+:focus-visible {
+  outline: var(--line-chosen) solid var(--green);
+  outline-offset: var(--line-strong);
+}
+
+.app-header :focus-visible {
+  outline-color: var(--on-brand);
+}
+
+/* ---- Warnings: a box, a thick edge and a sign, so they do not depend on colour alone ---- */
+.warning,
+[role='alert']:not(.notice) {
+  padding: var(--space-m);
+  border: var(--line-strong) solid var(--warning-border);
+  border-radius: var(--radius-s);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-weight: var(--bold);
+  overflow-wrap: anywhere;
+}
+
+.warning::before,
+[role='alert']:not(.notice)::before {
+  content: '\26A0\FE0F\00a0';
+  content: '\26A0\FE0F\00a0' / '';
 }

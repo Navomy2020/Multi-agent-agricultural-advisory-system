@@ -5,6 +5,15 @@
 # All Malayalam is a draft and needs a native speaker's review.
 
 # --- New keys (Owner: D) ------------------------------------------------------
+ui.app.name:
+  owner: D
+  en: "Krishi Mithra"
+  ml: "കൃഷി മിത്ര"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "App name in the header. Other messages spell it Krishimitra / കൃഷിമിത്ര: the lead to decide. Malayalam: draft, awaiting native review"
+
 # PROPOSED words and ranges, for Member C to agree (src/utils/confidence.ts).
 dx.confidence.very_likely:
   owner: D

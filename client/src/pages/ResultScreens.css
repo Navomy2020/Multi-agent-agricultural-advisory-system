@@ -1,45 +1,9 @@
-.result {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-width: 480px;
-  margin: 0 auto;
-}
-
-.result h2 {
-  margin: 0;
-}
-
+/* The column and the buttons come from index.css. */
 .result-confidence {
-  font-weight: 700;
-  color: var(--text-h);
-}
-
-.result button,
-.result-call {
-  box-sizing: border-box;
-  display: block;
-  width: 100%;
-  min-height: 56px;
-  padding: 12px;
-  border: 2px solid #2e7d32;
-  border-radius: 12px;
-  background: #fff;
-  color: #1b5e20;
-  font: inherit;
-  text-align: center;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.result .result-main,
-.result .result-call {
-  background: #2e7d32;
-  color: #fff;
+  font-weight: var(--bold);
+  color: var(--green);
 }
 
 .result-call {
-  margin-bottom: 4px;
+  margin-bottom: var(--space-xs);
 }
