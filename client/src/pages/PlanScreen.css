@@ -1,0 +1,102 @@
+/* Buttons, .result-main and the column come from ResultScreens.css; .spinner from QuestionScreen.css. */
+.result h3 {
+  margin: 0 0 8px;
+  color: var(--text-h);
+}
+
+.result .plan-choice[aria-pressed='true'] {
+  border-width: 4px;
+  background: #a5d6a7;
+}
+
+/* A tick as well as colour, so the choice does not depend on colour alone. */
+.plan-choice[aria-pressed='true']::before {
+  content: '\2713\00a0';
+  content: '\2713\00a0' / '';
+}
+
+.result .result-main:disabled {
+  border-color: #e0e0e0;
+  background: #e0e0e0;
+  color: #616161;
+}
+
+.plan-days {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px;
+  border: 2px solid #767676;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 24px;
+  text-align: center;
+}
+
+.plan-saved {
+  font-weight: 700;
+}
+
+.plan-timeline,
+.plan-tips {
+  margin: 0;
+  text-align: start;
+}
+
+.plan-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 0 0 12px;
+  border-inline-start: 4px solid #2e7d32;
+  list-style: none;
+}
+
+.plan-step {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.plan-step p + p {
+  margin-top: 8px;
+}
+
+.plan-product {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text-h);
+}
+
+.plan-quantity {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.4; /* Malayalam unit names are tall */
+  color: var(--text-h);
+}
+
+.plan-water {
+  font-size: 22px;
+  color: var(--text-h);
+}
+
+/* Fixed colours: the warning must look the same in dark mode. */
+.plan-phi {
+  padding: 12px;
+  border: 2px solid #b71c1c;
+  border-radius: 8px;
+  background: #ffebee;
+  color: #7f0000;
+  font-weight: 700;
+}
+
+.plan-tips {
+  padding-inline-start: 24px;
+}
+
+.plan-disclaimer {
+  color: var(--text-h);
+  font-weight: 700;
+}

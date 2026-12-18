@@ -5,20 +5,25 @@ import { compressImage, PhotoTooLargeError } from '../utils/image'
 import { errorRef, routeReply } from '../utils/reply'
 import { isCaseGone } from '../utils/questionFlow'
 import { clearCase, loadCase, saveCase } from '../utils/savedCase'
+import { loadPlan } from '../utils/savedPlan'
 import QuestionScreen from './QuestionScreen'
-import { DiagnosisScreen, EscalationScreen, PlanPlaceholder } from './ResultScreens'
+import PlanScreen from './PlanScreen'
+import { DiagnosisScreen, EscalationScreen } from './ResultScreens'
 
 type Photo = { id: number; file: File; url: string }
 type Step = 'resuming' | 'tips' | 'capture' | 'sending' | 'failed' | 'retake' | 'question' | 'diagnosis' | 'plan' | 'escalation'
 const MAX_PHOTOS = 3
+// docs/design/case_state_machine.md: in these states a plan exists and no step is pending.
+const HAS_PLAN = ['PLAN_ISSUED', 'FOLLOW_UP']
 
 export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; fieldId: string; prefer?: string }) {
   const [resumeId] = useState(() => loadCase()?.caseId)
   const [resumeTry, setResumeTry] = useState(0)
-  const [step, setStep] = useState<Step>(resumeId ? 'resuming' : 'tips')
+  // A saved plan opens at once, also without internet.
+  const [step, setStep] = useState<Step>(() => (loadPlan(resumeId) ? 'plan' : resumeId ? 'resuming' : 'tips'))
   const [photos, setPhotos] = useState<Photo[]>([])
   const [pct, setPct] = useState(0)
-  const [caseId, setCaseId] = useState<string | undefined>()
+  const [caseId, setCaseId] = useState<string | undefined>(resumeId)
   const [message, setMessage] = useState<MessageRef | null>(null)
   const [next, setNext] = useState<NextStep | null>(null)
   const [busy, setBusy] = useState(false)
@@ -31,7 +36,11 @@ export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; field
     if (!resumeId) return
     let active = true
     getCase(resumeId, prefer).then(
-      (c) => { if (active) goTo(c.case_id, c.next) },
+      (c) => {
+        if (!active) return
+        if (!c.next && HAS_PLAN.includes(c.state)) setStep('plan')
+        else goTo(c.case_id, c.next)
+      },
       (e) => {
         if (!active) return
         if (isCaseGone(e)) startOver(errorRef(e))
@@ -188,7 +197,10 @@ export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; field
   if (step === 'diagnosis' && next?.type === 'diagnosis') return (
     <DiagnosisScreen lang={lang} diagnosis={next} onSeePlan={() => setStep('plan')} />
   )
-  if (step === 'plan') return <PlanPlaceholder lang={lang} onBack={() => setStep('diagnosis')} />
+  if (step === 'plan' && caseId) return (
+    <PlanScreen key={caseId} lang={lang} caseId={caseId} prefer={prefer}
+      onBack={next?.type === 'diagnosis' ? () => setStep('diagnosis') : undefined} />
+  )
   if (step === 'escalation' && next?.type === 'escalation') return (
     <EscalationScreen lang={lang} escalation={next} onNewScan={() => { clearPhotos(); startOver(null) }} />
   )

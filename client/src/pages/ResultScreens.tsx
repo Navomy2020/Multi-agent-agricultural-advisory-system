@@ -7,7 +7,7 @@ import './ResultScreens.css'
 // Disease names come only from Member B's keys. B has no description for farmers yet,
 // so the screen shows a generic line there. Do not write one here.
 
-function CallCentre({ lang, phone = KCC_NUMBER }: { lang: Lang; phone?: string }) {
+export function CallCentre({ lang, phone = KCC_NUMBER }: { lang: Lang; phone?: string }) {
   return (
     <div>
       <a className="result-call" href={telHref(phone)}>{safeRender('esc.kcc_call_btn', { phone }, lang)}</a>
@@ -57,17 +57,6 @@ export function EscalationScreen({ lang, escalation, onNewScan }: EscalationProp
       <p>{safeRender('esc.next_step', {}, lang)}</p>
       <CallCentre lang={lang} phone={escalation.kcc_number} />
       <button type="button" onClick={onNewScan}>{safeRender('ui.diagnosis.new_scan_btn', {}, lang)}</button>
-    </section>
-  )
-}
-
-/** Stands in until the real plan screen is built. It calls no API and gives no advice. */
-export function PlanPlaceholder({ lang, onBack }: { lang: Lang; onBack: () => void }) {
-  return (
-    <section className="result">
-      <h2>{safeRender('plan.placeholder.title', {}, lang)}</h2>
-      <p>{safeRender('plan.placeholder.body', { phone: KCC_NUMBER }, lang)}</p>
-      <button type="button" onClick={onBack}>{safeRender('common.back', {}, lang)}</button>
     </section>
   )
 }

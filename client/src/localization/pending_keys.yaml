@@ -78,24 +78,106 @@ esc.kcc_hours:
   voice_ok: true
   notes: "Kisan Call Centre hours per https://mkisan.gov.in/Home/AboutKCC"
 
-plan.placeholder.title:
+# Plan screen (src/pages/PlanScreen.tsx)
+plan.step.date:
   owner: D
-  en: "Treatment plan"
-  ml: "ചികിത്സാ പദ്ധതി"
+  en: "Day {day}: {date}"
+  ml: "ദിവസം {day}: {date}"
+  ml_status: draft
+  params:
+    day: int
+    date: date
+  voice_ok: true
+  notes: "Heading of a step; the date is counted from next_check_date. Malayalam: draft, awaiting native review"
+
+plan.step.quantity:
+  owner: D
+  en: "{qty} {unit}"
+  ml: "{qty} {unit}"
+  ml_status: draft
+  params:
+    qty: decimal(2)
+    unit: unit_key
+  voice_ok: true
+  notes: "Large text on a spray step, for the whole field. Malayalam: draft, awaiting native review"
+
+plan.step.water:
+  owner: D
+  en: "Water: {water_l} litres"
+  ml: "വെള്ളം: {water_l} ലിറ്റർ"
+  ml_status: draft
+  params:
+    water_l: decimal(2)
+  voice_ok: true
+  notes: "Only when the plan gives water_l. Malayalam: draft, awaiting native review"
+
+plan.repeat.ask:
+  owner: D
+  en: "If the problem is still there at the re-check, ask your agriculture officer before spraying again."
+  ml: "വീണ്ടും പരിശോധിക്കുമ്പോഴും പ്രശ്നം ഉണ്ടെങ്കിൽ, വീണ്ടും തളിക്കുന്നതിന് മുമ്പ് കൃഷി ഓഫീസറോട് ചോദിക്കുക."
   ml_status: draft
   params: {}
   voice_ok: true
-  notes: "Placeholder plan screen; remove with the real plan screen"
+  notes: "The plan has no repeat interval, so no number of days is given. Member B to approve. Malayalam: draft, awaiting native review"
 
-plan.placeholder.body:
+plan.prevention.title:
   owner: D
-  en: "The care plan is not ready yet. Ask your agriculture officer or call {phone} (open 6 AM to 10 PM)."
-  ml: "പരിചരണ പദ്ധതി ഇതുവരെ തയ്യാറായിട്ടില്ല. കൃഷി ഓഫീസറോട് ചോദിക്കുക അല്ലെങ്കിൽ {phone} എന്ന നമ്പറിൽ വിളിക്കുക (രാവിലെ 6 മുതൽ രാത്രി 10 വരെ)."
+  en: "To help prevent this disease"
+  ml: "ഈ രോഗം തടയാൻ സഹായിക്കുന്ന കാര്യങ്ങൾ"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Heading of the preventive list. Malayalam: draft, awaiting native review"
+
+plan.source:
+  owner: D
+  en: "Source: {ref}"
+  ml: "ഉറവിടം: {ref}"
   ml_status: draft
   params:
-    phone: phone
+    ref: text_key
   voice_ok: true
-  notes: "Placeholder plan screen; remove with the real plan screen"
+  notes: "pop_ref of a step, as sent. Malayalam: draft, awaiting native review"
+
+plan.saved_on:
+  owner: D
+  en: "Saved on {date}"
+  ml: "സേവ് ചെയ്തത്: {date}"
+  ml_status: draft
+  params:
+    date: date
+  voice_ok: true
+  notes: "Shown when the plan comes from the phone, not the server. Malayalam: draft, awaiting native review"
+
+plan.stage:
+  owner: D
+  en: "Crop age: {days} days after sowing"
+  ml: "വിളയുടെ പ്രായം: വിതച്ചിട്ട് {days} ദിവസം"
+  ml_status: draft
+  params:
+    days: int
+  voice_ok: true
+  notes: "field.stage_das. Malayalam: draft, awaiting native review"
+
+plan.harvest:
+  owner: D
+  en: "Days to harvest: {days}"
+  ml: "വിളവെടുപ്പിന് ബാക്കിയുള്ള ദിവസങ്ങൾ: {days}"
+  ml_status: draft
+  params:
+    days: int
+  voice_ok: true
+  notes: "field.days_to_harvest. Malayalam: draft, awaiting native review"
+
+plan.preference:
+  owner: D
+  en: "Treatment type: {preference}"
+  ml: "ചികിത്സാ രീതി: {preference}"
+  ml_status: draft
+  params:
+    preference: text_key
+  voice_ok: true
+  notes: "One of ui.plan.preference_*. Malayalam: draft, awaiting native review"
 
 err.text_unavailable:
   owner: D
@@ -161,3 +243,57 @@ esc.reason.ood:
   params: {}
   voice_ok: true
   notes: "Maps to EscalateReason ood"
+
+ui.plan.preference_title:
+  owner: D
+  en: "Which kind of treatment do you prefer?"
+  ml: "ഏത് തരം ചികിത്സയാണ് നിങ്ങൾക്ക് വേണ്ടത്?"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Question before the plan. Malayalam: draft, awaiting native review"
+
+ui.plan.preference_organic:
+  owner: D
+  en: "Organic"
+  ml: "ജൈവരീതി"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Choice. Malayalam: draft, awaiting native review"
+
+ui.plan.preference_chemical:
+  owner: D
+  en: "Chemical"
+  ml: "രാസരീതി"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Choice; the general word, not a product or chemical name. Malayalam: draft, awaiting native review"
+
+ui.plan.preference_any:
+  owner: D
+  en: "Either is fine"
+  ml: "രണ്ടായാലും മതി"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Choice. Malayalam: draft, awaiting native review"
+
+ui.plan.days_to_harvest_label:
+  owner: D
+  en: "About how many days until harvest?"
+  ml: "വിളവെടുപ്പിന് ഏകദേശം എത്ര ദിവസമുണ്ട്?"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Question before the plan. Malayalam: draft, awaiting native review"
+
+ui.plan.harvest_unknown:
+  owner: D
+  en: "I do not know"
+  ml: "എനിക്കറിയില്ല"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Sends null. Malayalam: draft, awaiting native review"
