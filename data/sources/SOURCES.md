@@ -50,6 +50,7 @@ as dated PDFs in `sources/` and page-cited. Status shows what could actually be 
 | KAU POP Crops, 2024 edition | SOURCE MISSING. Book only, purchasable from the Directorate of Extension, KAU, Mannuthy (as told by Member B). |
 | KAU POP 2011 online edition (pop.kau.in) | Not used (Member B: outdated for doses). |
 | ICAR-IIRR Rice Clinic documents | SOURCE MISSING (no files supplied). The name "Rice Clinic" does not appear on the IIRR databases page (https://icar-iirr.org/index.php/services/databases, opened 2026-12-04), which lists the Rice Knowledge Management Portal and the Rice Expert System instead. |
+| IIRR and NRRI (CRRI) documents in `sources/` | NOT IN sources/ YET (checked 2026-12-18). `sources/` holds only `pop2016.pdf` and the four IRRI chapters (Fungus Ch2, Bacterial Ch2, Bacterial Ch4, Virus Ch1). The Day 8 broad questions were therefore drafted from KAU-POP and IRRI only; IIRR and NRRI were not searched. |
 
 ## 3a. Which source for which information (proposed, needs team confirmation)
 
