@@ -15,9 +15,10 @@ Stop rules, in this order, at the start and after every answer:
 
 So the CNN alone may confirm with zero questions.
 
-``not_sure`` has the same likelihood for every disease (engine/knowledge.py), so the
-belief does not change; the update is skipped exactly when all likelihoods are
-equal.  Whether a ``not_sure`` answer counts toward ``max_questions`` is the flag
+``not_sure`` is not evidence: the update is skipped by option id and its stored
+likelihood is never read (member B keeps a p = 0.5 placeholder for it in the
+database).  Normalised like a real option it would push the belief towards ``normal``
+(engine/NOTES.md, "C4 - Day 9").  Question choice leaves it out too.  Whether a ``not_sure`` answer counts toward ``max_questions`` is the flag
 ``not_sure_counts_as_question`` in engine/config/engine.yaml (default true).
 
 G45 (crop stage): a question is asked only at the stages listed for it
@@ -72,7 +73,7 @@ from engine.knowledge import NOT_SURE
 from engine.posterior import ImageStart, _check_distribution, initial_posterior
 from engine.question_select import next_question
 
-ENGINE_VERSION = "krishimitra-engine-0.1"
+ENGINE_VERSION = "krishimitra-engine-0.2"
 _DEFAULT_CFG = EngineConfig()
 
 
@@ -115,9 +116,12 @@ def update(
 ) -> dict[DiseaseId, float]:
     """new(d) ∝ old(d) * max(P(option | d), floor), in log space, normalised.
 
-    If the likelihood is the same for every disease (``not_sure``), the old
-    posterior is returned unchanged, so rounding cannot move it.
+    ``not_sure`` returns the old posterior unchanged without reading its likelihood.
+    So does an option with the same likelihood for every disease, so rounding
+    cannot move the belief.
     """
+    if option_id == NOT_SURE:
+        return dict(posterior)
     ids = sorted(posterior)
     like = [max(repo.likelihood(d, question_id, option_id), floor) for d in ids]
     if all(v == like[0] for v in like):

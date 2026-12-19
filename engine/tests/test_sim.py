@@ -17,9 +17,11 @@ from engine.sim.farmer import (
     honest_distribution,
     make_farmer,
 )
+from engine.sim.full_run import question_stats, target_met
 from engine.sim.harness import (
     PANICLE_CLASS,
     PANICLE_STAGES,
+    CaseResult,
     SimRow,
     assign_stages,
     context_for,
@@ -149,3 +151,51 @@ def test_metrics_on_a_small_run() -> None:
     s = summarise(results)
     assert s.n == len(results) and 0 <= s.escalation_rate <= 1
     assert s.max_questions <= 3
+
+
+# ---- Day 9: symptom-only path and the full-run tables ------------------------
+def test_symptom_only_never_uses_the_cnn() -> None:
+    rows = [r for r in ROWS if r.stage == "vegetative"]
+    results = run(rows, REAL, CFG, HonestFarmer(), 1, seed=1, symptom_only=True)
+    assert {r.mode for r in results} == {"symptom_only"} and {r.cnn_top1 for r in results} == {""}
+    # Same start for every case of a stage, whatever the CNN said.
+    assert len({r.question_ids.split(";")[0] for r in results}) == 1
+
+
+@pytest.mark.parametrize("symptom_only", [False, True])
+def test_path_and_gains_match_the_questions(symptom_only: bool) -> None:
+    for r in run(ROWS, REAL, CFG, UnsureFarmer(), 2, seed=1, symptom_only=symptom_only):
+        path = r.top1_path.split(";")
+        gains = [float(g) for g in r.info_gains.split(";") if g]
+        assert len(path) == r.questions_asked + 1 and len(gains) == r.questions_asked
+        assert path[-1] == r.final_disease
+        assert all(g >= CFG.min_info_gain_bits - 1e-6 for g in gains)
+        for option, before, after in zip(r.answers.split(";"), path, path[1:]):
+            assert option != NOT_SURE or before == after
+
+
+def _case(true: str, cnn: str, path: str, questions: str = "") -> CaseResult:
+    ids = path.split(";")
+    n = len(ids) - 1
+    return CaseResult("i", 0, true, "ripening", cnn, "image", "confirm", "", ids[-1], 0.9, n,
+                      questions, ";".join(["x"] * n), ";".join(["0.5"] * n), path)
+
+
+def test_question_stats_by_hand() -> None:
+    cases = [
+        _case("blast", "tungro", "tungro;blast", "q_a"),             # q_a fixes it
+        _case("blast", "blast", "blast;tungro;blast", "q_b;q_a"),    # q_b breaks, q_a fixes
+        _case("blast", "blast", "blast"),                            # no question
+    ]
+    stats = question_stats(cases, ["q_a", "q_b", "q_c"])
+    assert (stats["q_a"].asked, stats["q_a"].before, stats["q_a"].after) == (2, 0.0, 1.0)
+    assert (stats["q_b"].asked, stats["q_b"].before, stats["q_b"].after) == (1, 1.0, 0.0)
+    assert stats["q_a"].mean_gain == 0.5 and stats["q_c"].asked == 0
+
+
+def test_target_verdict_needs_ten_points() -> None:
+    wrong, fixed = _case("blast", "tungro", "tungro"), _case("blast", "tungro", "tungro;blast", "q_a")
+    right = _case("blast", "blast", "blast")
+    assert target_met([right] * 9 + [fixed])  # 90% -> 100%: exactly +10
+    assert not target_met([right] * 10 + [fixed])
+    assert not target_met([right] * 5 + [wrong] * 5)

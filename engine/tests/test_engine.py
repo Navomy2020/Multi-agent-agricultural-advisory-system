@@ -118,6 +118,27 @@ def test_not_sure_does_not_change_the_belief(repo) -> None:
         assert nxt.state.answers == ((q, NOT_SURE),)
 
 
+def test_not_sure_is_skipped_even_if_its_stored_value_is_biased() -> None:
+    """Day 9: normalised like a real option, not_sure was ~0.55 for normal and ~0.19
+    for blast.  For every class and question of B's table the belief must not move."""
+
+    class Biased:
+        def __getattr__(self, name):
+            return getattr(REAL, name)
+
+        def likelihood(self, d, q, o):
+            if o == NOT_SURE:
+                return 0.55 if d == "normal" else 0.19
+            return REAL.likelihood(d, q, o)
+
+    for q in REAL.questions():
+        for top in IDS:
+            post = probs(**{top: 0.4})
+            nxt = ENG.answer(open_state(post, q), q, NOT_SURE, Biased(), NEVER_STOP)
+            for d in IDS:
+                assert nxt.state.posterior[d] == post[d], (q, top, d)
+
+
 def test_not_sure_flag_default_is_counts() -> None:
     assert load_engine_config()["not_sure_counts_as_question"] is True
     assert KrishimitraEngine().not_sure_counts_as_question is True
