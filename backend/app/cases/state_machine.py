@@ -17,8 +17,8 @@ How to use it, in plain words:
 * ``engine_event(step, after_answer=...)`` turns an engine result (Ask / Confirm /
   Escalate) into the event to pass to ``transition``.
 
-Not here yet (Day 9): the one-open-case rule and the "is this the same problem?"
-flow. The SUPERSEDED rows are in the table, but nothing calls them yet.
+The one-open-case rule and the "is this the same problem?" flow (Day 9) live in
+``app/cases/service.py``; they also change state only through ``transition``.
 """
 
 import enum
@@ -69,7 +69,8 @@ class Event(enum.StrEnum):
     FOLLOWUP_DONE = "followup_done"  # CONTINUE on the last check-in
     FOLLOWUP_ESCALATE = "followup_escalate"  # SWITCH_OR_ESCALATE
     FARMER_ESCALATE = "farmer_escalate"  # farmer pressed "talk to an expert"
-    SUPERSEDED = "superseded"  # farmer said "No, a different problem" (Day 9)
+    SAME_PROBLEM = "same_problem"  # farmer sent a new photo and said "Yes, the same problem"
+    SUPERSEDED = "superseded"  # farmer said "No, a different problem"
     INACTIVE = "inactive"  # daily job: 7 days without activity
     FOLLOWUP_MISSED = "followup_missed"  # daily job: no check-in 7 days after it was due
 
@@ -109,6 +110,7 @@ RULES: tuple[Rule, ...] = (
     # 'normal' case stays CONFIRMED and is closed by the 7-day job (T22).
     Rule("T16", S.PLAN_ISSUED, Event.FOLLOWUP_DUE,       S.FOLLOW_UP,    "job:followup_due"),
     Rule("T16", S.PLAN_ISSUED, Event.FOLLOWUP_RECEIVED,  S.FOLLOW_UP,    "api:followup"),
+    Rule("T16", S.PLAN_ISSUED, Event.SAME_PROBLEM,       S.FOLLOW_UP,    "api:same_problem"),
     Rule("T17", S.FOLLOW_UP,   Event.FOLLOWUP_CONTINUE,  S.PLAN_ISSUED,  "api:followup"),
     Rule("T18", S.FOLLOW_UP,   Event.FOLLOWUP_DONE,      S.CLOSED,       "api:followup"),
     Rule("T19", S.FOLLOW_UP,   Event.FOLLOWUP_ESCALATE,  S.ESCALATED,    "api:followup"),
@@ -132,8 +134,9 @@ _RESERVED_KEYS = {"from", "to", "trigger", "event"}
 def create_case(session: Session, field_id: uuid.UUID) -> Case:
     """T1: a new case starts in NEW, with its first ``transition`` event (from = null).
 
-    Does not commit. The one-open-case check is Day 9; until then the database index
-    uq_cases_one_open_per_field still refuses a second open case (IntegrityError).
+    Does not commit. Does not check for an open case: call it through
+    ``service.start_case`` / ``service.confirm_case``. If a second open case slips
+    through, the index uq_cases_one_open_per_field refuses it (IntegrityError).
     """
     case = Case(field_id=field_id, state=CaseState.NEW)
     session.add(case)

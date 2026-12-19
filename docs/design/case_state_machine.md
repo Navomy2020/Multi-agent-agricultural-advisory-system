@@ -1,6 +1,7 @@
 # Case state machine: design (A5, part 1)
 
-Status: DESIGN ONLY, Day 7 (2026-12-17). No code yet; implementation is A5 part 2 (Day 8).
+Status: implemented. State machine: `backend/app/cases/state_machine.py` (Day 8).
+One-open-case rule and "same problem?" flow: `backend/app/cases/service.py` (Day 9, section 5).
 Owner: A (backend + integrator). Reviewers: C (engine), D (app).
 
 Sources (all read-only, not changed by this doc):
@@ -64,7 +65,7 @@ stateDiagram-v2
     CONFIRMED --> PLAN_ISSUED: POST /health/plan
     CONFIRMED --> CLOSED: diagnosis = normal (TODO standup)
 
-    PLAN_ISSUED --> FOLLOW_UP: check date reached / check-in arrives
+    PLAN_ISSUED --> FOLLOW_UP: check date reached / check-in arrives / same-problem photo
     FOLLOW_UP --> PLAN_ISSUED: REPEAT, REMIND, or CONTINUE with Day 14 still to come
     FOLLOW_UP --> CLOSED: CONTINUE, last check-in
     FOLLOW_UP --> ESCALATED: SWITCH_OR_ESCALATE
@@ -109,12 +110,12 @@ in any waiting open state, which goes to `ESCALATED` (row T20 in section 3).
 | T13 | `ASKING` | `ESCALATED` | API: `POST /health/answer`; engine returns `Escalate` (3 questions used, or no useful question left) | `cases.posterior`, `engine_state`; `escalations` row; events `answer`, `escalation` |
 | T14 | `CONFIRMED` | `PLAN_ISSUED` | API: `POST /health/plan/{case_id}` (diagnosis is not `normal`) | `cases.preference`, `days_to_harvest`; `plans` row (`plan`, `plan_schema_version`, `next_check_date`); event `plan` |
 | T15 | `CONFIRMED` | `CLOSED` | Engine result: `Confirm('normal')`. Runs straight after T7 / T12 in the same request (**TODO standup**, section 8) | event `transition` only (reason `normal`) |
-| T16 | `PLAN_ISSUED` | `FOLLOW_UP` | Daily job: today >= latest `plans.next_check_date`. **Or** API: `POST /health/followup` arrives first (farmer checks in early or the job has not run yet); then T16 and T17/T18 happen in one request | nothing else |
+| T16 | `PLAN_ISSUED` | `FOLLOW_UP` | Daily job: today >= latest `plans.next_check_date`. **Or** API: `POST /health/followup` arrives first (farmer checks in early or the job has not run yet); then T16 and T17/T18 happen in one request. **Or** the farmer sends a new photo and answers "Yes, the same problem" (event `same_problem`, trigger `api:same_problem`, section 5) | nothing else |
 | T17 | `FOLLOW_UP` | `PLAN_ISSUED` | API: `POST /health/followup`; `engine.followup()` action is `REPEAT` or `REMIND`, or `CONTINUE` when a Day-14 check is still to come | `followups` row (`day`, `answers`, `status`); new `plans` row with the same `plan` and a new `next_check_date` (plans are only inserted, never edited); events `followup`, `plan` |
 | T18 | `FOLLOW_UP` | `CLOSED` | API: `POST /health/followup`; action `CONTINUE` and this was the last check-in (Day 7 if Day 14 is dropped, else Day 14) | `followups` row; event `followup` |
 | T19 | `FOLLOW_UP` | `ESCALATED` | API: `POST /health/followup`; action `SWITCH_OR_ESCALATE` | `followups` row; `escalations` row; events `followup`, `escalation` |
 | T20 | `RETAKE`, `ASKING`, `CONFIRMED`, `PLAN_ISSUED`, `FOLLOW_UP` | `ESCALATED` | API: `POST /health/escalate` (farmer presses "talk to an expert") | `escalations` row; event `escalation` (reason `farmer_request`) |
-| T21 | any open state | `SUPERSEDED` | API: `POST /health/diagnose` with `supersedes_case_id` (farmer said "No, a different problem", section 5) | old case: `superseded_by = new case id`. Then T1 for the new case |
+| T21 | `RETAKE`, `ASKING`, `CONFIRMED`, `PLAN_ISSUED`, `FOLLOW_UP` | `SUPERSEDED` | Farmer answered "No, a different problem" to "Is this the same problem?" (section 5; the API field is a pending contract change, 5.2) | event reason `different_problem`; then T1 for the new case; old case: `superseded_by = new case id`. All in one transaction |
 | T22 | `RETAKE`, `ASKING`, `CONFIRMED` | `CLOSED` | Daily job: 7 days with no activity (section 7) | event `transition` only (reason `inactive_7_days`) |
 | T23 | `PLAN_ISSUED`, `FOLLOW_UP` | `CLOSED` | Daily job: no check-in 7 days after the check date was due (section 7) | event `transition` only (reason `followup_missed`) |
 
@@ -202,48 +203,90 @@ The database refuses a second open case on the same field (partial unique index
 `uq_cases_one_open_per_field`). So when the farmer sends a new photo for a field that already
 has an open case, we must ask: **"Is this the same problem?"**
 
-### 5.1 Flow
+Code: `backend/app/cases/service.py`, tests: `backend/tests/test_case_service.py`.
 
-1. App sends `POST /health/diagnose` with `field_id` and photos, no `case_id`.
-2. Gateway finds an open case on the field -> **409** with
-   `error_code: OPEN_CASE_EXISTS` and `params: { case_id, state }` (proposed, section 5.3).
-   Nothing is saved; the photos are not stored.
-3. App shows "Is this the same problem?" (D's screen and message key).
-4. **Yes, same problem** -> the app continues the old case. It calls
-   `GET /health/cases/{case_id}` and opens the step for that state:
-   - `RETAKE`: re-sends the same photos with `case_id` (that is a normal retake, T4/T5).
-   - `ASKING`: shows the pending question.
-   - `CONFIRMED`: shows the diagnosis and the plan questions.
-   - `PLAN_ISSUED` / `FOLLOW_UP`: shows the plan and the check-in screen.
-   The new photo is not used. (Later: attach it as a follow-up photo.)
-5. **No, a different problem** -> the app re-sends `POST /health/diagnose` with the same
-   `field_id`, the photos and `supersedes_case_id = <old case id>`. The gateway, in **one
-   transaction**:
-   1. locks the old case and checks it is still open and still belongs to this field
-      (else 409 `CASE_WRONG_STATE`);
-   2. sets the old case to `SUPERSEDED` (now the field has no open case, so the unique index
-      allows a new one) and writes its `transition` event;
-   3. creates the new case (T1) and runs the normal flow;
-   4. sets `old.superseded_by = new.id`.
+### 5.1 Flow (final, Day 9)
 
-   Steps 2-4 must be in this order: `superseded_by` is a foreign key to `cases(id)`, so the new
-   row must exist before the old one can point to it, and the new row cannot exist while the
-   old one is still open.
+```mermaid
+flowchart TD
+    P[Photo for field, no case_id] --> S{start_case: open case on field?}
+    S -- no --> N[create NEW case, T1<br/>outcome: created]
+    S -- yes --> Q[create nothing<br/>outcome: needs_confirmation + existing case_id]
+    Q --> A{Farmer: same problem?}
+    A -- yes --> R{confirm_case same_problem = true}
+    R -- PLAN_ISSUED --> F[transition same_problem: FOLLOW_UP<br/>outcome: resumed]
+    R -- ASKING / other open state --> K[state unchanged<br/>outcome: resumed]
+    A -- no --> D[confirm_case same_problem = false, ONE transaction:<br/>1. old: transition superseded -> SUPERSEDED<br/>2. create NEW case, T1<br/>3. old.superseded_by = new.id<br/>outcome: created]
+```
 
-A case in `ESCALATED` or `CLOSED` is not open, so a new photo after it just starts a new case
-with no question.
+1. **`start_case(session, field_id)`** (photo arrives without `case_id`):
+   - no open case on the field -> create a `NEW` case (T1). Outcome `created`.
+   - an open case exists -> **create nothing**. Outcome `needs_confirmation` with the existing
+     case. The API turns this into the "Is this the same problem?" question (5.2).
+   - "Open" = any state except `CLOSED`, `ESCALATED`, `SUPERSEDED`
+     (`CLOSED_CASE_STATES` in `app/db/models.py`). A field whose last case is closed,
+     escalated or superseded just gets a new case, with no question.
+2. **`confirm_case(session, field_id, existing_case_id, same_problem)`**:
+   first locks the existing case (`SELECT ... FOR UPDATE`) and checks it is still open and
+   belongs to this field; else `CaseNotOpen` (-> 409 `CASE_WRONG_STATE`), or `CaseNotFound`
+   (-> 404).
+   - **Yes, same problem** -> resume that case. Outcome `resumed`.
+     - `PLAN_ISSUED` -> `FOLLOW_UP` (the new photo counts as a check-in; T16, event
+       `same_problem`, trigger `api:same_problem`).
+     - `ASKING` stays `ASKING` (the pending question is in `engine_state`); `RETAKE`,
+       `CONFIRMED`, `FOLLOW_UP` also stay. No state change, so no `transition` event.
+     - The new photo is not used yet. (Later: attach it as a follow-up photo.)
+   - **No, a different problem** -> in **one transaction** (a savepoint; the request commits once):
+     1. old case -> `SUPERSEDED` through `transition()` (T21, reason `different_problem`),
+        which writes its `case_events` row; now the field has no open case;
+     2. create the new case (T1);
+     3. set `old.superseded_by = new.id`.
+
+     If any step fails, nothing is saved: the old case keeps its state. The order is forced:
+     the new row cannot exist while the old one is open (unique index), and `superseded_by`
+     can only point at a row that exists (foreign key). Outcome `created`.
+     `NEW` / `GATED` / `PREDICTED` cannot be superseded (they never wait, section 3.1).
+3. Every state change goes through `transition()`; nothing in `service.py` commits.
+
+### 5.1.1 Two starts at the same moment
+
+Two requests for the same field may both see "no open case" and both insert. The unique
+index lets the first insert through and makes the second **wait** until the first commits;
+then the second insert fails with `IntegrityError` on `uq_cases_one_open_per_field`.
+`start_case` runs the insert in a savepoint, catches **only that** error (any other
+`IntegrityError`, e.g. unknown field, is re-raised), reads the field's open case again and
+returns it as `needs_confirmation`. Result: exactly one open case, no crash.
+
+Two "No, different problem" answers for the same case: the second waits for the row lock,
+then sees `SUPERSEDED` and gets `CaseNotOpen` (409).
 
 ### 5.2 Which field carries the farmer's answer
 
-- **"Yes"**: no new field. The app uses `case_id` from the 409 and existing endpoints.
-- **"No"**: a new optional field `supersedes_case_id` (uuid) in `DiagnoseRequest`.
-  `openapi.yaml` does **not** have it today, so it is a contract change.
+`openapi.yaml` has **no** field for it today (checked Day 9), so the HTTP side is not wired
+yet. Smallest proposed contract change (A to open as a separate PR, D must agree), CC1 + CC2
+below:
+
+- `DiagnoseRequest`: two optional form fields, sent together, only after a 409
+  `OPEN_CASE_EXISTS`: `existing_case_id` (uuid) and `same_problem` (boolean). Not allowed
+  with `case_id` (400). Sending only one of the two is 400.
+- `/health/diagnose` 409 example `OPEN_CASE_EXISTS` with `params: { case_id, state }`.
+
+### 5.2.1 Known limitation: the photo is uploaded twice
+
+After a 409 `OPEN_CASE_EXISTS` the server keeps nothing (the photos are not stored). When the
+farmer answers, the app **re-uploads the same photo(s)** with `existing_case_id` +
+`same_problem`. On a slow rural connection that is a second upload of up to 3 x 5 MB.
+Accepted for v1 because it keeps the server stateless between the two calls.
+
+Possible later fix: on the first call, store the upload server-side (MinIO, with a short
+expiry) and return an `upload_id` in the 409; the app then answers with `upload_id` instead of
+the photos. That is another contract change and needs a cleanup job for unused uploads.
 
 ### 5.3 Contract changes to propose (`openapi.yaml` is read-only for this task)
 
 | # | Change | Why |
 |---|---|---|
-| CC1 | `DiagnoseRequest.supersedes_case_id` (optional uuid). Not allowed together with `case_id` (400) | Carries the farmer's "No, different problem" |
+| CC1 | `DiagnoseRequest.existing_case_id` (optional uuid) + `same_problem` (optional boolean), sent together; not allowed with `case_id` (400). Replaces the Day-7 idea `supersedes_case_id`, because "Yes" now also changes state (`PLAN_ISSUED -> FOLLOW_UP`) | Carries the farmer's answer to "Is this the same problem?" |
 | CC2 | `/health/diagnose` 409 example `OPEN_CASE_EXISTS` with `params: { case_id, state }` | The app needs the old case id to ask the question and to resume it (DAY0 review H6: "the 409 error does not return the open case_id") |
 | CC3 | Message key for "Is this the same problem?" plus Yes / No labels (D's catalogue) | No key exists today |
 | CC4 | `error_code` values for the engine's 409s: `QUESTION_ALREADY_ANSWERED`, `CASE_ALREADY_DECIDED` (keys already in `message_keys.yaml`) | `openapi.yaml` lists only `CASE_WRONG_STATE` |
@@ -265,9 +308,12 @@ same-state transitions such as `ASKING -> ASKING` and `RETAKE -> RETAKE`. The co
 
 - `from` is `null` for T1.
 - `trigger` is one of `api:diagnose`, `api:retake`, `api:answer`, `api:plan`, `api:followup`,
-  `api:escalate`, `api:supersede`, `gate`, `engine`, `job:followup_due`, `job:auto_close`.
+  `api:same_problem`, `api:escalate`, `api:supersede`, `gate`, `engine`, `job:followup_due`,
+  `job:auto_close`.
 - `reason` is a short id when it helps: `normal`, `low_confidence`, `no_separating_question`,
-  `ood`, `farmer_request`, `inactive_7_days`, `followup_missed`, `superseded_by:<uuid>`.
+  `ood`, `farmer_request`, `inactive_7_days`, `followup_missed`, `different_problem`
+  (supersede; the new case id is in `cases.superseded_by`, because the new case does not
+  exist yet when this event is written).
 
 Content events (proposed payloads; type names are the `case_event_type` enum):
 
@@ -342,8 +388,8 @@ With this log, `GET /health/cases/{id}` and any later audit can rebuild what hap
 ## 10. Questions for D
 
 1. **"Is this the same problem?"** screen: OK to drive it from the 409 `OPEN_CASE_EXISTS`
-   with `params.case_id` (CC2), and to answer "No" by re-sending the photo with
-   `supersedes_case_id` (CC1)? Who adds the message keys (CC3)?
+   with `params.case_id` (CC2), and to answer by re-sending the photo with
+   `existing_case_id` + `same_problem` (CC1)? Who adds the message keys (CC3)?
 2. **Resume**: when the app opens, does it know the open case id (stored on the phone), or
    does it need a "get the open case for this field" endpoint?
 3. **`normal` result**: which screen ends the flow when the case goes straight to `CLOSED`
