@@ -29,6 +29,23 @@ docker compose up -d
 .venv/bin/python knowledge/seed.py
 ```
 
+Expected report (2026-12-19): diseases 10, symptom_questions 16, question_options 66,
+likelihoods 660, treatments 38, preventive_measures 12; not_sure rows 160; exit code 0.
+
+Check the loaded data (optional, every "must return 0 rows" check lists only problems):
+
+```powershell
+Get-Content knowledge\spot_check.sql | docker compose exec -T db psql -U krishimitra -d krishimitra
+```
+
+```bash
+docker compose exec -T db psql -U krishimitra -d krishimitra -f - < knowledge/spot_check.sql
+```
+
+If the seed reports an error, or a row looks wrong, send Member B the numbered error lines (or the
+disease, question and option). Fixes go into `knowledge/*.csv` only, never straight into the
+database; then pull and run steps 3 and 4 again.
+
 On a brand-new database, `scripts\db_init.ps1` (or `bash scripts/db_init.sh`) can replace step 2,
 but it **erases** the dev database first.
 
