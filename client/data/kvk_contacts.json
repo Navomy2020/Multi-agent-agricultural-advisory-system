@@ -1,0 +1,103 @@
+{
+  "_about": "Nearest Krishi Vigyan Kendra (KVK) by district. Never fill a name or phone from memory: copy it from the official KVK page, put that page in 'source', and delete the TODO in 'note'. An entry with an empty phone is not shown to farmers.",
+  "entries": [
+    {
+      "district": "Thiruvananthapuram",
+      "name": "",
+      "phone": "",
+      "source": "https://kvk.icar.gov.in/",
+      "note": "TODO: verify from official KVK page"
+    },
+    {
+      "district": "Kollam",
+      "name": "",
+      "phone": "",
+      "source": "https://kvk.icar.gov.in/",
+      "note": "TODO: verify from official KVK page"
+    },
+    {
+      "district": "Pathanamthitta",
+      "name": "",
+      "phone": "",
+      "source": "https://kvk.icar.gov.in/",
+      "note": "TODO: verify from official KVK page"
+    },
+    {
+      "district": "Alappuzha",
+      "name": "",
+      "phone": "",
+      "source": "https://kvk.icar.gov.in/",
+      "note": "TODO: verify from official KVK page"
+    },
+    {
+      "district": "Kottayam",
+      "name": "",
+      "phone": "",
+      "source": "https://kvk.icar.gov.in/",
+      "note": "TODO: verify from official KVK page"
+    },
+    {
+      "district": "Idukki",
+      "name": "",
+      "phone": "",
+      "source": "https://kvk.icar.gov.in/",
+      "note": "TODO: verify from official KVK page"
+    },
+    {
+      "district": "Ernakulam",
+      "name": "",
+      "phone": "",
+      "source": "https://kvk.icar.gov.in/",
+      "note": "TODO: verify from official KVK page"
+    },
+    {
+      "district": "Thrissur",
+      "name": "",
+      "phone": "",
+      "source": "https://kvk.icar.gov.in/",
+      "note": "TODO: verify from official KVK page"
+    },
+    {
+      "district": "Palakkad",
+      "name": "",
+      "phone": "",
+      "source": "https://kvk.icar.gov.in/",
+      "note": "TODO: verify from official KVK page"
+    },
+    {
+      "district": "Malappuram",
+      "name": "",
+      "phone": "",
+      "source": "https://kvk.icar.gov.in/",
+      "note": "TODO: verify from official KVK page"
+    },
+    {
+      "district": "Kozhikode",
+      "name": "",
+      "phone": "",
+      "source": "https://kvk.icar.gov.in/",
+      "note": "TODO: verify from official KVK page"
+    },
+    {
+      "district": "Wayanad",
+      "name": "",
+      "phone": "",
+      "source": "https://kvk.icar.gov.in/",
+      "note": "TODO: verify from official KVK page"
+    },
+    {
+      "district": "Kannur",
+      "name": "",
+      "phone": "",
+      "source": "https://kvk.icar.gov.in/",
+      "note": "TODO: verify from official KVK page"
+    },
+    {
+      "district": "Kasaragod",
+      "name": "",
+      "phone": "",
+      "source": "https://kvk.icar.gov.in/",
+      "note": "TODO: verify from official KVK page"
+    }
+  ]
+}

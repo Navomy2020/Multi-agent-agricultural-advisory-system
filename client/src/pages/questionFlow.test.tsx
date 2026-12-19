@@ -130,10 +130,33 @@ describe('each reply type', () => {
       type: 'escalation', reason: { key: 'esc.reason.low_confidence' }, kcc_number: '1800-180-1551',
     })]
     await answer('opt.lesion_shape.streak')
-    await heading(text('esc.not_sure_title'))
+    await heading(text('esc.could_not_be_sure'))
     expect(screen.getByText(text('esc.reason.low_confidence'))).toBeTruthy()
     expect(screen.getByRole('link').getAttribute('href')).toBe('tel:18001801551')
     expect(loadCase()).toBeNull()
+  })
+
+  it('escalation shows what the officer needs: the photo, the answer given, the top diseases', async () => {
+    const { container } = await photoToQ1()
+    faults['/health/answer'] = [reply(200, { type: 'escalation', reason: { key: 'esc.reason.no_separating_question' } })]
+    await answer('opt.lesion_shape.streak')
+    await heading(text('esc.could_not_be_sure'))
+    expect(container.querySelectorAll('.result-photos img')).toHaveLength(1)
+    expect(screen.getByText(text('esc.summary_answer_line', { question: Q1, answer: text('opt.lesion_shape.streak') }))).toBeTruthy()
+    expect([...container.querySelectorAll('.result-summary ul:last-of-type li')].map((li) => li.textContent))
+      .toEqual(['Rice Blast', 'Brown Spot', 'Bacterial Leaf Blight'])
+    expect(container.textContent).not.toMatch(/%|0\.\d/)
+  })
+
+  it('escalation after a restart: answers are not known, so the block is left out', async () => {
+    const first = await photoToQ1()
+    const id = loadCase()!.caseId
+    first.unmount()
+    await realFetch(`${base}/health/escalate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ case_id: id }) })
+    open()
+    await heading(text('esc.could_not_be_sure'))
+    expect(screen.queryByText(text('esc.summary_answers'))).toBeNull()
+    expect(screen.getByText(text('esc.summary_possible'))).toBeTruthy()
   })
 
   it('a diagnosis that is not confirmed is only called possible', async () => {

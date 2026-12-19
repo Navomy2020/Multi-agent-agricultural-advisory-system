@@ -1,8 +1,11 @@
 import { safeRender, type Lang } from '../localization/renderer'
-import type { NextStep } from '../api/api_client'
+import type { MessageRef, NextStep, Params } from '../api/api_client'
+import type { KvkContact } from '../utils/kvk'
 import { confidenceKey } from '../utils/confidence'
 import { KCC_NUMBER, telHref } from '../utils/kcc'
 import './ResultScreens.css'
+
+const MAX_POSSIBLE = 3
 
 // Disease names come only from Member B's keys. B has no description for farmers yet,
 // so the screen shows a generic line there. Do not write one here.
@@ -43,20 +46,72 @@ export function DiagnosisScreen({ lang, diagnosis, onSeePlan }: DiagnosisProps) 
   )
 }
 
+/** What the farmer shows the officer. All of it was already on the phone: nothing is computed here. */
+export type EscalationSummary = {
+  photos: string[]                                   // thumbnail URLs
+  answers?: { question: MessageRef; answer: MessageRef }[]   // undefined: not known (the app was restarted mid-case)
+  possible: string[]                                 // disease ids, best first
+}
+const NO_SUMMARY: EscalationSummary = { photos: [], answers: [], possible: [] }
+
 type EscalationProps = {
   lang: Lang
   escalation: Extract<NextStep, { type: 'escalation' }>
+  summary?: EscalationSummary
+  kvk?: KvkContact | null                            // from kvkFor(district); null while the list entry is empty
   onNewScan: () => void
 }
 
-export function EscalationScreen({ lang, escalation, onNewScan }: EscalationProps) {
+/** Shown when the engine escalates, and later when a follow-up says the crop is getting worse. No treatment advice here. */
+export function EscalationScreen({ lang, escalation, summary = NO_SUMMARY, kvk = null, onNewScan }: EscalationProps) {
+  const t = (key: string, params: Params = {}) => safeRender(key, params, lang)
+  const possible = summary.possible.filter((id) => id !== 'normal').slice(0, MAX_POSSIBLE)
   return (
     <section className="result">
-      <h2>{safeRender('esc.not_sure_title', {}, lang)}</h2>
-      <p>{safeRender(escalation.reason.key, escalation.reason.params, lang)}</p>
-      <p>{safeRender('esc.next_step', {}, lang)}</p>
+      <h2>{t('esc.could_not_be_sure')}</h2>
+      <p>{t(escalation.reason.key, escalation.reason.params)}</p>
+
+      <h3>{t('esc.kcc_heading')}</h3>
       <CallCentre lang={lang} phone={escalation.kcc_number} />
-      <button type="button" onClick={onNewScan}>{safeRender('ui.diagnosis.new_scan_btn', {}, lang)}</button>
+
+      <h3>{t('esc.kvk_heading')}</h3>
+      {kvk
+        ? <a className="result-call" href={telHref(kvk.phone)}>{t('esc.kvk_call_btn', { kvk_name: kvk.name, phone: kvk.phone })}</a>
+        : <p>{t('esc.kvk_unavailable')}</p>}
+
+      <section className="result-summary">
+        <h3>{t('esc.summary_heading')}</h3>
+        {summary.photos.length > 0 && (
+          <>
+            <h4>{t('esc.summary_photos')}</h4>
+            <div className="result-photos">
+              {summary.photos.map((url) => <img key={url} src={url} alt="" width={96} height={96} />)}
+            </div>
+          </>
+        )}
+        {summary.answers && (
+          <>
+            <h4>{t('esc.summary_answers')}</h4>
+            {summary.answers.length === 0
+              ? <p>{t('esc.summary_no_answers')}</p>
+              : <ul>
+                  {summary.answers.map((a) => (
+                    <li key={a.question.key}>
+                      {t('esc.summary_answer_line', { question: t(a.question.key, a.question.params), answer: t(a.answer.key, a.answer.params) })}
+                    </li>
+                  ))}
+                </ul>}
+          </>
+        )}
+        {possible.length > 0 && (
+          <>
+            <h4>{t('esc.summary_possible')}</h4>
+            <ul>{possible.map((id) => <li key={id}>{t(`dx.${id}`)}</li>)}</ul>
+          </>
+        )}
+      </section>
+
+      <button type="button" onClick={onNewScan}>{t('ui.diagnosis.new_scan_btn')}</button>
     </section>
   )
 }

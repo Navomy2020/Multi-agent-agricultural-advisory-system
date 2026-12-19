@@ -6,7 +6,8 @@ import { errorRef, routeReply } from '../utils/reply'
 import { isCaseGone } from '../utils/questionFlow'
 import { clearCase, loadCase, saveCase } from '../utils/savedCase'
 import { loadPlan } from '../utils/savedPlan'
-import QuestionScreen from './QuestionScreen'
+import { kvkFor } from '../utils/kvk'
+import QuestionScreen, { type GivenAnswer } from './QuestionScreen'
 import PlanScreen from './PlanScreen'
 import { DiagnosisScreen, EscalationScreen } from './ResultScreens'
 import './PhotoFlow.css'
@@ -17,7 +18,7 @@ const MAX_PHOTOS = 3
 // docs/design/case_state_machine.md: in these states a plan exists and no step is pending.
 const HAS_PLAN = ['PLAN_ISSUED', 'FOLLOW_UP']
 
-export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; fieldId: string; prefer?: string }) {
+export default function PhotoFlow({ lang, fieldId, district, prefer }: { lang: Lang; fieldId: string; district?: string; prefer?: string }) {
   const [resumeId] = useState(() => loadCase()?.caseId)
   const [resumeTry, setResumeTry] = useState(0)
   // A saved plan opens at once, also without internet.
@@ -28,6 +29,9 @@ export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; field
   const [message, setMessage] = useState<MessageRef | null>(null)
   const [next, setNext] = useState<NextStep | null>(null)
   const [busy, setBusy] = useState(false)
+  // For "Show this to the officer". answers is undefined when the app was restarted mid-case: we do not know them.
+  const [top3, setTop3] = useState<{ disease_id: string }[]>([])
+  const [answers, setAnswers] = useState<GivenAnswer[] | undefined>(() => (resumeId ? undefined : []))
   const nextId = useRef(1)
   const t = (key: string, params: Params = {}) => safeRender(key, params, lang)
   const show = (m: MessageRef | null) => (m ? t(m.key, m.params) : null)
@@ -39,6 +43,7 @@ export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; field
     getCase(resumeId, prefer).then(
       (c) => {
         if (!active) return
+        setTop3(c.top3 ?? [])
         if (!c.next && HAS_PLAN.includes(c.state)) setStep('plan')
         else goTo(c.case_id, c.next)
       },
@@ -56,6 +61,8 @@ export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; field
     clearCase()
     setCaseId(undefined)
     setNext(null)
+    setTop3([])
+    setAnswers([])
     setMessage(reason)
     setStep('tips')
   }
@@ -111,6 +118,8 @@ export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; field
     setStep('sending'); setPct(0); setMessage(null)
     try {
       const res = await diagnoseUpload({ fieldId, photos: photos.map((p) => p.file), caseId, prefer, onProgress: setPct })
+      setTop3(res.top3)
+      if (!caseId) setAnswers([])                    // a new case; a retake keeps its case
       goTo(res.case_id, res.next)
     } catch (e) {
       setMessage(errorRef(e))
@@ -192,7 +201,7 @@ export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; field
 
   if (step === 'question' && caseId && next?.type === 'question') return (
     <QuestionScreen key={next.question_id} lang={lang} caseId={caseId} question={next} prefer={prefer}
-      onNext={(n) => goTo(caseId, n)} onCaseGone={(e) => startOver(errorRef(e))} />
+      onNext={(n, given) => { setAnswers((a) => a && [...a, given]); goTo(caseId, n) }} onCaseGone={(e) => startOver(errorRef(e))} />
   )
 
   if (step === 'diagnosis' && next?.type === 'diagnosis') return (
@@ -203,7 +212,9 @@ export default function PhotoFlow({ lang, fieldId, prefer }: { lang: Lang; field
       onBack={next?.type === 'diagnosis' ? () => setStep('diagnosis') : undefined} />
   )
   if (step === 'escalation' && next?.type === 'escalation') return (
-    <EscalationScreen lang={lang} escalation={next} onNewScan={() => { clearPhotos(); startOver(null) }} />
+    <EscalationScreen lang={lang} escalation={next} kvk={kvkFor(district)}
+      summary={{ photos: photos.map((p) => p.url), answers, possible: top3.map((x) => x.disease_id) }}
+      onNewScan={() => { clearPhotos(); startOver(null) }} />
   )
 
   return null

@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react'
 import { safeRender, type Lang } from './localization/renderer'
+import ServerStatus from './components/ServerStatus'
 import PhotoFlow from './pages/PhotoFlow'
 
 const DEV_FIELD = '7b1e2f90-1c3d-4e5f-8a9b-0c1d2e3f4a5b'
-const prefer = new URLSearchParams(window.location.search).get('prefer') ?? undefined
+const query = new URLSearchParams(window.location.search)
+const prefer = query.get('prefer') ?? undefined
+// Stopgap until the register screen stores the farmer's district: ?district=Kollam picks the KVK.
+const district = query.get('district') ?? undefined
 
 /** The leaf mark, drawn for this app. The same shape is in public/favicon.svg. */
 function Leaf() {
@@ -40,7 +44,8 @@ export default function App() {
       </header>
       <main className="app-main">
         {!online && <div className="warning">{safeRender('err.offline.banner', {}, lang)}</div>}
-        <PhotoFlow lang={lang} fieldId={DEV_FIELD} prefer={prefer} />
+        <ServerStatus lang={lang} />
+        <PhotoFlow lang={lang} fieldId={DEV_FIELD} district={district} prefer={prefer} />
       </main>
     </>
   )

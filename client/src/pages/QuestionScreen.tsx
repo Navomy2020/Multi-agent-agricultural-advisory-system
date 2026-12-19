@@ -7,13 +7,14 @@ import { saveCase, unsentAnswer } from '../utils/savedCase'
 import './QuestionScreen.css'
 
 export type Question = Extract<NextStep, { type: 'question' }>
+export type GivenAnswer = { question: MessageRef; answer: MessageRef }
 
 type Props = {
   lang: Lang
   caseId: string
   question: Question
   prefer?: string
-  onNext: (next: NextStep | null) => void
+  onNext: (next: NextStep | null, given: GivenAnswer) => void
   onCaseGone: (err: unknown) => void
 }
 
@@ -40,7 +41,8 @@ export default function QuestionScreen({ lang, caseId, question, prefer, onNext,
     saveCase(caseId, { questionId: question.question_id, optionId: chosen })
     try {
       const result = await sendAnswer({ caseId, questionId: question.question_id, optionId: chosen }, prefer)
-      if (result.type === 'moved_on') return onNext(result.next)
+      const picked = question.options.find((o) => o.option_id === chosen)
+      if (result.type === 'moved_on') return onNext(result.next, { question: question.text, answer: picked!.label })
       setError(errorRef(result.error))
       setStatus('choosing')
     } catch (e) {
