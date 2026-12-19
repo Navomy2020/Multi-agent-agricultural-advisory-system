@@ -49,20 +49,86 @@ describe('confirmed result', () => {
   })
 })
 
-describe('not sure', () => {
-  it.each(['low_confidence', 'no_separating_question', 'ood'])('%s: reason, what to do, and the call button', (reason) => {
-    const onNewScan = vi.fn()
-    render(<EscalationScreen lang="ml" onNewScan={onNewScan}
-      escalation={{ type: 'escalation', reason: { key: `esc.reason.${reason}` } }} />)   // the API may omit kcc_number
-    expect(screen.getByRole('heading').textContent).toBe(text('esc.not_sure_title', {}, 'ml'))
-    expect(screen.getByText(text(`esc.reason.${reason}`, {}, 'ml'))).toBeTruthy()
-    expect(screen.getByText(text('esc.next_step', {}, 'ml'))).toBeTruthy()
-    expect(screen.getByText(text('esc.kcc_hours', {}, 'ml'))).toBeTruthy()
-    const call = screen.getByRole('link')
+describe('escalation screen', () => {
+  const summary = {
+    photos: ['blob:one', 'blob:two'],
+    answers: [
+      { question: { key: 'q.lesion_shape' }, answer: { key: 'opt.lesion_shape.spindle' } },
+      { question: { key: 'q.spot_centre' }, answer: { key: 'common.not_sure' } },
+    ],
+    possible: ['blast', 'brown_spot', 'bacterial_leaf_blight', 'tungro'],
+  }
+  const show = (lang: 'en' | 'ml', reason: string, props = {}) => render(
+    <EscalationScreen lang={lang} onNewScan={() => {}} summary={summary}
+      escalation={{ type: 'escalation', reason: { key: `esc.reason.${reason}` } }} {...props} />)   // the API may omit kcc_number
+
+  it.each(['en', 'ml'] as const)('says it could not be sure and offers the Kisan Call Centre (%s)', (lang) => {
+    show(lang, 'low_confidence')
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(text('esc.could_not_be_sure', {}, lang))
+    const call = screen.getByRole('link', { name: text('esc.kcc_call_btn', { phone: '1800-180-1551' }, lang) })
     expect(call.getAttribute('href')).toBe('tel:18001801551')
-    expect(call.textContent).toContain('1800-180-1551')
-    fireEvent.click(screen.getByRole('button'))
+    expect(screen.getByText(text('esc.kcc_hours', {}, lang))).toBeTruthy()
+  })
+  it('English wording is the one the team asked for', () => {
+    expect(text('esc.could_not_be_sure')).toBe('We could not be sure. Please get expert help.')
+  })
+
+  it.each(['low_confidence', 'no_separating_question', 'worsening'])('reason %s renders its own text, not a key', (reason) => {
+    const { container } = show('en', reason)
+    expect(screen.getByText(text(`esc.reason.${reason}`))).toBeTruthy()
+    expect(container.textContent).not.toMatch(/\b(esc|dx|q|opt|ui)\.[a-z_]+/)
+  })
+
+  it('a KVK entry without a verified number shows no KVK call button', () => {
+    show('en', 'low_confidence', { kvk: null })
+    expect(screen.getAllByRole('link')).toHaveLength(1)
+    expect(screen.getByText(text('esc.kvk_unavailable'))).toBeTruthy()
+  })
+  it('a verified KVK entry gets its own call button', () => {
+    show('en', 'low_confidence', { kvk: { name: 'KVK Test', phone: '0471 000 0000' } })
+    const links = screen.getAllByRole('link')
+    expect(links).toHaveLength(2)
+    expect(links[1].getAttribute('href')).toBe('tel:04710000000')
+    expect(links[1].textContent).toBe('Call KVK Test (0471 000 0000)')
+  })
+
+  it.each(['en', 'ml'] as const)('"Show this to the officer": photos, answers and the top 3 names (%s)', (lang) => {
+    const { container } = show(lang, 'no_separating_question')
+    expect(screen.getByText(text('esc.summary_heading', {}, lang))).toBeTruthy()
+    expect(container.querySelectorAll('.result-photos img')).toHaveLength(2)
+    expect(screen.getByText(text('esc.summary_answer_line', { question: text('q.lesion_shape', {}, lang), answer: text('opt.lesion_shape.spindle', {}, lang) }, lang))).toBeTruthy()
+    expect(screen.getByText(text('esc.summary_answer_line', { question: text('q.spot_centre', {}, lang), answer: text('common.not_sure', {}, lang) }, lang))).toBeTruthy()
+    const names = [...container.querySelectorAll('.result-summary ul:last-of-type li')].map((li) => li.textContent)
+    expect(names).toEqual(['blast', 'brown_spot', 'bacterial_leaf_blight'].map((id) => text(`dx.${id}`, {}, lang)))
+  })
+  it('the summary has no percentages and no probabilities', () => {
+    const { container } = show('en', 'low_confidence')
+    expect(container.innerHTML).not.toMatch(/%|\b0\.\d/)
+  })
+  it('no photos, no answers: says so instead of leaving a blank', () => {
+    const { container } = show('en', 'low_confidence', { summary: { photos: [], answers: [], possible: [] } })
+    expect(container.querySelector('.result-photos')).toBeNull()
+    expect(screen.getByText(text('esc.summary_no_answers'))).toBeTruthy()
+  })
+  it('answers not known (app restarted mid-case): the answers block is left out, not shown as empty', () => {
+    show('en', 'low_confidence', { summary: { photos: [], possible: ['blast'] } })
+    expect(screen.queryByText(text('esc.summary_answers'))).toBeNull()
+    expect(screen.queryByText(text('esc.summary_no_answers'))).toBeNull()
+  })
+  it('"healthy" is not listed as a possible disease', () => {
+    show('en', 'low_confidence', { summary: { photos: [], answers: [], possible: ['normal', 'blast'] } })
+    expect(screen.queryByText(text('dx.normal'))).toBeNull()
+    expect(screen.getByText(text('dx.blast'))).toBeTruthy()
+  })
+  it('new check button calls onNewScan', () => {
+    const onNewScan = vi.fn()
+    show('en', 'low_confidence', { onNewScan })
+    fireEvent.click(screen.getByRole('button', { name: text('ui.diagnosis.new_scan_btn') }))
     expect(onNewScan).toHaveBeenCalledOnce()
+  })
+  it('gives no treatment advice', () => {
+    const { container } = show('en', 'low_confidence')
+    expect(container.textContent).not.toMatch(/spray|dose|fungicide|\bml\b|treat/i)
   })
 })
 

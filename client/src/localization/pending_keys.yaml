@@ -306,3 +306,132 @@ ui.plan.harvest_unknown:
   params: {}
   voice_ok: true
   notes: "Sends null. Malayalam: draft, awaiting native review"
+
+# Escalation screen, Day 9 (src/pages/ResultScreens.tsx). Malayalam: draft, awaiting native review
+esc.could_not_be_sure:
+  owner: D
+  en: "We could not be sure. Please get expert help."
+  ml: "ഞങ്ങൾക്ക് ഉറപ്പിക്കാൻ കഴിഞ്ഞില്ല. ദയവായി വിദഗ്ധ സഹായം തേടുക."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Heading of the escalation screen. No treatment advice on this screen"
+
+esc.kvk_call_btn:
+  owner: D
+  en: "Call {kvk_name} ({phone})"
+  ml: "വിളിക്കുക: {kvk_name} ({phone})"
+  ml_status: draft
+  params:
+    kvk_name: text_key
+    phone: phone
+  voice_ok: true
+  notes: "Call button for the nearest KVK; only shown when client/data/kvk_contacts.json has a verified entry"
+
+esc.kvk_unavailable:
+  owner: D
+  en: "We do not have the number of the nearest KVK yet. Please call the Kisan Call Centre."
+  ml: "അടുത്തുള്ള കൃഷി വിജ്ഞാന കേന്ദ്രത്തിന്റെ നമ്പർ ഇതുവരെ ഞങ്ങളുടെ പക്കലില്ല. ദയവായി കിസാൻ കോൾ സെന്ററിൽ വിളിക്കുക."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Shown while the KVK list entry for the district is empty (TODO: verify)"
+
+esc.summary_heading:
+  owner: D
+  en: "Show this to the officer"
+  ml: "ഇത് ഓഫീസറെ കാണിക്കുക"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Heading of the summary block"
+
+esc.summary_photos:
+  owner: D
+  en: "Leaf photos"
+  ml: "ഇലയുടെ ഫോട്ടോകൾ"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Summary: photo thumbnails"
+
+esc.summary_answers:
+  owner: D
+  en: "Your answers"
+  ml: "നിങ്ങളുടെ ഉത്തരങ്ങൾ"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Summary: the questions answered"
+
+esc.summary_no_answers:
+  owner: D
+  en: "No questions were answered."
+  ml: "ചോദ്യങ്ങൾക്ക് ഉത്തരം നൽകിയിട്ടില്ല."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Summary: when the engine escalated before any question"
+
+esc.summary_answer_line:
+  owner: D
+  en: "{question}: {answer}"
+  ml: "{question}: {answer}"
+  ml_status: draft
+  params:
+    question: text
+    answer: text
+  voice_ok: true
+  notes: "Summary: one question and the farmer's answer, both already rendered"
+
+esc.summary_possible:
+  owner: D
+  en: "Possible diseases"
+  ml: "സാധ്യതയുള്ള രോഗങ്ങൾ"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Summary: top 2-3 names only, no percentages"
+
+# Server check (src/components/ServerStatus.tsx). Developer line, shown only by `npm run dev`; not translated
+ui.server.ok:
+  owner: D
+  en: "Server: {mode} - connected"
+  ml: ""
+  ml_status: empty
+  params:
+    mode: text
+  voice_ok: true
+  notes: "GET /healthz answered ok"
+
+ui.server.db_down:
+  owner: D
+  en: "Server: {mode} - connected, but its database is down"
+  ml: ""
+  ml_status: empty
+  params:
+    mode: text
+  voice_ok: true
+  notes: "GET /healthz answered with db down"
+
+ui.server.unreachable:
+  owner: D
+  en: "Server: {mode} - not reachable"
+  ml: ""
+  ml_status: empty
+  params:
+    mode: text
+  voice_ok: true
+  notes: "GET /healthz failed or timed out"
+
+# The field already has an open case (openapi.yaml: 409 OPEN_CASE_EXISTS on /health/diagnose).
+err.open_case_exists:
+  owner: D
+  en: "This field already has a leaf check that is not finished."
+  ml: ""
+  ml_status: empty
+  params:
+    case_id: text
+    state: text
+  voice_ok: true
+  notes: "Not shown as it is: the app uses it only to read case_id and ask Is this the same problem?. Used by openapi.yaml, missing from message_keys.yaml"

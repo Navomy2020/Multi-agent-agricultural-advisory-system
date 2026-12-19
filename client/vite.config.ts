@@ -1,8 +1,15 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'      // keep whatever your file already has
 import { VitePWA } from 'vite-plugin-pwa'
+import apiConfig from './api.config.json' with { type: 'json' }
+
+// api.config.json is the only place that holds a server address.
+const mode = apiConfig.mode as 'mock' | 'real'
+const target = apiConfig.urls[mode]
+if (!target) throw new Error(`api.config.json: "mode" must be "mock" or "real", not "${apiConfig.mode}"`)
 
 export default defineConfig({
+  define: { __API_MODE__: JSON.stringify(mode) },   // only the word, shown by ServerStatus; the address stays on the laptop
   plugins: [
     react(),
     VitePWA({
@@ -20,10 +27,10 @@ export default defineConfig({
     }),
   ],
   server: {
+    host: true,                                         // reachable from a phone on the same Wi-Fi
     proxy: {
       '/api': {
-        // The mock by default. Real server: set API_TARGET=http://127.0.0.1:8000 before npm run dev.
-        target: process.env.API_TARGET ?? 'http://[::1]:4010',
+        target,                                         // from api.config.json
         changeOrigin: true,
         rewrite: (p) => p.replace(/^\/api/, ''),
       },

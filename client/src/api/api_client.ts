@@ -1,4 +1,6 @@
-const BASE = '/api'   // Vite proxy -> Prism on :4010 (the /api prefix is removed)
+// The only address the browser knows. The Vite proxy forwards it to the server chosen in api.config.json.
+const BASE = '/api'
+export const API_MODE = __API_MODE__
 
 export type Params = Record<string, string | number>
 export type MessageRef = { key: string; params?: Params }
@@ -9,7 +11,7 @@ export type NextStep =
   | { type: 'retake'; reason: MessageRef; requested_part: string | null }
   | { type: 'escalation'; reason: MessageRef; kcc_number?: string }
 export type DiagnoseResponse = { case_id: string; state: string; top3: { disease_id: string; prob: number }[]; next: NextStep }
-export type CaseView = { case_id: string; field_id: string; state: string; next: NextStep | null }
+export type CaseView = { case_id: string; field_id: string; state: string; top3?: { disease_id: string; prob: number }[]; next: NextStep | null }
 
 // docs/contracts/plan.schema.json
 export type Preference = 'organic' | 'chemical' | 'any'
@@ -80,6 +82,9 @@ const jsonPost = (data: unknown): RequestInit => ({
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(data),
 })
+
+export type Health = { status: string; db?: string }
+export const getHealth = () => call<Health>('/healthz')
 
 export const createFarmer = (d: { phone: string; district: string; language: 'ml' | 'en' }, prefer?: string) =>
   call('/farmers', jsonPost(d), prefer)

@@ -7,3 +7,34 @@
 .result-call {
   margin-bottom: var(--space-xs);
 }
+
+.result-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-l);
+  border: var(--line) solid var(--divider);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: start;
+}
+
+.result-summary h4 {
+  margin: 0;
+}
+
+.result-summary ul {
+  margin: 0;
+  padding-inline-start: var(--space-l);
+}
+
+.result-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+.result-photos img {
+  object-fit: cover;
+  border-radius: var(--radius);
+}

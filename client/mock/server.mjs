@@ -8,7 +8,8 @@
 // docs/contracts/message_keys.yaml.  See client/README.md for the demo script.
 //
 // Forcing behaviour (all optional; "Prefer" is what api_client.ts already sends):
-//   Prefer: example=<question|retake|escalate|diagnosis|improving|worsening>
+//   Prefer: example=<question|retake|escalate|escalate_late|diagnosis|improving|worsening>
+//     escalate_late: the questions are asked, then the first answer escalates (no_separating_question)
 //   Prefer: code=<400|404|409|413|422>     force that error on any route
 //   Prefer: delay=<ms>                     slow response (also header X-Mock-Delay)
 //   POST /__mock/reset                     forget all farmers, fields and cases
@@ -26,7 +27,7 @@ const PLAN_SAMPLE = JSON.parse(
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 const MAX_PHOTOS = 3
-const SCENARIOS = ['question', 'retake', 'escalate', 'diagnosis', 'improving', 'worsening']
+const SCENARIOS = ['question', 'retake', 'escalate', 'escalate_late', 'diagnosis', 'improving', 'worsening']
 
 const msg = (key, params = {}) => ({ key, params })
 
@@ -66,6 +67,7 @@ const ESCALATION = {
   reason: msg('esc.reason.low_confidence'),
   kcc_number: '1800-180-1551',
 }
+const ESCALATION_LATE = { ...ESCALATION, reason: msg('esc.reason.no_separating_question') }
 
 // ---- errors ----------------------------------------------------------------
 const ERRORS = {
@@ -138,7 +140,7 @@ export function createMockServer() {
     if (c.state === 'ASKING') return { type: 'question', question_number: c.step + 1, ...QUESTIONS[c.step] }
     if (c.state === 'CONFIRMED') return DIAGNOSIS
     if (c.state === 'RETAKE') return RETAKE
-    if (c.state === 'ESCALATED') return ESCALATION
+    if (c.state === 'ESCALATED') return c.scenario === 'escalate_late' ? ESCALATION_LATE : ESCALATION
     return null
   }
   const newCase = (fieldId, scenario, step = 0) => {
@@ -205,6 +207,7 @@ export function createMockServer() {
     checkPhotos(files, 'photos', { min: 1 })
     if (fields.case_id !== undefined) {
       // Retake: the same case is updated, no new case is created.
+      if (fields.existing_case_id !== undefined || fields.same_problem !== undefined) throw fail(400)   // not together with case_id
       const c = getCase(fields.case_id)
       if (c.state !== 'RETAKE' || c.field_id !== fields.field_id) throw fail(409, { state: c.state })
       c.scenario = scenario === 'retake' ? 'retake' : 'question'
@@ -213,12 +216,30 @@ export function createMockServer() {
       touch(c)
       return [200, { case_id: c.id, state: c.state, top3: c.state === 'RETAKE' ? [] : TOP3, next: pendingStep(c) }]
     }
-    const open = [...cases.values()].find(
-      (x) => x.field_id === fields.field_id && ['ASKING', 'CONFIRMED', 'PLAN_ISSUED', 'FOLLOW_UP'].includes(x.state),
-    )
-    if (open) throw fail(409, { state: open.state })
-    const c = newCase(fields.field_id, scenario)
-    return [200, { case_id: c.id, state: c.state, top3: c.state === 'RETAKE' ? [] : TOP3, next: pendingStep(c) }]
+    const OPEN = ['ASKING', 'CONFIRMED', 'PLAN_ISSUED', 'FOLLOW_UP']
+    const reply = (c) => [200, { case_id: c.id, state: c.state, top3: c.state === 'RETAKE' ? [] : TOP3, next: pendingStep(c) }]
+    const answered = fields.same_problem !== undefined
+    if (answered !== (fields.existing_case_id !== undefined)) throw fail(400)   // they go together
+    if (answered) {
+      if (!['true', 'false'].includes(fields.same_problem)) throw fail(422, { field: 'same_problem' })
+      const old = getCase(fields.existing_case_id)
+      if (old.field_id !== fields.field_id || !OPEN.includes(old.state)) throw fail(409, { state: old.state })
+      if (fields.same_problem === 'true') {
+        if (old.state === 'PLAN_ISSUED') touch(old, 'FOLLOW_UP')   // the other open states stay as they are
+        return reply(old)
+      }
+      touch(old, 'SUPERSEDED')                                    // then a new case starts below
+    } else {
+      const open = [...cases.values()].find((x) => x.field_id === fields.field_id && OPEN.includes(x.state))
+      if (open) {
+        // openapi.yaml: 409 OPEN_CASE_EXISTS; the app asks "Is this the same problem?"
+        throw new HttpError(409, null, {
+          error_code: 'OPEN_CASE_EXISTS',
+          message: msg('err.open_case_exists', { case_id: open.id, state: open.state }),
+        })
+      }
+    }
+    return reply(newCase(fields.field_id, scenario))
   })
 
   route('POST', '/health/answer', ({ json }) => {
@@ -228,7 +249,7 @@ export function createMockServer() {
     const q = QUESTIONS[c.step]
     if (json.question_id !== q.question_id) throw fail(422, { field: 'question_id' })
     if (!q.options.some((o) => o.option_id === json.option_id)) throw fail(422, { field: 'option_id' })
-    if (c.scenario === 'escalate') touch(c, 'ESCALATED')
+    if (c.scenario === 'escalate_late') touch(c, 'ESCALATED')
     else if (c.step + 1 < QUESTIONS.length) { c.step += 1; touch(c) }
     else touch(c, 'CONFIRMED')
     return [200, pendingStep(c)]
