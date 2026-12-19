@@ -1,0 +1,9 @@
+# C3 engine settings that are NOT in the contract's EngineConfig.
+# Format: the YAML subset read by parse_simple_yaml() in engine/context.py.
+
+# Does a "not_sure" answer count toward max_questions (EngineConfig.max_questions)?
+#   true  : every answered question counts, not_sure included (default).
+#   false : not_sure answers are not counted, so the farmer may be asked more
+#           questions in total; the case still ends when no useful question is left.
+# DECISION PENDING: standup.  not_sure never changes the belief either way.
+not_sure_counts_as_question: true

@@ -734,3 +734,88 @@ Other points for B, not wrong levels:
 
 19 tests: EIG against a value worked out by hand, `0 <= EIG <= H(posterior)`, identical levels give 0, two tied diseases get the
 question that separates them, asked questions never come back, ties, same input twice, `not_sure`, and tiny probabilities.
+
+## C3 - Day 7
+
+Part 2: belief update and stop rules. The engine now works end to end: `engine/engine.py`, class `KrishimitraEngine`.
+
+- `answer()`: `new(d) ∝ old(d) × max(P(option | d), prob_floor)`, in log space, normalised. Checks in the contract's order:
+  `CaseAlreadyDecided`, `QuestionAlreadyAnswered`, `UnknownQuestion` (unknown, or not the pending question), `InvalidOption`.
+  The input state is never changed.
+- Stop rules, at `start()` and after every answer, in this order: a) top ≥ `confirm_threshold` → Confirm;
+  b) questions counted == `max_questions` → Escalate(`low_confidence`); c) no question left or best EIG < `min_info_gain_bits`
+  → Escalate(`no_separating_question`); d) Ask the best question. So the CNN alone can confirm with zero questions.
+- `not_sure`: its likelihood is the same for every disease, so the belief does not change. When all likelihoods are equal the
+  update is skipped, so the posterior is returned exactly (tested on the toy table and on B's table).
+- **Flag `not_sure_counts_as_question`** in `engine/config/engine.yaml`, default `true` (counts). Not in `EngineConfig`
+  because that is the frozen contract. `KrishimitraEngine(not_sure_counts_as_question=False)` overrides it. With `false`
+  the case can ask more than `max_questions` questions in total and ends when no useful question is left.
+  **Waiting for the standup decision.**
+- `followup()` uses the stub's rules until C6.
+- The real engine is in `ENGINES` in `docs/contracts/test_engine_contract.py` (the only file changed outside `engine/`).
+  All 9 `real_engine` tests pass against it; the stub still skips them.
+- Tests: `engine/tests/test_engine.py` (Bayes rule, floor, `not_sure` with the flag on and off, each stop rule, the
+  order a > b > c > d after an answer, the errors, no mutation, a full case on B's table).
+
+### End-to-end check: 5 images (`engine/scripts/e2e_c3.py`)
+
+B's `knowledge/likelihoods.csv` on `main` (2026-12-18). Image = first misclassified test image of each top confused pair.
+Answer = the TRUE disease's `always` option, else its `often` option, else `not_sure`. Default `EngineConfig`.
+
+| image | true | CNN top-1 | questions → answers | decision | true disease |
+|---|---|---|---|---|---|
+| 101170 | tungro | blast 0.590 | q_lesion_shape → not_sure (tungro has no always/often); q_head_look → partly_out; q_grain_look → none | Escalate (low_confidence); top: tungro 0.409 | 0.068 → 0.409 |
+| 102498 | downy_mildew | brown_spot 0.997 | none | **Confirm brown_spot 0.998, wrong** | 0.000 → 0.000 **FLAG** |
+| 108638 | bacterial_panicle_blight | normal 0.746 | q_husk_colour → two_colours | Confirm bacterial_panicle_blight 0.934 | 0.463 → 0.934 |
+| 101385 | blast | downy_mildew 0.852 | none | **Confirm downy_mildew 0.935, wrong** | 0.051 → 0.051 **FLAG** |
+| 107273 | normal | tungro 0.588 | q_spots_or_yellowing → neither; q_yellow_start → elsewhere | Confirm normal 0.920 | 0.264 → 0.920 |
+
+**Flags**
+
+1. **102498 and 101385: the true disease does not rise because no question is asked.** The CNN is confidently wrong and the
+   start belief is already above 0.85, so rule a) confirms at once. The questions cannot help here; only the threshold or the
+   CNN can. In 101385 the P_train correction raises the wrong class from 0.852 (CNN) to 0.935. C4 should measure how often this
+   happens.
+2. **101170, question 1: `not_sure` used one of the 3 questions.** tungro has no `always`/`often` option for q_lesion_shape, so the
+   hand answer was `not_sure`: the belief did not move (as designed), and the case escalated with tungro on top at 0.409.
+   With the flag off it would have had a fourth question. Input for the standup decision.
+3. **101170 asks q_head_look and q_grain_look at the vegetative stage** (G45). The engine does not filter by crop stage yet.
+4. In every step where a real option was given, the true disease rose.
+
+Every step printed: `python engine/scripts/e2e_c3.py`.
+
+### Draft message for A (not sent)
+
+> Hi! The real engine is ready to use for diagnosis and questions (follow-up is still the stub until C6).
+>
+> **Import:** `from engine.engine import KrishimitraEngine` (with `engine_interface` types as in the contract).
+> **Knowledge:** any object with the `KnowledgeRepo` methods. Until your Postgres repo is ready:
+> `InMemoryKnowledgeRepo("knowledge/likelihoods.csv")` from `engine.knowledge`.
+>
+> ```python
+> eng = KrishimitraEngine()
+> cfg = EngineConfig()                      # defaults: 0.85 / 3 questions / 0.02 bits
+> ctx = Context(sowing_date=date(2026, 6, 1), season="virippu", variety=None, today=date.today())
+> step = eng.start(CnnOutput(probs=calibrated_probs, ood=gate_says_ood), ctx, repo, cfg)
+> # or, with no usable photo: step = eng.start_symptom_only(ctx, repo, cfg)
+> case.engine_state = step.state.to_dict()  # JSONB; EngineState.from_dict(...) to read it back
+>
+> # when the farmer answers:
+> state = EngineState.from_dict(case.engine_state)
+> step = eng.answer(state, question_id, option_id, repo, cfg)
+> ```
+>
+> `calibrated_probs` must already include T = 0.589; the engine never applies it.
+>
+> **What each `NextStep` means for the case:**
+> - `Ask(question_id, question_number, state)`: case stays **open**; show `question_id` (number is 1-based) and wait for the
+>   answer. `state.status == "open"`, the question is the last entry of `state.asked`.
+> - `Confirm(disease_id, posterior, state)`: case is **confirmed**; `state.status == "confirmed"`. `disease_id == "normal"` means
+>   no treatment plan. Otherwise build the plan for `disease_id`.
+> - `Escalate(reason, state)`: case is **escalated** to the KVK path; `state.status == "escalated"`. `reason` is
+>   `low_confidence` (3 questions and still unsure), `no_separating_question` (no question would help) or `ood`.
+>
+> Always store the returned `state` (it carries `engine_version`). **Errors:** `CaseAlreadyDecided` (409, answer after
+> Confirm/Escalate), `QuestionAlreadyAnswered` (409), `UnknownQuestion` (422, unknown id or not the pending question),
+> `InvalidOption` (422), `ValueError` (422, bad CNN probs or dates). A failed call leaves the stored state usable.
+> `not_sure` is a normal option id; whether it counts toward the 3 questions is decided at standup (default: it counts).
