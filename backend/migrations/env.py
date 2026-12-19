@@ -15,7 +15,8 @@ from app.db.session import sqlalchemy_url
 
 config = context.config
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # disable_existing_loggers=False: keep loggers that already exist (app.*, test caplog) working.
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # Used by "alembic revision --autogenerate" to compare models with the database.
 target_metadata = Base.metadata
