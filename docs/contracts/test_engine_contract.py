@@ -41,7 +41,17 @@ from stub_engine import StubEngine
 # --------------------------------------------------------------------------
 # Which engines to test.  Add the real engine here when it exists.
 # --------------------------------------------------------------------------
-ENGINES: list[Engine] = [StubEngine()]
+import sys  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from engine.engine import KrishimitraEngine  # noqa: E402
+
+# KrishimitraEngine runs every test, including those marked real_engine.
+# Its followup() is still the stub's rules until C6.
+ENGINES: list[Engine] = [StubEngine(), KrishimitraEngine()]
 
 
 def is_stub(engine: Engine) -> bool:
