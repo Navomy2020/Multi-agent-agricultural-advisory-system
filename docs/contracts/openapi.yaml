@@ -115,7 +115,15 @@ paths:
       description: |
         Runs the input gate, the CNN (top-3, temperature-scaled) and the Bayesian engine,
         and returns the next step. Limits: JPEG/PNG, max 5 MB per photo, max 3 photos.
-        409 if the field already has an open case (ASSUMPTION: one open case per field).
+        409 `OPEN_CASE_EXISTS` if the field already has an open case (ASSUMPTION: one open
+        case per field); nothing is stored. `params.case_id` is that open case.
+
+        **Same problem?** After that 409 the app asks the farmer "Is this the same problem?"
+        and re-sends the photos with `existing_case_id` (from the 409) and `same_problem`.
+        `true`: the open case is resumed (`PLAN_ISSUED` moves to `FOLLOW_UP`; other states
+        stay). `false`: the open case becomes `SUPERSEDED` and a new case is started, in one
+        transaction. 409 `CASE_WRONG_STATE` if `existing_case_id` is no longer the field's
+        open case.
 
         **Retake:** when the response was `RETAKE`, send the new photos with that
         `case_id`. The same case is updated; no new case is created. The result may be
@@ -140,6 +148,13 @@ paths:
                 value:
                   field_id: 7b1e2f90-1c3d-4e5f-8a9b-0c1d2e3f4a5b
                   case_id: c0a8b7d6-5e4f-4321-9abc-def012345679
+                  photos: ['(binary JPEG, <= 5 MB)']
+              same_problem_answer:
+                summary: Farmer's answer after a 409 OPEN_CASE_EXISTS
+                value:
+                  field_id: 7b1e2f90-1c3d-4e5f-8a9b-0c1d2e3f4a5b
+                  existing_case_id: c0a8b7d6-5e4f-4321-9abc-def012345678
+                  same_problem: false
                   photos: ['(binary JPEG, <= 5 MB)']
       responses:
         '200':
@@ -178,7 +193,16 @@ paths:
                       requested_part: leaf
         '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
+        '409':
+          description: The field already has an open case, or the given case is in the wrong state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                open_case_exists:
+                  value: { error_code: OPEN_CASE_EXISTS, message: { key: err.open_case_exists, params: { case_id: c0a8b7d6-5e4f-4321-9abc-def012345678, state: ASKING } } }
+                wrong_state:
+                  value: { error_code: CASE_WRONG_STATE, message: { key: err.case_wrong_state, params: { state: PLAN_ISSUED } } }
         '413': { $ref: '#/components/responses/TooLarge' }
         '422': { $ref: '#/components/responses/Unprocessable' }
   /health/answer:
@@ -679,6 +703,8 @@ components:
       properties:
         field_id: { type: string, format: uuid }
         case_id: { type: string, format: uuid, description: 'Only for a retake: the case that is in state RETAKE.' }
+        existing_case_id: { type: string, format: uuid, description: 'The open case from the 409 OPEN_CASE_EXISTS. Send together with same_problem; not with case_id (400).' }
+        same_problem: { type: boolean, description: 'Farmer''s answer to "Is this the same problem?". Send together with existing_case_id; not with case_id (400).' }
         photos:
           type: array
           minItems: 1
