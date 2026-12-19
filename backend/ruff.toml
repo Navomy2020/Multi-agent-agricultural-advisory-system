@@ -1,3 +1,12 @@
 target-version = "py311"
 # "app" lives directly under backend/, so ruff treats it as our own code.
 src = ["."]
+
+[lint.isort]
+# C's engine lives at the repo root; it is our code, and it can only be imported after
+# "from app import engine_path", so it must sort after app.
+known-first-party = ["app", "engine"]
+
+[lint.flake8-bugbear]
+# FastAPI reads these defaults (Form(), File(), Depends()) on purpose.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "fastapi.Form"]

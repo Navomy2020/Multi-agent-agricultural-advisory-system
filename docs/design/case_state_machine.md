@@ -147,6 +147,8 @@ The gateway stores `step.state.to_dict()` in `cases.engine_state` and `step.stat
 in `cases.posterior`. It never reads inside `engine_state` except through
 `EngineState.from_dict()` (the engine owns that format).
 
+The engine gets the context on every call through engine_adapter (G45, ctx= design).
+
 Engine errors (ENGINE.md §11): `CaseAlreadyDecided` and `QuestionAlreadyAnswered` -> 409;
 `UnknownQuestion` and `InvalidOption` -> 422. With the state checks in section 4,
 `CaseAlreadyDecided` should never happen (only `ASKING` cases reach `engine.answer()`), but we

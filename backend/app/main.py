@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 import psycopg
 from fastapi import FastAPI
 
-from app.api import stub
+from app.api import diagnose, errors, stub
 from app.config import get_settings
 from app.ml.classifier import get_classifier
 
@@ -25,7 +25,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="Krishimitra Crop Health Agent", lifespan=lifespan)
 # The contract's endpoints. For now they return openapi.yaml's examples (see app/api/stub.py).
+app.include_router(diagnose.router)  # real (A6)
 app.include_router(stub.router)
+errors.install(app)
 
 
 def database_is_up() -> bool:

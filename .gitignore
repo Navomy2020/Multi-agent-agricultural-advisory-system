@@ -14,3 +14,6 @@ __pycache__/
 data/gate_synthetic/
 # Good test photos the input gate refuses, copied out for a visual check
 data/gate_refused_good/
+
+# Photos uploaded to POST /health/diagnose (local folder, A6)
+data/uploads/

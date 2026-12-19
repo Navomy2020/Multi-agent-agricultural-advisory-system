@@ -63,7 +63,13 @@ def send(method: str, url: str, op: dict[str, Any]):
     return client.request(method, url)
 
 
-@pytest.mark.parametrize("operation_id", sorted(OPERATIONS))
+# Endpoints that are real now: they need the database, the model and a real photo, so their
+# contract tests live next to their other tests (test_diagnose.py validates every response
+# against the same schemas). test_server_has_every_contract_endpoint still covers them.
+REAL_ENDPOINTS = {"diagnose"}
+
+
+@pytest.mark.parametrize("operation_id", sorted(set(OPERATIONS) - REAL_ENDPOINTS))
 def test_endpoint_matches_contract(operation_id: str) -> None:
     method, path, op = OPERATIONS[operation_id]
 

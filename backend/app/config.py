@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     database_url: str
     app_env: str = "dev"
     onnx_model_path: Path = Path("disease_classifier_v1/model.onnx")
+    # Where uploaded photos are saved (a local folder for now; MinIO/S3 later).
+    # Only the key (a path below this folder) goes into case_images.storage_key.
+    photo_dir: Path = Path("data/uploads")
 
 
 @lru_cache
