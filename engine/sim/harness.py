@@ -41,6 +41,7 @@ from engine_interface import (
 
 from engine.context import STAGES, load_stages_config
 from engine.engine import KrishimitraEngine, field_stage
+from engine.question_select import expected_information_gain
 from engine.scripts.eval_c2 import ROW_SUM_TOL
 from engine.sim.farmer import Farmer
 
@@ -65,7 +66,7 @@ class CaseResult:
     repeat: int
     true_class: DiseaseId
     stage: Stage
-    cnn_top1: DiseaseId
+    cnn_top1: DiseaseId  # "" on the symptom-only path
     mode: str  # image / symptom_only
     decision: str  # confirm / escalate
     reason: str  # escalation reason, "" for a confirm
@@ -74,6 +75,8 @@ class CaseResult:
     questions_asked: int
     question_ids: str  # ";"-joined, in order
     answers: str  # ";"-joined option ids, in order
+    info_gains: str  # ";"-joined EIG in bits of each question when it was chosen
+    top1_path: str  # ";"-joined top-1 of the belief at the start and after each answer
 
 
 def argmax(p: dict[DiseaseId, float]) -> DiseaseId:
@@ -137,16 +140,24 @@ def context_for(stage: Stage) -> Context:
 # --------------------------------------------------------------------------
 def run_case(
     row: SimRow, repo: KnowledgeRepo, cfg: EngineConfig, farmer: Farmer, rng: random.Random,
-    repeat: int = 0, engine: KrishimitraEngine | None = None,
+    repeat: int = 0, engine: KrishimitraEngine | None = None, symptom_only: bool = False,
 ) -> CaseResult:
+    """One case.  ``symptom_only``: no CNN, the belief starts from the context prior."""
     eng = engine or KrishimitraEngine()
     ctx = context_for(row.stage)
-    step = eng.start(CnnOutput(dict(row.probs), ood=False), ctx, repo, cfg)
+    if symptom_only:
+        step = eng.start_symptom_only(ctx, repo, cfg)
+    else:
+        step = eng.start(CnnOutput(dict(row.probs), ood=False), ctx, repo, cfg)
+    gains, path = [], [argmax(step.state.posterior)]
     for _ in range(MAX_STEPS):
         if not isinstance(step, Ask):
             break
+        gains.append(expected_information_gain(
+            step.state.posterior, step.question_id, repo, cfg.eig_top_k))
         option = farmer.answer(row.label, step.question_id, repo, rng)
         step = eng.answer(step.state, step.question_id, option, repo, cfg, ctx=ctx)
+        path.append(argmax(step.state.posterior))
     else:
         raise RuntimeError(f"{row.image_id}: no decision after {MAX_STEPS} steps")
 
@@ -158,7 +169,7 @@ def run_case(
         repeat=repeat,
         true_class=row.label,
         stage=row.stage,
-        cnn_top1=argmax(row.probs),
+        cnn_top1="" if symptom_only else argmax(row.probs),
         mode=state.mode,
         decision="confirm" if confirmed else "escalate",
         reason="" if confirmed else step.reason,
@@ -167,6 +178,8 @@ def run_case(
         questions_asked=len(state.answers),
         question_ids=";".join(q for q, _ in state.answers),
         answers=";".join(o for _, o in state.answers),
+        info_gains=";".join(f"{g:.6f}" for g in gains),
+        top1_path=";".join(path),
     )
 
 
@@ -177,6 +190,7 @@ def run(
     farmer: Farmer,
     repeats: int,
     seed: int,
+    symptom_only: bool = False,
 ) -> list[CaseResult]:
     """Every row ``repeats`` times.  Each (image, repeat) has its own generator,
     seeded from ``seed``, the image id and the repeat number, so results do not
@@ -186,5 +200,5 @@ def run(
     for row in rows:
         for k in range(repeats):
             rng = random.Random(f"{seed}:{farmer.name}:{row.image_id}:{k}")
-            out.append(run_case(row, repo, cfg, farmer, rng, k, eng))
+            out.append(run_case(row, repo, cfg, farmer, rng, k, eng, symptom_only))
     return out

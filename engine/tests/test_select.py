@@ -152,8 +152,8 @@ def test_same_input_twice_gives_the_same_output_and_input_is_unchanged():
 
 # --- not_sure -------------------------------------------------------------
 @pytest.mark.parametrize("repo", [TOY, REAL], ids=["toy", "b_table"])
-def test_not_sure_adds_no_information(repo):
-    """EIG = (1 - 1/n) * EIG of the same question with the not_sure option removed."""
+def test_not_sure_is_left_out_of_the_information_gain(repo):
+    """EIG = EIG of the same question with the not_sure option removed."""
     for p in random_posteriors(12):
         for q in repo.questions():
             assert NOT_SURE in repo.options(q)
@@ -164,8 +164,34 @@ def test_not_sure_adds_no_information(repo):
                 for o in repo.options(q)
                 if o != NOT_SURE
             }
-            expected = share * expected_information_gain(p, q, FakeRepo({q: real_only}))
+            expected = expected_information_gain(p, q, FakeRepo({q: real_only}))
             assert expected_information_gain(p, q, repo) == pytest.approx(expected, abs=1e-12)
+
+
+class StoredNotSure:
+    """B's table with not_sure replaced by any value, e.g. the database's 0.5, and the
+    real options summing to 1 as the database stores them."""
+
+    def __init__(self, value):
+        self.value = value
+
+    def __getattr__(self, name):
+        return getattr(REAL, name)
+
+    def likelihood(self, d, q, o):
+        if o == NOT_SURE:
+            return self.value(d)
+        return REAL.likelihood(d, q, o) / (1 - 1 / len(REAL.options(q)))
+
+
+@pytest.mark.parametrize(
+    "value", [lambda d: 0.5, lambda d: 0.55 if d == "normal" else 0.19], ids=["db_0.5", "biased"]
+)
+def test_stored_not_sure_value_never_changes_the_question(value):
+    for p in random_posteriors():
+        want, got = (next_question(state(p), r, CFG) for r in (REAL, StoredNotSure(value)))
+        assert got[0] == want[0]
+        assert got[1] == pytest.approx(want[1], abs=1e-12)
 
 
 # --- numbers at the edge --------------------------------------------------

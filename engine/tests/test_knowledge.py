@@ -82,7 +82,7 @@ def test_day0_rule_without_not_sure():
 def test_rounding_remainder_goes_to_the_largest_option():
     # 1/3 each rounds to 0.33333; the missing 0.00001 goes to the first of the tie.
     p = normalise_levels({"a": "often", "b": "often", "c": "often"})
-    assert p == pytest.approx({"a": 0.33334, "b": 0.33333, "c": 0.33333}, abs=1e-12)
+    assert p == pytest.approx({"a": 0.33333, "b": 0.33333, "c": 0.33334}, abs=1e-12)
 
 
 def test_toy_value_by_hand(repo):

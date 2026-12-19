@@ -891,3 +891,264 @@ photos (C7) are still needed.
 and through whole cases; it can be chosen at reproductive/ripening). `engine/tests/test_sim.py` (same seed -> identical
 results; honest farmer frequencies match the table within 0.015 over 20,000 draws; unsure/mistaken rates; no case asks
 more than 3 questions; every case ends in Confirm or Escalate).
+
+## C4 - Day 9
+
+**DRAFT report.** Full simulation on all 1,514 test images. Engine version `krishimitra-engine-0.2`.
+
+**Main results**
+
+1. **The +10 point target is NOT MET on any of the five hard pairs**, for any farmer. The best gain is +1.1 points. The CNN alone is
+   already 97.3% to 99.3% right on these pairs, so at most 0.7 to 2.7 points are left to gain: +10 is not possible on this test set.
+2. **Where a question is asked, it helps**: on the 51 questioned images top-1 goes from 62.7% to 89.1% (honest), 83.6% (unsure)
+   and 76.0% (mistaken). That is only 3.4% of the images.
+3. **21 of the CNN's 40 wrong images are confirmed wrong with zero questions**, because the start belief is already at or above 0.85.
+   No question can fix these. Only the threshold or the CNN can.
+4. **Without a photo the engine is not reliable enough to decide alone**: it escalates 79.8% of honest cases.
+
+### STEP 0: `not_sure`
+
+**The problem.** Normalised like a real option, `not_sure` is not neutral. In B's table it would be 0.545 for normal and 0.187 for blast
+on q_lesion_location (0.667 and 0.200 on q_spot_centre), so "not sure" would push the belief towards `normal`.
+
+**What was already there.** `InMemoryKnowledgeRepo` gave it 1/n for every disease, so the Day 7 and 8 engine was neutral in practice.
+That depended on the repo. B's `knowledge/seed.py` now normalises the real options only and stores p = 0.5 for `not_sure`.
+
+**What changed**
+
+- `update()` in `engine/engine.py` returns the belief unchanged for `not_sure`, without reading its likelihood. The question still
+  counts, following `not_sure_counts_as_question` (default true; the standup decision is still open).
+- `engine/question_select.py` leaves `not_sure` out of the information gain (EIG) and renormalises the real options. This replaces
+  the Day 6 rule, where the EIG was (1 - 1/n) of this value. The Day 6 and 7 EIG numbers above use the old rule.
+- Tests: belief before == belief after for every class and question of B's table, also with a biased stored value; the stored
+  value never changes the chosen question.
+
+**Why the information gain matters too.** Skipping `not_sure` only in the belief update is not enough. If the database's p = 0.5 were
+counted as an option, 52 of the 55 starting points (51 questioned images + 4 symptom-only stages) would stop with
+`no_separating_question` before any question.
+
+**How it changes the questions** (`python -m engine.scripts.compare_not_sure`; old = Day 8 rule; same seeds; photo 20 repeats,
+symptom-only 5; only runs that ask). The first question changes at 4 of the 55 starting points.
+
+| path | farmer | runs that ask | different questions | top-1 old -> new | escalated old -> new | confirmed correct old -> new | avg questions old -> new |
+|---|---|---|---|---|---|---|---|
+| photo | honest | 1020 | 172 (17%) | 88.8% -> 89.1% | 19.8% -> 19.5% | 95.6% -> 95.2% | 1.68 -> 1.68 |
+| photo | unsure | 1020 | 206 (20%) | 83.5% -> 83.6% | 34.0% -> 34.4% | 94.1% -> 94.2% | 2.02 -> 2.02 |
+| photo | mistaken | 1020 | 175 (17%) | 76.8% -> 76.0% | 26.2% -> 26.4% | 86.1% -> 86.0% | 1.82 -> 1.82 |
+| symptom-only | honest | 7570 | 1493 (20%) | 61.5% -> 61.1% | 80.0% -> 79.3% | 94.1% -> 94.2% | 2.94 -> 2.94 |
+| symptom-only | unsure | 7570 | 2364 (31%) | 46.2% -> 47.1% | 90.7% -> 90.2% | 91.2% -> 91.6% | 2.97 -> 2.97 |
+| symptom-only | mistaken | 7570 | 1708 (23%) | 42.4% -> 41.8% | 85.0% -> 83.9% | 75.4% -> 74.2% | 2.95 -> 2.95 |
+
+About 1 run in 5 gets a different set or order of questions (up to 31% for symptom-only unsure). Top-1 moves by less than 1 point,
+in both directions, so this is a correctness fix and not an accuracy gain.
+
+**Proposed text for `docs/contracts/ENGINE.md`** (not applied: C writes only in `engine/`). Add to the end of §4:
+
+> `not_sure` is not evidence. If the option is `not_sure`, the belief is returned unchanged and its stored likelihood is not read;
+> the question still counts toward `max_questions` (flag `not_sure_counts_as_question`). Reason: normalised with the other options,
+> `not_sure` differs per disease (0.545 for normal against 0.187 for blast on q_lesion_location) and would push the belief towards
+> `normal`. The EIG in §5 also runs over the real options only, renormalised to sum to 1 per disease, because the database stores
+> a placeholder p = 0.5 for `not_sure`.
+
+### STEP 1: crop stages (G45)
+
+Already on `main` since Day 8. `knowledge/questions.csv` has the `stages` column. Added: tests with their own small file
+(`engine/tests/fixtures/stage_questions.csv`), so they do not depend on B's data. Simulated stage per image:
+bacterial_panicle_blight gets reproductive or ripening, every other class a random stage (seed 42).
+
+### STEP 2: B's data
+
+- `knowledge/seed.py --dry-run`: **0 errors, 0 warnings**. 10 diseases, 16 questions, 66 options, 660 likelihoods, 38 treatments,
+  12 preventive measures. Nothing to send to B.
+- Rounding: 8 probabilities differed by 0.00001, because B puts the rounding remainder on the larger `option_id` in a tie and the engine
+  used the first one. The engine now uses B's rule.
+- `python -m engine.scripts.compare_csv_db`: 20 questioned images x 3 farmers x 2 paths = 120 cases, CSV against the rows B's script
+  would store: **same questions, answers and decisions in all 120**. Beliefs agree to 3.3e-16 (float rounding).
+- **The comparison with a real database has not been done** (no Docker or Postgres on this PC). On a machine with Docker:
+  1. load the data with the four commands in `knowledge/README.md`, and run `knowledge/spot_check.sql`;
+  2. run `python -m engine.scripts.compare_csv_db --db`. This option is written but has never been run.
+  3. A's database-backed `KnowledgeRepo` does not exist yet. When it does, repeat the check with it. It should also offer
+     `question_stages`, otherwise the stage filter is off.
+
+### STEP 3: full run, with photo
+
+```
+python -m engine.sim.full_run --repeats 20 --seed 42
+```
+
+1,514 images x 3 farmers x 20 repeats x 2 paths (photo, symptom-only) = 181,680 runs. Unsure x = 0.3, mistaken y = 0.2, default
+`EngineConfig`. Raw data: `engine/reports/full_<image|symptom>_<farmer>_2026-12-19.csv`. All tables, also for the unsure and mistaken
+farmers: `engine/reports/full_report_2026-12-19.md`.
+
+"Start belief" is the CNN after the `P_train` correction and before any question. "After questions" is the confirmed disease, or the
+top of the final belief if the case is escalated.
+
+| farmer | cases | images | runs | CNN alone | start belief | after questions | gain (points) | confirmed: correct | escalated | avg questions |
+|---|---|---|---|---|---|---|---|---|---|---|
+| honest | all | 1514 | 30280 | 97.4% | 97.2% | 98.2% | +0.9 | 98.5% | 0.7% | 0.057 |
+| honest | questioned only | 51 | 1020 | 62.7% | 56.9% | 89.1% | +26.4 | 95.2% | 19.5% | 1.681 |
+| unsure | all | 1514 | 30280 | 97.4% | 97.2% | 98.1% | +0.7 | 98.5% | 1.2% | 0.068 |
+| unsure | questioned only | 51 | 1020 | 62.7% | 56.9% | 83.6% | +20.9 | 94.2% | 34.4% | 2.018 |
+| mistaken | all | 1514 | 30280 | 97.4% | 97.2% | 97.8% | +0.4 | 98.3% | 0.9% | 0.061 |
+| mistaken | questioned only | 51 | 1020 | 62.7% | 56.9% | 76.0% | +13.2 | 86.0% | 26.4% | 1.817 |
+
+The `P_train` correction alone lowers top-1 from 97.4% to 97.2% (questioned images: 62.7% to 56.9%).
+
+Per class, honest farmer:
+
+| true class | images | CNN alone | after questions | gain | confirmed: correct | escalated | avg questions | questioned images |
+|---|---|---|---|---|---|---|---|---|
+| bacterial_leaf_blight | 70 | 98.6% | 98.6% | +0.0 | 98.6% | 0.1% | 0.017 | 1 |
+| bacterial_leaf_streak | 53 | 98.1% | 98.1% | +0.0 | 98.1% | 0.0% | 0.000 | 0 |
+| bacterial_panicle_blight | 50 | 96.0% | 99.9% | +3.9 | 99.9% | 0.1% | 0.048 | 2 |
+| blast | 251 | 97.6% | 98.4% | +0.8 | 98.6% | 0.9% | 0.069 | 9 |
+| brown_spot | 140 | 98.6% | 98.5% | -0.0 | 98.6% | 0.1% | 0.024 | 3 |
+| dead_heart | 212 | 100.0% | 100.0% | +0.0 | 100.0% | 0.0% | 0.005 | 1 |
+| downy_mildew | 88 | 89.8% | 93.7% | +3.9 | 93.9% | 0.6% | 0.105 | 6 |
+| hispa | 229 | 98.7% | 98.6% | -0.0 | 98.6% | 0.1% | 0.022 | 4 |
+| normal | 262 | 96.9% | 97.8% | +0.9 | 97.9% | 0.4% | 0.072 | 14 |
+| tungro | 159 | 95.0% | 97.4% | +2.4 | 98.9% | 3.5% | 0.170 | 11 |
+
+### STEP 6: hard pairs, target +10 points
+
+A pair's images are those whose true class and CNN top-1 are both in the pair. "Largest possible gain" = 100% minus the CNN's accuracy.
+
+| farmer | pair | images | CNN alone | after questions | gain | largest possible gain | +10 target | questioned images | questioned: CNN | questioned: start | questioned: after | questioned: gain |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| honest | tungro / blast | 403 | 98.3% | 99.2% | +0.9 | 1.7 | **NOT MET** | 17 | 58.8% | 41.2% | 80.3% | +21.5 |
+| honest | downy_mildew / brown_spot | 223 | 97.3% | 98.5% | +1.1 | 2.7 | **NOT MET** | 8 | 62.5% | 50.0% | 94.4% | +31.9 |
+| honest | bacterial_panicle_blight / normal | 305 | 99.0% | 99.2% | +0.2 | 1.0 | **NOT MET** | 12 | 91.7% | 91.7% | 97.1% | +5.4 |
+| honest | downy_mildew / blast | 327 | 99.1% | 99.3% | +0.2 | 0.9 | **NOT MET** | 9 | 88.9% | 66.7% | 96.1% | +7.2 |
+| honest | normal / tungro | 408 | 99.3% | 99.5% | +0.3 | 0.7 | **NOT MET** | 17 | 88.2% | 76.5% | 94.7% | +6.5 |
+| unsure | tungro / blast | 403 | 98.3% | 98.9% | +0.6 | 1.7 | **NOT MET** | 17 | 58.8% | 41.2% | 73.8% | +15.0 |
+| unsure | downy_mildew / brown_spot | 223 | 97.3% | 98.2% | +0.9 | 2.7 | **NOT MET** | 8 | 62.5% | 50.0% | 88.1% | +25.6 |
+| unsure | bacterial_panicle_blight / normal | 305 | 99.0% | 99.2% | +0.2 | 1.0 | **NOT MET** | 12 | 91.7% | 91.7% | 96.2% | +4.6 |
+| unsure | downy_mildew / blast | 327 | 99.1% | 99.1% | +0.0 | 0.9 | **NOT MET** | 9 | 88.9% | 66.7% | 90.6% | +1.7 |
+| unsure | normal / tungro | 408 | 99.3% | 99.4% | +0.2 | 0.7 | **NOT MET** | 17 | 88.2% | 76.5% | 92.4% | +4.1 |
+| mistaken | tungro / blast | 403 | 98.3% | 98.7% | +0.5 | 1.7 | **NOT MET** | 17 | 58.8% | 41.2% | 69.7% | +10.9 |
+| mistaken | downy_mildew / brown_spot | 223 | 97.3% | 97.9% | +0.6 | 2.7 | **NOT MET** | 8 | 62.5% | 50.0% | 79.4% | +16.9 |
+| mistaken | bacterial_panicle_blight / normal | 305 | 99.0% | 98.9% | -0.2 | 1.0 | **NOT MET** | 12 | 91.7% | 91.7% | 87.5% | -4.2 |
+| mistaken | downy_mildew / blast | 327 | 99.1% | 99.0% | -0.1 | 0.9 | **NOT MET** | 9 | 88.9% | 66.7% | 86.1% | -2.8 |
+| mistaken | normal / tungro | 408 | 99.3% | 99.2% | -0.0 | 0.7 | **NOT MET** | 17 | 88.2% | 76.5% | 87.4% | -0.9 |
+
+**Not met: 0 of 5 pairs, for all three farmers.**
+
+- Reason: the CNN is already 97.3% to 99.3% right. Out of 223 to 408 images per pair it gets only 3 to 7 wrong. Of these, a question
+  is asked for 7 of 7 (tungro / blast), 3 of 6 (downy_mildew / brown_spot), 1 of 3, 1 of 3 and 2 of 3.
+- On the questioned images only, the gain for the honest farmer passes 10 points for tungro / blast (+21.5, 17 images) and
+  downy_mildew / brown_spot (+31.9, 8 images), and stays below it for the other three (+5.4, +7.2, +6.5). These groups are very small,
+  so this is an indication and does not meet the target.
+- With the mistaken farmer, questions make three pairs slightly worse.
+- For the team: a target on the questioned images, or on harder field photos, would say more than +10 on whole pairs.
+
+### STEP 4: per question, with photo (honest)
+
+"Final top-1 when asked" compares different cases: a question is asked because the case is hard in a certain way, so the difference with
+the next column is not the effect of the question. "Before -> after it" is the fairer number.
+
+| question | times asked | images | avg gain (bits) | top-1 before -> after it | change | final top-1 when asked | when other questions were asked | flag |
+|---|---|---|---|---|---|---|---|---|
+| q_lesion_shape | 433 | 31 | 0.499 | 44.6% -> 74.4% | +29.8 | 82.2% | 94.2% |  |
+| q_spots_or_yellowing | 238 | 25 | 0.357 | 63.4% -> 83.6% | +20.2 | 90.3% | 88.7% |  |
+| q_head_look | 177 | 17 | 0.427 | 32.8% -> 66.1% | +33.3 | 72.9% | 92.5% |  |
+| q_white_marks | 155 | 19 | 0.395 | 73.5% -> 89.0% | +15.5 | 94.2% | 88.2% |  |
+| q_leaf_colour | 133 | 20 | 0.274 | 65.4% -> 78.2% | +12.8 | 82.0% | 90.2% |  |
+| q_insects_seen | 130 | 19 | 0.475 | 40.8% -> 47.7% | +6.9 | 69.2% | 92.0% |  |
+| q_grain_look | 119 | 12 | 0.445 | 68.9% -> 84.0% | +15.1 | 87.4% | 89.3% |  |
+| q_spot_centre | 69 | 8 | 0.385 | 63.8% -> 85.5% | +21.7 | 88.4% | 89.2% |  |
+| q_husk_colour | 68 | 6 | 0.554 | 94.1% -> 85.3% | -8.8 | 91.2% | 89.0% | ACCURACY DROPS |
+| q_yellow_start | 57 | 8 | 0.301 | 21.1% -> 42.1% | +21.1 | 66.7% | 90.4% |  |
+| q_shoot_number | 56 | 11 | 0.343 | 80.4% -> 83.9% | +3.6 | 87.5% | 89.2% |  |
+| q_lesion_location | 30 | 6 | 0.210 | 83.3% -> 90.0% | +6.7 | 90.0% | 89.1% |  |
+| q_plant_height | 28 | 5 | 0.226 | 82.1% -> 82.1% | +0.0 | 85.7% | 89.2% |  |
+| q_shoot_pull | 20 | 1 | 0.536 | 100.0% -> 100.0% | +0.0 | 100.0% | 88.9% |  |
+| q_grain_head | 2 | 1 | 0.289 | 0.0% -> 0.0% | +0.0 | 50.0% | 89.2% |  |
+| q_leaf_underside | 0 | 0 | - | - -> - | - | - | 89.1% | never asked |
+
+- **Never asked, on either path and by any farmer: q_leaf_underside.** Never asked without a photo: also q_grain_head and q_plant_height.
+- **Accuracy drops after q_husk_colour for all three farmers** (honest -8.8, unsure -3.3, mistaken -16.0), but on only 4 to 7 images.
+  Without a photo it helps (+11.6 honest). Worth a look by B.
+- Drops for one or two farmers only, on 1 to 5 images: q_shoot_pull (unsure, mistaken), q_grain_head (unsure), q_plant_height (mistaken).
+- **Without a photo, accuracy drops after q_white_marks for all three farmers** (-1.7, -0.7, -9.3). It is asked when the belief is already
+  82% to 87% right for honest and unsure farmers.
+
+### STEP 5: symptom-only
+
+No CNN: the belief starts flat, because the context prior is still uniform. The images only supply the true class and the stage.
+
+| farmer | stage | runs | top-1 at the end | escalated | confirmed: correct | avg questions |
+|---|---|---|---|---|---|---|
+| honest | all | 30280 | 61.1% | 79.8% | 93.7% | 2.94 |
+| honest | seedling | 7520 | 64.0% | 80.4% | 95.7% | 3.00 |
+| honest | vegetative | 7400 | 63.8% | 79.4% | 95.8% | 3.00 |
+| honest | reproductive | 7580 | 58.2% | 79.1% | 91.7% | 2.89 |
+| honest | ripening | 7780 | 58.5% | 80.3% | 91.9% | 2.88 |
+| unsure | all | 30280 | 46.9% | 90.3% | 92.4% | 2.97 |
+| unsure | seedling | 7520 | 50.0% | 91.3% | 97.4% | 3.00 |
+| unsure | vegetative | 7400 | 49.9% | 90.6% | 94.8% | 3.00 |
+| unsure | reproductive | 7580 | 43.7% | 89.2% | 90.3% | 2.94 |
+| unsure | ripening | 7780 | 44.2% | 90.3% | 88.2% | 2.94 |
+| mistaken | all | 30280 | 42.4% | 83.5% | 74.8% | 2.95 |
+| mistaken | seedling | 7520 | 44.5% | 84.8% | 79.0% | 3.00 |
+| mistaken | vegetative | 7400 | 43.0% | 84.3% | 79.2% | 3.00 |
+| mistaken | reproductive | 7580 | 40.7% | 82.3% | 71.3% | 2.90 |
+| mistaken | ripening | 7780 | 41.4% | 82.8% | 70.9% | 2.89 |
+
+- Almost every case uses all 3 questions, and most still end below 0.85: every escalation is `low_confidence`.
+- When it does confirm, it is right 93.7% (honest), 92.4% (unsure) and 74.8% (mistaken) of the time. A mistaken farmer without a photo is
+  therefore a risk: 1 in 4 confirmed diagnoses is wrong.
+
+Questions by position, honest farmer:
+
+| stage | position | share of the runs at that stage |
+|---|---|---|
+| seedling | 1 | q_lesion_shape 100% |
+| seedling | 2 | q_insects_seen 34%, q_spots_or_yellowing 25%, q_leaf_colour 25%, q_yellow_start 16% |
+| seedling | 3 | q_spots_or_yellowing 31%, q_yellow_start 23%, q_shoot_pull 19%, q_leaf_colour 11%, q_white_marks 10% |
+| vegetative | 1 | q_lesion_shape 100% |
+| vegetative | 2 | q_insects_seen 34%, q_leaf_colour 25%, q_spots_or_yellowing 24%, q_yellow_start 18% |
+| vegetative | 3 | q_spots_or_yellowing 31%, q_yellow_start 23%, q_shoot_pull 19%, q_white_marks 11%, q_leaf_colour 10% |
+| reproductive | 1 | q_head_look 100% |
+| reproductive | 2 | q_lesion_shape 69%, q_yellow_start 17%, q_grain_look 14% |
+| reproductive | 3 | q_insects_seen 27%, q_husk_colour 18%, q_spots_or_yellowing 13%, q_leaf_colour 12%, q_yellow_start 8% |
+| ripening | 1 | q_head_look 100% |
+| ripening | 2 | q_lesion_shape 70%, q_grain_look 15%, q_yellow_start 15% |
+| ripening | 3 | q_insects_seen 24%, q_husk_colour 20%, q_spots_or_yellowing 16%, q_leaf_colour 10%, q_yellow_start 8% |
+
+- **No broad question is ever asked first.** The first question is always q_lesion_shape (seedling, vegetative) or q_head_look
+  (reproductive, ripening).
+- q_insects_seen and q_spots_or_yellowing come second or third. q_lesion_location is rare: third in 332 of 30,280 honest runs.
+- **B's files name three broad questions, not four**: q_lesion_location, q_insects_seen, q_spots_or_yellowing. I found no fourth one in
+  `knowledge/questions.csv` or `message_keys_b.yaml`, and did not invent one.
+
+### Limits of these results
+
+1. **The simulated answers come from the same likelihood table the engine uses.** The run shows whether the questions work IF the table is
+   right. It cannot show that the table is right. Real farmers and field photos (C7) are still needed.
+2. **0 of 660 likelihood rows are reviewed** (`reviewed_by` is empty everywhere). The levels are drafts.
+3. **The stage cut-offs (20, 55, 90 days) are placeholders**, and the stage of each image is random, not observed.
+4. **The database comparison is left for a machine with Docker** (STEP 2).
+5. **Only 51 images reach a question.** 20 repeats vary the answers, not the images, so per-pair and per-question numbers rest on 1 to 36
+   images. Small differences mean nothing.
+6. The test photos are from the same dataset as the training photos. The CNN will probably be weaker in the field, and more
+   questions would then be asked.
+7. The context prior is flat and the season is always virippu. `ood=False` for every image: A's gate verdict is not in the CSV.
+8. Unsure 30% and mistaken 20% are assumptions, not measured. Mistakes are random; real ones may go in one direction.
+9. Only three broad questions exist; a fourth was expected.
+
+### Day 7 commit 536b14c compared with the engine on `main`
+
+536b14c (local branch `feat/knowledge-fix-c3-flags`) is another version of Day 7. On 1,817 cases without the stage filter, both engines gave the
+same questions and decisions. Not on `main`, and not ported:
+
+1. A missing sowing date gives a plain `TypeError` on `main`. 536b14c raises a typed `MissingSowingDate`, which A can map to 422. The API and
+   the database allow an empty sowing date.
+2. A sowing date more than 200 days ago gives `SowingDateTooOld` on `main`; 536b14c treats the crop as ripening.
+3. `main` takes the stage from `stages.yaml` and ignores `EngineConfig.stage_bounds_days`, which the contract names. Both are 20, 55, 90 today.
+4. Its tests for these dates and for the order of the stop rules, and the note that `openapi.yaml`, `schema.sql` and the client all assume at
+   most 3 questions. These must change before `not_sure_counts_as_question` is set to false.
+
+### Known problem, not fixed
+
+`engine/scripts/check_c3.py` and `review_b4.py` stop with `FileNotFoundError` on `main` too: they load `app/knowledge/seed.py`, which was
+removed when B moved the script to `knowledge/seed.py`. They only reproduce the Day 5 and 6 notes; nothing else uses them.

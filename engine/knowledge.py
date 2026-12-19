@@ -5,10 +5,12 @@ and turns level words into P(option | disease, question):
 
 1. word -> weight: always 0.9, often 0.6, sometimes 0.3, rarely 0.05 (ENGINE.md §9);
 2. p_i = w_i / sum_j w_j per (disease, question), rounded to 5 decimals with the
-   rounding remainder on the largest option (DECISIONS.md §2 item 7);
+   rounding remainder on the largest option (DECISIONS.md §2 item 7).  A tie goes to
+   the larger option_id, as in knowledge/seed.py, so CSV and database values agree;
 3. ``not_sure`` is not evidence (member C's decision; ENGINE.md does not cover it).
    Its level word is ignored.  With n options, ``not_sure`` included, it gets 1/n
-   for every disease and the other options share the remaining 1 - 1/n.
+   for every disease and the other options share the remaining 1 - 1/n, so the
+   contract's "options sum to 1" holds.  The engine never uses the not_sure value.
 
 A (disease, question) pair with no rows is uniform, 1/n (ENGINE.md §9).
 
@@ -92,7 +94,7 @@ def normalise_levels(levels: dict[OptionId, str]) -> dict[OptionId, float]:
         raise ValueError(f"a question needs at least 2 real options, got {list(weights)}")
     total = math.fsum(weights.values())
     p = {o: round(w / total, ROUND_DP) for o, w in weights.items()}
-    largest = max(weights, key=lambda o: weights[o])  # first one wins a tie
+    largest = max(p, key=lambda o: (p[o], o))  # same tie rule as knowledge/seed.py
     p[largest] += 1 - math.fsum(p.values())
     if NOT_SURE in levels:
         not_sure = 1 / len(levels)

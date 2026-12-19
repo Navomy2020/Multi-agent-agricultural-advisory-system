@@ -4,8 +4,10 @@
     post(d | o) = post(d) * P(o | d, q) / P(o)
     EIG(q)      = H(post) - sum_o P(o) * H(post | o)          (bits)
 
-``not_sure`` is scored like any other option.  It adds nothing because the repo gives
-it the same probability for every disease, so post(d | not_sure) = post(d).
+``o`` runs over the real options only, renormalised to sum to 1 per disease.
+``not_sure`` is left out: it is not evidence, its stored value is a placeholder (0.5 in
+the database, 1/n in InMemoryKnowledgeRepo), and counting it would shrink the EIG by
+1 - 1/n, which favours questions with more options (engine/NOTES.md, "C4 - Day 9").
 
 The module is not called ``select.py``: with engine/ on sys.path that name would hide
 the standard library's ``select`` (engine/NOTES.md, "C3 - Day 6").
@@ -30,6 +32,8 @@ from engine_interface import (
     QuestionId,
     Stage,
 )
+
+from engine.knowledge import NOT_SURE
 
 # EIGs closer than this are a tie, so float rounding cannot beat the question_id rule.
 EIG_TIE_TOL = 1e-12
@@ -70,9 +74,12 @@ def _log_posterior(
 def _eig(
     ids: Sequence[DiseaseId], log_post: np.ndarray, question_id: QuestionId, repo: KnowledgeRepo
 ) -> float:
+    options = [o for o in repo.options(question_id) if o != NOT_SURE]
+    like = np.array([[repo.likelihood(d, question_id, o) for d in ids] for o in options])
+    log_like = np.log(like) - np.log(like.sum(axis=0))
     terms = [_entropy_bits(log_post)]
-    for o in repo.options(question_id):
-        log_joint = log_post + np.log([repo.likelihood(d, question_id, o) for d in ids])
+    for row in log_like:
+        log_joint = log_post + row
         log_p_option = _log_sum_exp(log_joint)
         terms.append(-math.exp(log_p_option) * _entropy_bits(log_joint - log_p_option))
     return max(0.0, math.fsum(terms))  # below 0 only by rounding

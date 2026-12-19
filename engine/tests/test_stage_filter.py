@@ -96,3 +96,28 @@ def test_answer_without_ctx_still_follows_the_contract() -> None:
     assert isinstance(step, Ask)
     nxt = eng.answer(step.state, step.question_id, REAL.options(step.question_id)[0], REAL, cfg)
     assert nxt.state.answers == ((step.question_id, REAL.options(step.question_id)[0]),)
+
+
+# ---- own small questions file, so these do not depend on B's stages -------------
+FIXTURES = Path(__file__).parent / "fixtures"
+STAGED = InMemoryKnowledgeRepo(FIXTURES / "toy_likelihoods.csv", FIXTURES / "stage_questions.csv")
+
+
+@pytest.mark.parametrize(
+    "stage, banned",
+    [("seedling", {"q_toy_two"}), ("vegetative", {"q_toy_two", "q_toy_three"}),
+     ("reproductive", {"q_toy_three"}), ("ripening", {"q_toy_three"})],
+)
+def test_small_file_question_is_asked_only_at_its_stages(stage: str, banned: set[str]) -> None:
+    asked: tuple[str, ...] = ()
+    while best := next_question(EngineState(tie("tungro", "blast"), asked, (), "image", "t"),
+                                STAGED, CFG, stage):
+        asked += (best[0],)
+    assert set(asked) == set(STAGED.questions()) - banned
+
+
+def test_questions_file_without_a_stages_column_allows_every_stage(tmp_path: Path) -> None:
+    f = tmp_path / "questions.csv"
+    f.write_text("id,text_key\nq_toy_two,q.toy_two\n", encoding="utf-8")
+    repo = InMemoryKnowledgeRepo(FIXTURES / "toy_likelihoods.csv", f)
+    assert all(len(repo.question_stages(q)) == 4 for q in repo.questions())
