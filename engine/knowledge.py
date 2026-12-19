@@ -11,6 +11,10 @@ and turns level words into P(option | disease, question):
    for every disease and the other options share the remaining 1 - 1/n.
 
 A (disease, question) pair with no rows is uniform, 1/n (ENGINE.md §9).
+
+Crop stages per question (G45) come from the ``stages`` column of ``questions.csv``
+next to the likelihoods file, if there is one.  A question with no stages listed
+may be asked at every stage.
 """
 
 from __future__ import annotations
@@ -97,6 +101,24 @@ def normalise_levels(levels: dict[OptionId, str]) -> dict[OptionId, float]:
     return p
 
 
+def load_question_stages(path: Path) -> dict[QuestionId, frozenset[Stage]]:
+    """``id`` -> allowed stages, from a questions CSV with a ``stages`` column
+    (stage names joined by ``;``).  A file without the column gives an empty map."""
+    with path.open(newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        if "stages" not in (reader.fieldnames or []):
+            return {}
+        out: dict[QuestionId, frozenset[Stage]] = {}
+        for row in reader:
+            names = [s.strip() for s in row["stages"].split(";") if s.strip()]
+            bad = [s for s in names if s not in STAGES]
+            if bad:
+                raise ValueError(f"{path}: {row['id']} has unknown stages {bad}")
+            if names:
+                out[row["id"]] = frozenset(names)  # type: ignore[arg-type]
+    return out
+
+
 class InMemoryKnowledgeRepo:
     """Read-only ``KnowledgeRepo``.  Everything is computed once, when loading.
 
@@ -105,8 +127,10 @@ class InMemoryKnowledgeRepo:
     the order in which they first appear in the CSV.
     """
 
-    def __init__(self, path: Path | str) -> None:
+    def __init__(self, path: Path | str, questions_path: Path | str | None = None) -> None:
         levels = load_levels(Path(path))
+        qpath = Path(questions_path) if questions_path else Path(path).with_name("questions.csv")
+        self._stages = load_question_stages(qpath) if qpath.exists() else {}
         self._diseases = load_disease_ids()
         self._options: dict[QuestionId, list[OptionId]] = {}
         for (d, q), row in levels.items():
@@ -145,6 +169,12 @@ class InMemoryKnowledgeRepo:
             raise UnknownDisease(disease_id)
         row = self._p.get((disease_id, question_id))
         return 1 / len(options) if row is None else row[option_id]
+
+    def question_stages(self, question_id: QuestionId) -> frozenset[Stage]:
+        """G45: crop stages at which the question may be asked (all if not listed).
+        Not part of the frozen ``KnowledgeRepo`` protocol; the engine uses it if present."""
+        self.options(question_id)  # UnknownQuestion for an unknown id
+        return self._stages.get(question_id, frozenset(STAGES))  # type: ignore[arg-type]
 
     def train_prior(self) -> dict[DiseaseId, float]:
         return dict(self._train_prior)

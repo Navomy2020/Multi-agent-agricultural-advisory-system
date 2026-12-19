@@ -819,3 +819,75 @@ Every step printed: `python engine/scripts/e2e_c3.py`.
 > Confirm/Escalate), `QuestionAlreadyAnswered` (409), `UnknownQuestion` (422, unknown id or not the pending question),
 > `InvalidOption` (422), `ValueError` (422, bad CNN probs or dates). A failed call leaves the stored state usable.
 > `not_sure` is a normal option id; whether it counts toward the 3 questions is decided at standup (default: it counts).
+
+## C4 - Day 8
+
+### Step 0: G45 and the real engine in `ENGINES`
+
+- **Real engine**: `KrishimitraEngine` from C3 Day 7 (`engine/engine.py`) is already in `ENGINES` in
+  `docs/contracts/test_engine_contract.py`, so A can use it for diagnosis and questions on Days 10-11. Its `followup` still
+  uses the stub's rules until C6. Nothing blocks this.
+- **G45**: `next_question(state, repo, cfg, stage)` only considers questions whose `stages` include the crop stage.
+  `InMemoryKnowledgeRepo.question_stages(q)` reads the `stages` column of `questions.csv` beside the likelihoods file; a
+  question with none listed, or a repo without the method, is allowed at every stage. Today the head questions
+  (`q_grain_head`, `q_husk_colour`, `q_head_look`, `q_grain_look`) are reproductive/ripening only, and `q_shoot_pull` is
+  seedling/vegetative only.
+- **Contract gap, for A to confirm**: `answer()` gets no context and `EngineState` has no stage field, so the engine cannot
+  know the stage after `start()`. `KrishimitraEngine.answer` takes an extra optional keyword `ctx=`; with it, every later
+  question is stage-filtered too. Without it (a strict contract call), questions after the first are not filtered.
+  **A must pass the case's context on every `answer` call.** The alternative (adding `stage` to `EngineState`) changes the
+  frozen contract.
+
+### Simulation harness (`engine/sim/`)
+
+```
+python -m engine.sim.run --farmer honest|unsure|mistaken --n 50 --repeats 20 --seed 42 [--x 0.3] [--y 0.2]
+```
+
+- `farmer.py`: **honest** samples from P(option | true disease) in the repo's table, with `not_sure` left out and the
+  other options renormalised (`not_sure` = 1/n for every disease is the engine's rule, not farmer behaviour).
+  **unsure** answers `not_sure` with probability x (default 0.3) when the question offers it. **mistaken** with probability
+  y (default 0.2) picks one of the other real options, uniformly. Every answer uses three draws from a seeded `random.Random`.
+- `harness.py`: same CSV conversion as `eval_c2.py`; T is never applied (already in preds_test.csv). Each (image, repeat)
+  has its own generator seeded from (seed, farmer, image_id, repeat), so results do not depend on the other rows.
+- `metrics.py`: "after questions" = confirmed disease, or argmax of the final posterior for an escalation. A confused pair's
+  cases are those with true class AND CNN top-1 both in the pair.
+- Results: `engine/reports/sim_<farmer>_<date>.csv`, one row per case.
+- Knowledge: `knowledge/likelihoods.csv` (+ `questions.csv`). The engine has no DB-backed repo (A owns it), so the seeded DB
+  is not read.
+
+**Assumptions**
+
+1. **Crop stage per test image.** preds_test.csv has no sowing date. bacterial_panicle_blight images get reproductive or
+   ripening (a panicle must exist); every other image gets one of the four stages at random. Both are drawn per image
+   from a generator seeded with `--seed`. The context is built (sown in the middle of that stage, medium duration group,
+   placeholder bounds 20/55/90) so the engine derives the same stage.
+2. `ood=False` for every image (A's gate verdict is not in the CSV); the engine's max-probability rule still applies.
+3. Season is always virippu; the context prior is flat today, so it has no effect.
+4. `--n 50` is a seeded random sample of preds_test.csv (the file is sorted by class).
+
+### First run: 50 images x 20 repeats, seed 42, default EngineConfig (2026-12-18)
+
+| farmer | CNN top-1 | after questions | escalated | confirmed: correct | avg questions |
+|---|---:|---:|---:|---:|---:|
+| honest | 94.0% | 97.5% | 0.4% | 97.6% | 0.09 |
+| unsure (x = 0.3) | 94.0% | 97.0% | 1.1% | 97.1% | 0.10 |
+| mistaken (y = 0.2) | 94.0% | 96.7% | 0.5% | 96.7% | 0.10 |
+
+Only 3 of the 50 images reach a question (the CNN alone passes 0.85 for the rest); one of them, 109003 (normal, CNN says
+tungro), is fixed by the questions. The two tungro images the CNN gets wrong are confirmed wrong with zero questions. 50
+random images contain too few confusions to judge the questions; the full run (Days 9-10) should use all images and report
+the misclassified ones separately.
+
+### Limitation
+
+The simulated farmer answers using the same likelihood table the engine trusts, so this tests whether the questions are
+well designed IF the table is right. It cannot prove the table is right. The 'mistaken' farmer shows robustness; real
+photos (C7) are still needed.
+
+### Tests
+
+`engine/tests/test_engine.py` (G45: a panicle question is never chosen at seedling/vegetative, for every pair of classes
+and through whole cases; it can be chosen at reproductive/ripening). `engine/tests/test_sim.py` (same seed -> identical
+results; honest farmer frequencies match the table within 0.015 over 20,000 draws; unsure/mistaken rates; no case asks
+more than 3 questions; every case ends in Confirm or Escalate).

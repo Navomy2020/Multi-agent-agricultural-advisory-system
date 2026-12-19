@@ -10,6 +10,9 @@ it the same probability for every disease, so post(d | not_sure) = post(d).
 The module is not called ``select.py``: with engine/ on sys.path that name would hide
 the standard library's ``select`` (engine/NOTES.md, "C3 - Day 6").
 
+G45: with a crop stage given, a question is a candidate only if its ``stages`` include
+that stage (see ``allowed_at``).
+
 No belief update and no stop rule here.
 """
 
@@ -25,6 +28,7 @@ from engine_interface import (
     EngineState,
     KnowledgeRepo,
     QuestionId,
+    Stage,
 )
 
 # EIGs closer than this are a tie, so float rounding cannot beat the question_id rule.
@@ -85,16 +89,35 @@ def expected_information_gain(
     return _eig(ids, log_post, question_id, repo)
 
 
+def allowed_at(repo: KnowledgeRepo, question_id: QuestionId, stage: Stage | None) -> bool:
+    """G45: may ``question_id`` be asked at crop ``stage``?
+
+    The stages come from ``repo.question_stages`` (questions.csv ``stages`` column,
+    DECISIONS.md G45).  That method is not in the frozen ``KnowledgeRepo`` protocol,
+    so a repo without it, or ``stage=None`` (stage unknown), allows every question.
+    """
+    if stage is None:
+        return True
+    stages_of = getattr(repo, "question_stages", None)
+    return stages_of is None or stage in stages_of(question_id)
+
+
 def next_question(
-    state: EngineState, repo: KnowledgeRepo, cfg: EngineConfig
+    state: EngineState,
+    repo: KnowledgeRepo,
+    cfg: EngineConfig,
+    stage: Stage | None = None,
 ) -> tuple[QuestionId, float] | None:
     """The unasked question with the highest EIG, and that EIG in bits.
 
-    Ties go to the smaller ``question_id``.  None if every question was asked.
-    ``cfg.eig_top_k`` is the only setting used; ``min_info_gain_bits`` is a stop rule
-    and is left to the caller.
+    Only questions allowed at the crop ``stage`` are considered (G45); ``None`` skips
+    that filter.  Ties go to the smaller ``question_id``.  None if no question is
+    left.  ``cfg.eig_top_k`` is the only setting used; ``min_info_gain_bits`` is a
+    stop rule and is left to the caller.
     """
-    left = sorted(set(repo.questions()) - set(state.asked))
+    left = sorted(
+        q for q in set(repo.questions()) - set(state.asked) if allowed_at(repo, q, stage)
+    )
     if not left:
         return None
     ids, log_post = _log_posterior(state.posterior, cfg.eig_top_k)

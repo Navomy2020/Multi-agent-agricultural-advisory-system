@@ -20,6 +20,12 @@ belief does not change; the update is skipped exactly when all likelihoods are
 equal.  Whether a ``not_sure`` answer counts toward ``max_questions`` is the flag
 ``not_sure_counts_as_question`` in engine/config/engine.yaml (default true).
 
+G45 (crop stage): a question is asked only at the stages listed for it
+(questions.csv ``stages``).  ``start`` derives the stage from the context.  The
+contract's ``answer`` takes no context, so it accepts an optional ``ctx`` keyword
+(an addition to the contract).  Without it the questions after the first are chosen
+with no stage filter; A should pass the case's context on every ``answer`` call.
+
 The CNN probabilities arrive already temperature-scaled (A applies T); T is never
 applied here.  Follow-up (C6) is not written yet: ``followup`` uses the stub's rules.
 """
@@ -145,16 +151,17 @@ class KrishimitraEngine:
             train_prior=repo.train_prior(), pi_ctx=pi_ctx,
         )
         if not isinstance(first, ImageStart):  # OOD: run the symptom-only path
-            return self._symptom_only(pi_ctx, ids, repo, cfg)
+            return self._symptom_only(pi_ctx, ids, stage, repo, cfg)
         state = EngineState(first.posterior, (), (), "image", self.engine_version)
-        return self._decide(state, repo, cfg)
+        return self._decide(state, repo, cfg, stage)
 
     def start_symptom_only(
         self, ctx: Context, repo: KnowledgeRepo, cfg: EngineConfig
     ) -> NextStep:
         ids = sorted(repo.diseases())
-        pi_ctx = repo.context_prior(field_stage(ctx), ctx.season, ctx.variety)
-        return self._symptom_only(pi_ctx, ids, repo, cfg)
+        stage = field_stage(ctx)
+        pi_ctx = repo.context_prior(stage, ctx.season, ctx.variety)
+        return self._symptom_only(pi_ctx, ids, stage, repo, cfg)
 
     def answer(
         self,
@@ -163,10 +170,13 @@ class KrishimitraEngine:
         option_id: OptionId,
         repo: KnowledgeRepo,
         cfg: EngineConfig,
+        *,
+        ctx: Context | None = None,
     ) -> NextStep:
         """Record one answer and decide again.  Checks, in the contract's order:
         CaseAlreadyDecided, QuestionAlreadyAnswered, UnknownQuestion, InvalidOption.
-        The input state is never mutated."""
+        The input state is never mutated.  ``ctx`` (optional, not in the contract)
+        gives the crop stage for the G45 question filter."""
         if state.status != "open":
             raise CaseAlreadyDecided(state.status)
         if any(q == question_id for q, _ in state.answers):
@@ -182,7 +192,7 @@ class KrishimitraEngine:
             posterior=update(state.posterior, question_id, option_id, repo, cfg.prob_floor),
             answers=state.answers + ((question_id, option_id),),
         )
-        return self._decide(new, repo, cfg)
+        return self._decide(new, repo, cfg, field_stage(ctx) if ctx else None)
 
     def followup(
         self, inp: FollowupInput, cfg: EngineConfig = _DEFAULT_CFG
@@ -198,7 +208,7 @@ class KrishimitraEngine:
         return sum(o != NOT_SURE for _, o in state.answers)
 
     def _symptom_only(
-        self, pi_ctx: dict[DiseaseId, float], ids: list[DiseaseId],
+        self, pi_ctx: dict[DiseaseId, float], ids: list[DiseaseId], stage: Stage,
         repo: KnowledgeRepo, cfg: EngineConfig,
     ) -> NextStep:
         _check_distribution(pi_ctx, ids, "pi_ctx", tol=1e-9, require_positive=False)
@@ -206,16 +216,18 @@ class KrishimitraEngine:
         state = EngineState(
             _normalise_log(ids, log_p), (), (), "symptom_only", self.engine_version
         )
-        return self._decide(state, repo, cfg)
+        return self._decide(state, repo, cfg, stage)
 
-    def _decide(self, state: EngineState, repo: KnowledgeRepo, cfg: EngineConfig) -> NextStep:
+    def _decide(
+        self, state: EngineState, repo: KnowledgeRepo, cfg: EngineConfig, stage: Stage | None
+    ) -> NextStep:
         post = state.posterior
         top = argmax(post)
         if post[top] >= cfg.confirm_threshold:  # a
             return Confirm(top, post[top], replace(state, status="confirmed"))
         if self.questions_counted(state) >= cfg.max_questions:  # b
             return Escalate("low_confidence", replace(state, status="escalated"))
-        best = next_question(state, repo, cfg)
+        best = next_question(state, repo, cfg, stage)
         if best is None or best[1] < cfg.min_info_gain_bits:  # c
             return Escalate("no_separating_question", replace(state, status="escalated"))
         q = best[0]  # d
