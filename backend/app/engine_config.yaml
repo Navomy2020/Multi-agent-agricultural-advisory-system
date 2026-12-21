@@ -1,0 +1,20 @@
+# The engine's decision thresholds, read by backend/app/engine_adapter.py. No numbers in the code.
+#
+# Values are C's current defaults (engine/NOTES.md, "defaults: 0.85 / 3 questions / 0.02 bits").
+# If C recommends other values (e.g. after tuning on the simulation), change them HERE only.
+# Never edit them without C's say-so: they decide when the farmer is told "this is the disease".
+
+# Confirm a disease when its probability reaches this value (engine stop rule a).
+confirm_threshold: 0.85
+
+# Ask at most this many questions, then escalate (stop rule b). The database allows 0-3
+# (cases.questions_asked), so do not set this above 3 without a migration.
+max_questions: 3
+
+# If the photo's best class has a probability below this, treat the photo as "not a usable
+# rice-leaf photo" (out-of-distribution) and go on with questions only.
+ood_max_prob: 0.40
+
+# Stop and escalate when the best remaining question would teach us less than this (in bits;
+# stop rule c). A tiny number means "the question is useless".
+min_info_gain_bits: 0.02

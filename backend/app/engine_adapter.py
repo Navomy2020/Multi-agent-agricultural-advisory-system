@@ -18,7 +18,9 @@ The adapter does not commit and does not change the case's state: the caller sto
 from __future__ import annotations
 
 from datetime import date
+from pathlib import Path
 
+import yaml
 from sqlalchemy.orm import Session
 
 from app import engine_path  # noqa: F401  (must come before the "engine" imports)
@@ -42,8 +44,33 @@ class FieldContextError(Exception):
         self.kind = kind
 
 
+CONFIG_PATH = Path(__file__).with_name("engine_config.yaml")
+_THRESHOLDS = ("confirm_threshold", "max_questions", "ood_max_prob", "min_info_gain_bits")
+
+
+def load_config(path: Path = CONFIG_PATH) -> ei.EngineConfig:
+    """The engine's thresholds from ``engine_config.yaml`` (never from numbers in the code).
+
+    Keys not listed in the file keep C's defaults from ``EngineConfig``. An unknown key, a
+    missing file or an impossible value stops the server at start-up with a clear message:
+    better than silently running with the wrong threshold.
+    """
+    values = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    unknown = set(values) - set(_THRESHOLDS)
+    if unknown:
+        raise ValueError(f"{path.name}: unknown keys {sorted(unknown)}; allowed: {list(_THRESHOLDS)}")
+    cfg = ei.EngineConfig(**values)
+    if not 0 < cfg.confirm_threshold <= 1:
+        raise ValueError(f"{path.name}: confirm_threshold must be in (0, 1]")
+    if not 0 < cfg.max_questions <= 3:  # cases.questions_asked is CHECK 0..3
+        raise ValueError(f"{path.name}: max_questions must be 1, 2 or 3")
+    if not 0 <= cfg.ood_max_prob < 1 or cfg.min_info_gain_bits < 0:
+        raise ValueError(f"{path.name}: ood_max_prob must be in [0, 1) and min_info_gain_bits >= 0")
+    return cfg
+
+
 _engine = KrishimitraEngine()
-CONFIG = ei.EngineConfig()  # C's defaults, as in engine/README.md
+CONFIG = load_config()
 
 
 def build_context(field: Field, today: date | None = None) -> ei.Context:
@@ -97,4 +124,4 @@ def engine_answer(
     return _engine.answer(state, question_id, option_id, PostgresKnowledgeRepo(session), CONFIG, ctx=ctx)
 
 
-__all__ = ["FieldContextError", "build_context", "engine_answer", "engine_start"]
+__all__ = ["CONFIG", "FieldContextError", "build_context", "engine_answer", "engine_start", "load_config"]
