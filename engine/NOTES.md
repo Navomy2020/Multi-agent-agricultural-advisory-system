@@ -958,7 +958,7 @@ bacterial_panicle_blight gets reproductive or ripening, every other class a rand
 
 ### STEP 2: B's data
 
-- `knowledge/seed.py --dry-run`: **0 errors, 0 warnings**. 10 diseases, 16 questions, 66 options, 660 likelihoods, 38 treatments,
+- `knowledge/seed.py --dry-run`: **0 errors, 0 warnings**. 10 diseases, 16 questions, 66 options, 660 likelihoods [Day 11: B's Part 1 data has 15 questions, 64 options, 640 likelihoods; `q_leaf_underside` removed, `none_seen` added], 38 treatments,
   12 preventive measures. Nothing to send to B.
 - Rounding: 8 probabilities differed by 0.00001, because B puts the rounding remainder on the larger `option_id` in a tie and the engine
   used the first one. The engine now uses B's rule.
