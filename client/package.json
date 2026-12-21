@@ -7,6 +7,7 @@
     "test": "vitest run",
     "dev": "vite",
     "mock": "node mock/server.mjs",
+    "mock:plans": "node mock/server.mjs --adopt-cases",
     "sync-keys": "node -e \"require('fs').copyFileSync('../docs/contracts/message_keys.yaml','src/localization/message_keys.yaml')\"",
     "predev": "npm run sync-keys",
     "pretest": "npm run sync-keys",

@@ -132,6 +132,15 @@ export function createMockServer() {
     if (!c) throw fail(404, { resource: 'case' })
     return c
   }
+  // Real-server build: the case lives on the real server, the plan on this mock. With --adopt-cases (npm run mock:plans) a plan
+  // call for a case id this mock has never seen creates it as CONFIRMED (the real server only issues a plan for one).
+  const planCase = (id) => {
+    if (process.argv.includes('--adopt-cases') && UUID.test(id ?? '') && !cases.has(id)) {
+      const now = new Date().toISOString()
+      cases.set(id, { id, field_id: null, state: 'CONFIRMED', step: 0, scenario: 'diagnosis', plan: null, created_at: now, updated_at: now })
+    }
+    return getCase(id)
+  }
   const touch = (c, state) => {
     if (state) c.state = state
     c.updated_at = new Date().toISOString()
@@ -266,7 +275,7 @@ export function createMockServer() {
   })
 
   route('POST', '/health/plan/(?<id>[^/]+)', ({ json, params }) => {
-    const c = getCase(params.id)
+    const c = planCase(params.id)
     needJson(json, ['preference', 'days_to_harvest'])
     if (Object.keys(json).some((k) => !['preference', 'days_to_harvest'].includes(k))) throw fail(422, { field: 'plan' })
     if (!['organic', 'chemical', 'any'].includes(json.preference)) throw fail(422, { field: 'preference' })
@@ -283,7 +292,7 @@ export function createMockServer() {
   })
 
   route('GET', '/health/plan/(?<id>[^/]+)', ({ params }) => {
-    const c = getCase(params.id)
+    const c = planCase(params.id)
     if (!c.plan) throw fail(409, { state: c.state })
     return [200, c.plan]
   })

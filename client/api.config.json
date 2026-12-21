@@ -1,6 +1,6 @@
 {
-  "_about": "THE one place for the server address. Change only 'mode', then restart npm run dev. The browser always calls /api; the Vite dev server forwards it to the address below, so the backend needs no CORS and the phone only needs to reach this laptop.",
-  "mode": "mock",
+  "_about": "THE one place for the server address. Change only 'mode', then restart npm run dev. mode mock: everything goes to the mock. mode real: /healthz, /health/diagnose, /health/answer and /health/cases go to urls.real; /health/plan (and followup, escalate) stay on urls.mock, so run npm run mock:plans too. The browser always calls /api; the Vite dev server forwards it to the address below, so the backend needs no CORS and the phone only needs to reach this laptop.",
+  "mode": "real",
   "urls": {
     "mock": "http://127.0.0.1:4010",
     "real": "http://127.0.0.1:8000"
