@@ -259,6 +259,8 @@ T3b must be replaced by a real row as soon as D1 is decided (some row gets `orga
 
 ## 9. Decisions and open items
 
+Decisions D1, D1b, D7/S3 postponed until after the project review.
+
 ### 9.1 Decided by B on 2026-12-21
 
 | # | Decision |
