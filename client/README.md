@@ -57,6 +57,7 @@ The browser always calls `/api`. The Vite dev server (`vite.config.ts`) forwards
    - If the backend runs on **another** computer, put that computer's IP in `urls.real` (for example `http://192.168.1.20:8000`). If it runs on **this** laptop, leave `127.0.0.1`: the Vite server on this laptop does the forwarding, the phone never talks to port 8000.
 2. **Choose the server**: set `"mode": "real"` in `api.config.json` (or `"mock"`, and run `npm run mock` in a second window).
 3. **Start the app**: `npm run dev`. It listens on every network address and prints them: use the `Network` line of the Wi-Fi adapter, for example `http://192.168.1.2:5173/`. Not `localhost`: on the phone that is the phone itself. `ipconfig` shows the same address under "Wi-Fi", "IPv4 Address".
+   - The real server only knows fields that are in its database: open the app with `?field=<field id>` (`scripts/e2e_diagnose.sh` prints one). The mock accepts any id.
 4. **Open that address in the phone's browser.** The line under the header must say `Server: real - connected`.
 5. **Windows firewall**: if the phone cannot open the page, allow Node.js on "Private networks" when Windows asks (or in "Allow an app through firewall"). The phone and laptop must be on the same Wi-Fi, not a guest network that isolates devices.
 6. **Escalation screen on the phone**, with the mock (mode `mock`): open `http://<laptop-ip>:5173/?prefer=example=escalate_late`, take a photo, answer the first question. Add `&district=Kollam` to choose a district for the KVK line.

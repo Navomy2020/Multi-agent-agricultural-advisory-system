@@ -28,11 +28,13 @@ type DiagnosisProps = {
 export function DiagnosisScreen({ lang, diagnosis, onSeePlan }: DiagnosisProps) {
   const confidence = confidenceKey(diagnosis.posterior, diagnosis.confirmed)
   // The API issues a plan only for a confirmed disease, and never for a healthy leaf.
+  // The real server sends name.key "disease.<id>"; the contract's disease names are "dx.<id>". Use the contract key.
+  const name = diagnosis.name.key.startsWith('dx.') ? diagnosis.name : { key: `dx.${diagnosis.disease_id}`, params: {} }
   const hasPlan = diagnosis.confirmed && diagnosis.disease_id !== 'normal'
   return (
     <section className="result">
       <p>{safeRender('dx.result.title', {}, lang)}</p>
-      <h2>{safeRender(diagnosis.name.key, diagnosis.name.params, lang)}</h2>
+      <h2>{safeRender(name.key, name.params, lang)}</h2>
       {confidence && <p className="result-confidence">{safeRender(confidence, {}, lang)}</p>}
       <p>{safeRender('dx.details_unavailable', {}, lang)}</p>
       {hasPlan && (

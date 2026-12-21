@@ -41,10 +41,9 @@ describe('confirmed result', () => {
     expect(planButton() === null).toBe(id === 'normal')
   })
 
-  it('an unknown disease key shows the safe text', () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
+  it('the real server sends disease.<id>: the name still comes from dx.<id>', () => {
     const { container } = render(<DiagnosisScreen lang="en" diagnosis={diagnosis({ name: { key: 'disease.blast' } })} onSeePlan={() => {}} />)
-    expect(screen.getByRole('heading').textContent).toBe(text('err.text_unavailable'))
+    expect(screen.getByRole('heading').textContent).toBe(text('dx.blast'))
     expect(container.innerHTML).not.toContain('disease.blast')
   })
 })

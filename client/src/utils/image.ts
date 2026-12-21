@@ -46,3 +46,20 @@ export async function compressImage(
   }
   throw new PhotoTooLargeError()
 }
+
+/** A 96 px JPEG as a data URL for a thumbnail; null if the browser cannot make one. */
+export async function makeThumb(file: Blob, deps: Pick<Deps, 'decode'> = { decode: decodeOriented }): Promise<string | null> {
+  try {
+    const bmp = await deps.decode(file)
+    const { width, height } = fitSize(bmp.width, bmp.height, 96)
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return null
+    ctx.drawImage(bmp as unknown as CanvasImageSource, 0, 0, width, height)
+    return canvas.toDataURL('image/jpeg', 0.6)
+  } catch {
+    return null
+  }
+}

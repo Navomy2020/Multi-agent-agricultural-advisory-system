@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { safeRender, type Lang } from '../localization/renderer'
 import { diagnoseUpload, getCase, type MessageRef, type NextStep, type Params } from '../api/api_client'
-import { compressImage, PhotoTooLargeError } from '../utils/image'
+import { compressImage, makeThumb, PhotoTooLargeError } from '../utils/image'
 import { errorRef, routeReply } from '../utils/reply'
 import { isCaseGone } from '../utils/questionFlow'
-import { clearCase, loadCase, saveCase } from '../utils/savedCase'
+import { clearCase, loadCase, loadThumb, saveCase, saveThumb } from '../utils/savedCase'
 import { loadPlan } from '../utils/savedPlan'
 import { kvkFor } from '../utils/kvk'
 import QuestionScreen, { type GivenAnswer } from './QuestionScreen'
@@ -13,7 +13,7 @@ import { DiagnosisScreen, EscalationScreen } from './ResultScreens'
 import './PhotoFlow.css'
 
 type Photo = { id: number; file: File; url: string }
-type Step = 'resuming' | 'tips' | 'capture' | 'sending' | 'failed' | 'retake' | 'question' | 'diagnosis' | 'plan' | 'escalation'
+type Step = 'resuming' | 'tips' | 'capture' | 'sending' | 'failed' | 'same_problem' | 'retake' | 'question' | 'diagnosis' | 'plan' | 'escalation'
 const MAX_PHOTOS = 3
 // docs/design/case_state_machine.md: in these states a plan exists and no step is pending.
 const HAS_PLAN = ['PLAN_ISSUED', 'FOLLOW_UP']
@@ -32,6 +32,9 @@ export default function PhotoFlow({ lang, fieldId, district, prefer }: { lang: L
   // For "Show this to the officer". answers is undefined when the app was restarted mid-case: we do not know them.
   const [top3, setTop3] = useState<{ disease_id: string }[]>([])
   const [answers, setAnswers] = useState<GivenAnswer[] | undefined>(() => (resumeId ? undefined : []))
+  // 409 OPEN_CASE_EXISTS: the earlier case the farmer is asked about. The photos stay in `photos`.
+  const [openCase, setOpenCase] = useState<{ id: string; thumb: string | null } | null>(null)
+  const sameAnswer = useRef<boolean | undefined>(undefined)   // kept so "Try again" repeats the same answer
   const nextId = useRef(1)
   const t = (key: string, params: Params = {}) => safeRender(key, params, lang)
   const show = (m: MessageRef | null) => (m ? t(m.key, m.params) : null)
@@ -115,16 +118,48 @@ export default function PhotoFlow({ lang, fieldId, district, prefer }: { lang: L
   }
 
   async function send() {
+    const answer = sameAnswer.current
     setStep('sending'); setPct(0); setMessage(null)
     try {
-      const res = await diagnoseUpload({ fieldId, photos: photos.map((p) => p.file), caseId, prefer, onProgress: setPct })
+      const res = await diagnoseUpload({
+        fieldId, photos: photos.map((p) => p.file), caseId, prefer, onProgress: setPct,
+        sameProblem: answer === undefined || !openCase ? undefined : { existingCaseId: openCase.id, answer },
+      })
       setTop3(res.top3)
-      if (!caseId) setAnswers([])                    // a new case; a retake keeps its case
-      goTo(res.case_id, res.next)
+      // A retake keeps its case; "same problem: yes" continues the earlier case, whose answers this phone may not know.
+      if (answer === true) setAnswers(undefined)
+      else if (!caseId) setAnswers([])
+      if (!caseId && answer !== true && photos[0]) {
+        makeThumb(photos[0].file).then((t) => { if (t) saveThumb(res.case_id, t) })
+      }
+      sameAnswer.current = undefined
+      setOpenCase(null)
+      if (!res.next && HAS_PLAN.includes(res.state)) {   // resumed a case that already has its plan
+        setCaseId(res.case_id); saveCase(res.case_id); setStep('plan')
+      } else goTo(res.case_id, res.next)
     } catch (e) {
-      setMessage(errorRef(e))
-      setStep('failed')
+      const err = e as { error_code?: string; message_ref?: MessageRef }
+      if (answer === undefined && err.error_code === 'OPEN_CASE_EXISTS' && typeof err.message_ref?.params?.case_id === 'string') {
+        const id = err.message_ref.params.case_id
+        setOpenCase({ id, thumb: loadThumb(id) })
+        setStep('same_problem')
+      } else if (answer !== undefined && err.error_code === 'CASE_WRONG_STATE') {
+        // The earlier case closed in the meantime: back to the photos, the farmer can send them again.
+        sameAnswer.current = undefined
+        setOpenCase(null)
+        clearCase()
+        setMessage(errorRef(e))
+        setStep('capture')
+      } else {
+        setMessage(errorRef(e))
+        setStep('failed')
+      }
     }
+  }
+
+  function answerSame(answer: boolean) {
+    sameAnswer.current = answer
+    send()
   }
 
   const msg = show(message)
@@ -179,7 +214,7 @@ export default function PhotoFlow({ lang, fieldId, district, prefer }: { lang: L
       </label>
       {step === 'capture' && msg && <p role="alert" className={busy ? 'notice' : undefined}>{msg}</p>}
       <p>
-        <button className="button-main" disabled={busy || photos.length === 0} onClick={send}>{t('ui.capture.analyze_btn')}</button>
+        <button className="button-main" disabled={busy || photos.length === 0} onClick={() => send()}>{t('ui.capture.analyze_btn')}</button>
       </p>
     </section>
   )
@@ -194,8 +229,18 @@ export default function PhotoFlow({ lang, fieldId, district, prefer }: { lang: L
   if (step === 'failed') return (
     <section className="photo">
       <p role="alert">{msg}</p>
-      <button className="button-main" onClick={send}>{t('common.retry')}</button>{' '}
-      <button onClick={() => setStep('capture')}>{t('common.back')}</button>
+      <button className="button-main" onClick={() => send()}>{t('common.retry')}</button>{' '}
+      <button onClick={() => { sameAnswer.current = undefined; setOpenCase(null); setStep('capture') }}>{t('common.back')}</button>
+    </section>
+  )
+
+  if (step === 'same_problem' && openCase) return (
+    <section className="photo same-problem">
+      {openCase.thumb && <img src={openCase.thumb} alt="" width={96} height={96} />}
+      <h2>{t('ui.same_problem.title')}</h2>
+      <button className="button-main" onClick={() => answerSame(true)}>{t('ui.same_problem.yes_btn')}</button>
+      <button className="button-main" onClick={() => answerSame(false)}>{t('ui.same_problem.no_btn')}</button>
+      <button onClick={() => { setOpenCase(null); setStep('capture') }}>{t('common.back')}</button>
     </section>
   )
 
