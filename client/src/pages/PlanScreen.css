@@ -99,3 +99,14 @@
 .plan-disclaimer {
   font-weight: var(--bold);
 }
+
+/* Shown while the plan is still the fixed sample (PLAN_IS_SAMPLE). */
+.plan-sample {
+  align-self: flex-start;
+  margin: 0;
+  padding: var(--space-s) var(--space-m);
+  border: var(--line) solid var(--divider);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-weight: var(--bold);
+}

@@ -129,6 +129,8 @@ export type UploadOpts = {
   fieldId: string
   photos: Blob[]
   caseId?: string
+  /** After 409 OPEN_CASE_EXISTS: the open case and the farmer's answer. Never sent together with caseId. */
+  sameProblem?: { existingCaseId: string; answer: boolean }
   prefer?: string
   onProgress?: (pct: number) => void
   timeoutMs?: number
@@ -147,6 +149,10 @@ export function diagnoseUpload(o: UploadOpts): Promise<DiagnoseResponse> {
     const fd = new FormData()
     fd.append('field_id', o.fieldId)
     if (o.caseId) fd.append('case_id', o.caseId)
+    else if (o.sameProblem) {
+      fd.append('existing_case_id', o.sameProblem.existingCaseId)
+      fd.append('same_problem', String(o.sameProblem.answer))
+    }
     o.photos.slice(0, 3).forEach((p, i) => fd.append('photos', p, `photo${i + 1}.jpg`))
 
     const xhr = new XMLHttpRequest()

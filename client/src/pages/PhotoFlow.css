@@ -46,3 +46,14 @@
   height: var(--space-l);
   accent-color: var(--green);
 }
+
+/* "Is this the same problem?": the earlier photo, the question and two big buttons. */
+.same-problem {
+  align-items: stretch;
+}
+
+.same-problem img {
+  align-self: center;
+  border-radius: var(--radius);
+  object-fit: cover;
+}

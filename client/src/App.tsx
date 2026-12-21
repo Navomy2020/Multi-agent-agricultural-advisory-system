@@ -3,8 +3,9 @@ import { safeRender, type Lang } from './localization/renderer'
 import ServerStatus from './components/ServerStatus'
 import PhotoFlow from './pages/PhotoFlow'
 
-const DEV_FIELD = '7b1e2f90-1c3d-4e5f-8a9b-0c1d2e3f4a5b'
 const query = new URLSearchParams(window.location.search)
+// The mock accepts any field id. The real server needs a field that is in its database: ?field=<id>.
+const FIELD = query.get('field') ?? '7b1e2f90-1c3d-4e5f-8a9b-0c1d2e3f4a5b'
 const prefer = query.get('prefer') ?? undefined
 // Stopgap until the register screen stores the farmer's district: ?district=Kollam picks the KVK.
 const district = query.get('district') ?? undefined
@@ -45,7 +46,7 @@ export default function App() {
       <main className="app-main">
         {!online && <div className="warning">{safeRender('err.offline.banner', {}, lang)}</div>}
         <ServerStatus lang={lang} />
-        <PhotoFlow lang={lang} fieldId={DEV_FIELD} district={district} prefer={prefer} />
+        <PhotoFlow lang={lang} fieldId={FIELD} district={district} prefer={prefer} />
       </main>
     </>
   )

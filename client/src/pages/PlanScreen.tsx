@@ -143,6 +143,10 @@ function StepCard({ step, date, t }: { step: PlanStep; date: string | null; t: T
   )
 }
 
+// True while the server's /health/plan still answers with the fixed sample plan (backend/app/api/stub.py,
+// the mock). Set to false the day the real plan generator is behind it, and the label goes away.
+export const PLAN_IS_SAMPLE = true
+
 type ViewProps = { lang: Lang; plan: Plan; savedOn?: string; children?: ReactNode }
 
 export function PlanView({ lang, plan, savedOn, children }: ViewProps) {
@@ -157,6 +161,7 @@ export function PlanView({ lang, plan, savedOn, children }: ViewProps) {
     <section className="result plan">
       {/* Disease names stay in English, also in the Malayalam view (the contract has some in Malayalam). */}
       <h2>{t('plan.header', { disease: safeRender(`dx.${plan.disease_id}`, {}, 'en') })}</h2>
+      {PLAN_IS_SAMPLE && <p className="plan-sample" role="note">{t('ui.plan.sample_label')}</p>}
       {savedOn && <p className="plan-saved">{t('plan.saved_on', { date: savedOn })}</p>}
       <div>
         <p>{t('plan.area', { area_ha })}</p>

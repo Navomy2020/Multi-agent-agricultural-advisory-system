@@ -425,13 +425,50 @@ ui.server.unreachable:
   notes: "GET /healthz failed or timed out"
 
 # The field already has an open case (openapi.yaml: 409 OPEN_CASE_EXISTS on /health/diagnose).
+# Malayalam: draft, awaiting native review. The contract owner to move these into message_keys.yaml.
 err.open_case_exists:
   owner: D
-  en: "This field already has a leaf check that is not finished."
-  ml: ""
-  ml_status: empty
+  en: "You already have a leaf check open for this field."
+  ml: "ഈ വയലിന് ഒരു ഇല പരിശോധന ഇപ്പോൾ തന്നെ തുറന്നിരിക്കുന്നു."
+  ml_status: draft
   params:
     case_id: text
     state: text
   voice_ok: true
-  notes: "Not shown as it is: the app uses it only to read case_id and ask Is this the same problem?. Used by openapi.yaml, missing from message_keys.yaml"
+  notes: "Not shown as it is: the app reads case_id from it and asks the question in ui.same_problem.title. Used by openapi.yaml, missing from message_keys.yaml"
+
+ui.same_problem.title:
+  owner: D
+  en: "You already have a leaf check open for this field. Is this about the same problem?"
+  ml: "ഈ വയലിന് ഒരു ഇല പരിശോധന ഇപ്പോൾ തന്നെ തുറന്നിരിക്കുന്നു. ഇത് അതേ പ്രശ്നത്തെക്കുറിച്ചാണോ?"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Dialog after 409 OPEN_CASE_EXISTS. Malayalam: draft, awaiting native review"
+
+ui.same_problem.yes_btn:
+  owner: D
+  en: "Yes, the same problem"
+  ml: "അതെ, അതേ പ്രശ്നം"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Sends same_problem=true: the open case continues. Malayalam: draft, awaiting native review"
+
+ui.same_problem.no_btn:
+  owner: D
+  en: "No, a new problem"
+  ml: "അല്ല, പുതിയ പ്രശ്നം"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Sends same_problem=false: the open case is closed and a new one starts. Malayalam: draft, awaiting native review"
+
+ui.plan.sample_label:
+  owner: D
+  en: "Sample plan"
+  ml: "മാതൃകാ പദ്ധതി"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Label on the plan while /health/plan is still a fixed sample (PLAN_IS_SAMPLE in PlanScreen.tsx). Malayalam: draft, awaiting native review"

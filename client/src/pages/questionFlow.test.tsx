@@ -10,6 +10,7 @@ import PhotoFlow from './PhotoFlow'
 
 vi.mock('../utils/image', () => ({             // jsdom has no canvas
   compressImage: async (f: File) => f,
+  makeThumb: async () => 'data:image/jpeg;base64,AAAA',
   PhotoTooLargeError: class extends Error {},
 }))
 
@@ -397,5 +398,71 @@ describe('treatment plan', () => {
     await heading(text('dx.normal'))
     expect(screen.queryAllByRole('button')).toHaveLength(0)
     expect(screen.queryByText(text('ui.diagnosis.view_plan_btn'))).toBeNull()
+  })
+})
+
+describe('"Is this the same problem?"', () => {
+  // An open case on the server, but this phone has forgotten it (new install, cleared data).
+  async function forgottenCase() {
+    await photoToQ1()
+    const oldId = loadCase()!.caseId
+    cleanup()
+    localStorage.clear()
+    const view = open()
+    await tap('common.next')
+    const input = view.container.querySelector('input[type=file]')!
+    fireEvent.change(input, { target: { files: [new File(['y'], 'leaf2.jpg', { type: 'image/jpeg' })] } })
+    await waitFor(async () => expect((await button('ui.capture.analyze_btn')).disabled).toBe(false))
+    await tap('ui.capture.analyze_btn')
+    await heading(text('ui.same_problem.title'))
+    return oldId
+  }
+  const stateOf = async (id: string) => (await (await realFetch(`${base}/health/cases/${id}`)).json()).state
+
+  it('Yes: the open case goes on and no new case starts', async () => {
+    const oldId = await forgottenCase()
+    await tap('ui.same_problem.yes_btn')
+    await heading(Q1)
+    expect(loadCase()!.caseId).toBe(oldId)
+    expect(await stateOf(oldId)).toBe('ASKING')
+  })
+
+  it('No: the open case is superseded and a new case starts', async () => {
+    const oldId = await forgottenCase()
+    await tap('ui.same_problem.no_btn')
+    await heading(Q1)
+    expect(loadCase()!.caseId).not.toBe(oldId)
+    expect(await stateOf(oldId)).toBe('SUPERSEDED')
+  })
+
+  it('shows the earlier photo when the phone still has it', async () => {
+    await photoToQ1()
+    const oldId = loadCase()!.caseId
+    await waitFor(() => expect(localStorage.getItem('krishimitra.thumb.' + oldId)).toBeTruthy())
+    cleanup()
+    localStorage.removeItem('krishimitra.open_case')
+    const view = open()
+    await tap('common.next')
+    fireEvent.change(view.container.querySelector('input[type=file]')!, { target: { files: [new File(['y'], 'l.jpg', { type: 'image/jpeg' })] } })
+    await waitFor(async () => expect((await button('ui.capture.analyze_btn')).disabled).toBe(false))
+    await tap('ui.capture.analyze_btn')
+    await heading(text('ui.same_problem.title'))
+    expect(view.container.querySelector('.same-problem img')).toBeTruthy()
+  })
+
+  it('the case closed meanwhile: back to the photos with a message, photos kept', async () => {
+    const oldId = await forgottenCase()
+    await realFetch(`${base}/health/escalate`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ case_id: oldId }),
+    })
+    await tap('ui.same_problem.yes_btn')
+    await screen.findByText(text('err.case_wrong_state'))
+    expect((await button('ui.capture.analyze_btn')).disabled).toBe(false)
+  })
+
+  it('Back sends nothing and keeps the photos', async () => {
+    await forgottenCase()
+    await tap('common.back')
+    expect((await button('ui.capture.analyze_btn')).disabled).toBe(false)
   })
 })
