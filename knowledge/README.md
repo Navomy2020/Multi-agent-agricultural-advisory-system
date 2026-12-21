@@ -29,8 +29,8 @@ docker compose up -d
 .venv/bin/python knowledge/seed.py
 ```
 
-Expected report (2026-12-19): diseases 10, symptom_questions 16, question_options 66,
-likelihoods 660, treatments 38, preventive_measures 12; not_sure rows 160; exit code 0.
+Expected report (2026-12-21): diseases 10, symptom_questions 15, question_options 64,
+likelihoods 640, treatments 38, preventive_measures 12; not_sure rows 150; exit code 0.
 
 Check the loaded data (optional, every "must return 0 rows" check lists only problems):
 

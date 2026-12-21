@@ -3,7 +3,6 @@ q_lesion_location,q.lesion_location,,bacterial_panicle_blight;blast;dead_heart;h
 q_insects_seen,q.insects_seen,,dead_heart;hispa;tungro,KAU-POP p.27,seedling;vegetative;reproductive;ripening
 q_spots_or_yellowing,q.spots_or_yellowing,,blast;brown_spot;dead_heart;hispa;tungro,KAU-POP p.32-33,seedling;vegetative;reproductive;ripening
 q_spot_centre,q.spot_centre,,blast;brown_spot;downy_mildew,KAU-POP p.32-33,seedling;vegetative;reproductive;ripening
-q_leaf_underside,q.leaf_underside,,blast;brown_spot;downy_mildew,IRRI p.16,seedling;vegetative;reproductive;ripening
 q_grain_head,q.grain_head,,bacterial_panicle_blight;normal,IRRI p.2,reproductive;ripening
 q_husk_colour,q.husk_colour,,bacterial_panicle_blight;normal,IRRI p.2,reproductive;ripening
 q_white_marks,q.white_marks,,hispa;normal,KAU-POP p.30,seedling;vegetative;reproductive;ripening
