@@ -158,7 +158,7 @@ export function diagnoseUpload(o: UploadOpts): Promise<DiagnoseResponse> {
     const xhr = new XMLHttpRequest()
     xhr.open('POST', BASE + '/health/diagnose')
     if (o.prefer) xhr.setRequestHeader('Prefer', o.prefer)
-    xhr.timeout = o.timeoutMs ?? 30000
+    xhr.timeout = o.timeoutMs ?? 60000   // the real server runs the model on a CPU
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) o.onProgress?.(Math.round((e.loaded / e.total) * 100))
     }

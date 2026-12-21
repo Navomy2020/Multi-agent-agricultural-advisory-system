@@ -221,8 +221,9 @@ export default function PhotoFlow({ lang, fieldId, district, prefer }: { lang: L
 
   if (step === 'sending') return (
     <section className="photo">
-      <p>{t('ui.uploading.progress', { pct })}</p>
-      <progress value={pct} max={100} />
+      {/* Upload done, the server is still checking the photo (the real server can take several seconds). */}
+      <p role="status">{pct >= 100 ? t('ui.uploading.title') : t('ui.uploading.progress', { pct })}</p>
+      {pct >= 100 ? <div className="spinner" /> : <progress value={pct} max={100} />}
     </section>
   )
 
