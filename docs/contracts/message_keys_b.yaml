@@ -168,6 +168,15 @@ opt.lesion_location.middle_shoot_dead:
   voice_ok: true
   notes: "Option middle_shoot_dead, ADDED 2026-12-18 (Day 8); dead heart, the central shoot dies off, KAU-POP p.26."
 
+opt.lesion_location.none_seen:
+  owner: B
+  en: "I do not see any damage"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option none_seen, ADDED 2026-12-21 (Day 10) so a healthy plant has an answer; absence option (GAPS G57, G59): normal always, every disease class rarely. Photo needed: a whole healthy plant with no damage on leaves, stem or head."
+
 q.insects_seen:
   owner: B
   en: "Look closely at the affected plants. Do you see any of these insects?"
@@ -467,33 +476,6 @@ plan.prev.tungro.check_threshold:
 # image_hint_url takes only a URL or empty, so the photo needed is described in the notes.
 # IRRI page numbers restart in each chapter, so the notes name the chapter.
 # ==============================================================================
-q.leaf_underside:
-  owner: B
-  en: "Turn the leaf over. Do you see white or grey fluff on the underside?"
-  ml: "ഇല മറിച്ചുനോക്കുക. അടിയിൽ വെള്ളയോ ചാരനിറമോ ഉള്ള പഞ്ഞി പോലെ എന്തെങ്കിലും കാണുന്നുണ്ടോ?"
-  ml_status: draft
-  params: {}
-  voice_ok: true
-  notes: "Question q_leaf_underside; separates downy_mildew from brown_spot and blast; IRRI Fungus Chapter 2 (Foliar diseases) p.16. The source says the fluff is seen only at times, so a no is weak evidence. Photo needed: close-up of the underside of a leaf with white to grey fluffy growth. Malayalam: CLAUDE DRAFT - CHECK"
-
-opt.leaf_underside.fluff:
-  owner: B
-  en: "Yes, there is white or grey fluff"
-  ml: "ഉണ്ട്, വെള്ളയോ ചാരനിറമോ ഉള്ള പഞ്ഞി പോലെ കാണുന്നു"
-  ml_status: draft
-  params: {}
-  voice_ok: true
-  notes: "Option fluff; downy mildew, IRRI Fungus Chapter 2 (Foliar diseases) p.16. Malayalam: CLAUDE DRAFT - CHECK"
-
-opt.leaf_underside.no_fluff:
-  owner: B
-  en: "No, there is no fluff"
-  ml: "ഇല്ല, പഞ്ഞി പോലെ ഒന്നും ഇല്ല"
-  ml_status: draft
-  params: {}
-  voice_ok: true
-  notes: "Option no_fluff; fluff under the leaf is not described for blast (KAU-POP p.32) or brown spot (KAU-POP p.33). Malayalam: CLAUDE DRAFT - CHECK"
-
 q.grain_head:
   owner: B
   en: "Look at the grain heads. Are they bending down, or standing straight up?"
@@ -848,3 +830,15 @@ opt.yellow_start.elsewhere:
   params: {}
   voice_ok: true
   notes: "Option elsewhere; bacterial leaf streak has brownish yellow lines between the veins, KAU-POP p.34; also the answer for leaves that are not yellow. Malayalam: CLAUDE DRAFT - CHECK"
+
+# ==============================================================================
+# DRAFT DISCLAIMER (Owner: B) - decided 2026-12-21: shown on every plan
+# ==============================================================================
+disclaimer.draft_pop_2016:
+  owner: B
+  en: "Draft based on KAU Package of Practices 2016, not expert-reviewed. Confirm with your Krishi Bhavan before spraying."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Shown on every plan while treatments.csv has no reviewed_by (docs/design/plan_generator.md, D5). Text decided by Member B on 2026-12-21. Malayalam: to be written and checked."

@@ -2,8 +2,6 @@ question_id,option_id,image_hint
 q_spot_centre,pale_all,Close-up of one leaf with whitish to pale yellow spots and no brown edge | source: TBD
 q_spot_centre,grey_centre,Close-up of one leaf spot with a grey or whitish middle and a brown edge | source: own-photo
 q_spot_centre,dark_uniform,Close-up of one leaf spot that is dark brown all over | source: own-photo
-q_leaf_underside,fluff,Close-up of the underside of a leaf with white to grey fluffy growth | source: TBD
-q_leaf_underside,no_fluff,"Close-up of the clean underside of a leaf, turned over by hand | source: own-photo"
 q_grain_head,bending,"One grain head with full grains, bending down | source: own-photo"
 q_grain_head,upright,One grain head standing straight up although its grains should be filled | source: TBD
 q_grain_head,no_grain_yet,A young rice plant with no grain head yet | source: own-photo
@@ -37,3 +35,4 @@ q_yellow_start,middle_shoot,A plant whose middle shoot is yellow while the outer
 q_yellow_start,leaf_tip,One leaf turning yellow from the tip downwards | source: own-photo
 q_yellow_start,leaf_edge,One leaf with yellow along the edges and a wavy border to the green part | source: own-photo
 q_yellow_start,elsewhere,"One leaf with brownish yellow lines between the veins, tip and edges still green | source: own-photo"
+q_lesion_location,none_seen,A whole healthy plant with no damage on leaves or stem | source: own-photo

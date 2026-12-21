@@ -67,7 +67,7 @@ No photo has been taken yet. Pages are where the source describes the sign; neve
 | Shot | The photo must show | Question and option | Source page | Done |
 |---|---|---|---|---|
 | H1 | One leaf that is mostly green. Also: Close-up of a green leaf with no white marks | q_leaf_colour `green`; q_white_marks `none` | - | |
-| H2 | Close-up of the clean underside of a leaf, turned over by hand | q_leaf_underside `no_fluff` | - | |
+| H2 | A whole healthy plant with no damage on leaves or stem | q_lesion_location `none_seen` | - | |
 | H3 | Two neighbouring hills of the same height, seen from the side. Also: Two neighbouring hills with about the same number of shoots | q_plant_height `same_height`; q_shoot_number `same` | - | |
 | H4 | A hand pulling the middle shoot of a plant and the shoot staying in place | q_shoot_pull `not_easy` | - | |
 | H5 | A young rice plant with no grain head yet | q_grain_head `no_grain_yet` | - | |
@@ -81,7 +81,6 @@ Take these if an expert can show you the disease. Downy mildew may be rare in Ke
 | Disease | The photo must show | Question and option | Source page |
 |---|---|---|---|
 | downy_mildew | Close-up of one leaf with whitish to pale yellow spots and no brown edge | q_spot_centre `pale_all` | IRRI Fungus Ch2 p.16 |
-| downy_mildew | Close-up of the underside of a leaf with white to grey fluffy growth | q_leaf_underside `fluff` | IRRI Fungus Ch2 p.16 |
 | downy_mildew | Close-up of twisted, tube-like grains that are still green | q_grain_look `twisted_green` | IRRI Fungus Ch2 p.16 |
 | downy_mildew | A hill with clearly more shoots, next to a normal hill | q_shoot_number `more` | IRRI Fungus Ch2 p.18 |
 | bacterial_panicle_blight | One grain head standing straight up although its grains should be filled | q_grain_head `upright` | IRRI Part II Sec 2 Ch4 p.2 |
