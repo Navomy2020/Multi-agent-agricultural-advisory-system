@@ -34,6 +34,14 @@ def wrong_state(state: str) -> ApiError:
     return ApiError(409, "CASE_WRONG_STATE", "err.case_wrong_state", state=state)
 
 
+def answer_conflict(key: str, state: str, case_id: object) -> ApiError:
+    """409 for POST /health/answer. Same code as every wrong-state error (the app already handles
+    CASE_WRONG_STATE); ``key`` says why. ``params.get_case`` tells the app which call to make
+    next: GET it to see where the case really stands (this is how a lost-response retry recovers)."""
+    return ApiError(409, "CASE_WRONG_STATE", key, state=state, case_id=str(case_id),
+                    get_case=f"/health/cases/{case_id}")
+
+
 def validation(field: str, key: str = "err.validation") -> ApiError:
     return ApiError(422, "VALIDATION_ERROR", key, field=field)
 
