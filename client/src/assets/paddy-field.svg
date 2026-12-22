@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice">
+  <!-- Rolling paddy rows for the page background. Drawn for this app; no outside artwork. -->
+  <path fill="#b9dba0" fill-opacity="0.55" d="M0 120C240 70 480 80 720 115S1200 150 1440 95V400H0Z"/>
+  <path fill="#9ccb7f" fill-opacity="0.55" d="M0 190C260 145 520 160 760 195S1220 220 1440 170V400H0Z"/>
+  <path fill="#7cb45f" fill-opacity="0.55" d="M0 260C300 220 560 240 800 270S1240 290 1440 250V400H0Z"/>
+  <path fill="#5c9a44" fill-opacity="0.55" d="M0 330C320 300 600 315 840 335S1260 345 1440 320V400H0Z"/>
+  <g fill="none" stroke="#2f6d2a" stroke-opacity="0.28" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 18">
+    <path d="M0 150C240 102 480 112 720 147S1200 182 1440 127"/>
+    <path d="M0 222C260 178 520 192 760 227S1220 252 1440 202"/>
+    <path d="M0 293C300 254 560 273 800 303S1240 322 1440 283"/>
+    <path d="M0 362C320 333 600 347 840 367S1260 377 1440 352"/>
+  </g>
+</svg>

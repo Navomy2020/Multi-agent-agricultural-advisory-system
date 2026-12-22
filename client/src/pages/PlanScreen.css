@@ -1,7 +1,8 @@
-/* Buttons and the column come from index.css; .spinner from QuestionScreen.css. */
+/* Buttons, the card and the step boxes come from index.css; .spinner from QuestionScreen.css. */
 .plan-choice {
   border-color: var(--outline);
   color: var(--text);
+  font-weight: normal;
 }
 
 .plan-choice[aria-pressed='true'] {
@@ -43,17 +44,13 @@
 .plan-timeline {
   display: flex;
   flex-direction: column;
-  gap: var(--space-m);
+  gap: var(--gap);
   padding: 0 0 0 var(--space-m);
   border-inline-start: var(--line-chosen) solid var(--green);
   list-style: none;
 }
 
 .plan-step {
-  padding: var(--space-m);
-  border: var(--line) solid var(--divider);
-  border-radius: var(--radius);
-  background: var(--surface);
   overflow-wrap: anywhere;
 }
 
@@ -107,6 +104,6 @@
   padding: var(--space-s) var(--space-m);
   border: var(--line) solid var(--divider);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--surface-soft);
   font-weight: var(--bold);
 }
