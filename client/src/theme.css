@@ -2,23 +2,31 @@
    Text and background pairs meet WCAG AA (4.5:1). Check the contrast again after changing a colour. */
 :root {
   /* Surfaces and text */
-  --bg: #f6faf2;
-  --surface: #ffffff;
-  --text: #1f2a1c;
-  --divider: #c9d8c0;
-  --outline: #6b7f66;           /* edge of buttons and fields */
+  --bg: #eef5e6;                /* behind the paddy background, and where it is not drawn */
+  --sky-top: #dcebf5;           /* the background: sky at the top ... */
+  --sky-bottom: #f1f7e9;        /* ... fading into the field */
+  --surface: #ffffff;           /* cards: all text sits on a card or on --bg */
+  --surface-soft: #f4f8ef;      /* a box inside a card */
+  --text: #1f2a1c;              /* 14.9:1 on --surface */
+  --text-quiet: #4d5a48;        /* small print, status line: 7.3:1 on --surface, 6.6:1 on --bg */
+  --divider: #d5e2cc;
+  --outline: #6b7f66;           /* edge of buttons and fields: 4.3:1, a non-text edge needs 3:1 */
 
   /* Brand green */
-  --brand: #1b5e20;             /* header */
-  --button: #1b5e20;            /* main buttons */
+  --brand: #1f5f24;             /* header */
+  --brand-end: #2e7d32;         /* header gradient: white text is 5.1:1 here, 7.7:1 on --brand */
+  --button: #1b5e20;            /* main buttons: white text 7.9:1 */
+  --button-pressed: #134417;
   --on-brand: #ffffff;          /* text on either of them */
   --leaf: #c5e1a5;              /* leaf mark on the header */
   --green: #1b5e20;             /* green text, lines and chosen borders on a surface */
   --on-green: #ffffff;
   --selected: #dcefd3;
-  --picture: #dde3d8;           /* placeholder where the team's photos will go */
+  --secondary-pressed: #e7f2e0;
+  --picture: #e3e9dd;           /* placeholder where the team's photos will go */
   --disabled: #e0e4dc;
-  --on-disabled: #545c50;
+  --on-disabled: #545c50;       /* 5.4:1 on --disabled */
+  --step-todo: #d8e3d0;
 
   /* Warnings: never green, and the same in dark mode. */
   --warning-bg: #ffebee;
@@ -28,13 +36,16 @@
   /* The phone's own font first. The bundled Noto Sans Malayalam is for phones without Malayalam letters. */
   --font: system-ui, 'Segoe UI', Roboto, 'Noto Sans Malayalam', sans-serif;
   --bold: 700;
-  --line-height: 1.5;           /* Malayalam letters are tall */
-  --line-height-heading: 1.4;
+  --line-height: 1.6;           /* Malayalam letters are tall: never below 1.6 for running text */
+  --line-height-heading: 1.45;
 
-  --text-body: 16px;            /* never smaller, also for small print */
+  /* Three text sizes: heading, body, small. The large plan numbers are data, not text sizes. */
+  --text-heading: 20px;         /* the longest Malayalam word must fit a 320px phone */
+  --text-body: 16px;            /* also for small print in the advice: it is read outdoors */
+  --text-small: 14px;           /* only the developer's status line and the step labels */
   --text-app-name: 20px;
-  --text-h2: 20px;              /* the longest Malayalam word must fit a 320px phone */
-  --text-h3: 18px;
+  --text-h2: var(--text-heading);
+  --text-h3: var(--text-heading);
   --text-product: 22px;
   --text-number: 24px;
   --text-quantity: 36px;
@@ -44,6 +55,8 @@
   --space-m: 12px;
   --space-l: 16px;
   --space-xl: 24px;
+  --gap: 16px;                  /* between buttons and between cards */
+  --card-padding: 20px;         /* the same inside every card */
 
   --tap: 48px;                  /* smallest tap target */
   --tap-main: 56px;
@@ -53,37 +66,53 @@
   --logo: 36px;
   --badge: 28px;
   --spinner: 40px;
+  --spinner-small: 20px;
+  --step-dot: 32px;
 
   --line: 1px;
   --line-strong: 2px;
   --line-chosen: 4px;
   --radius-s: 8px;
   --radius: 12px;
+  --radius-card: 16px;
   --round: 50%;
+  --shadow-card: 0 1px 2px rgb(31 42 28 / 0.06), 0 6px 18px rgb(31 42 28 / 0.08);
+  --shadow-button: 0 2px 6px rgb(27 94 32 / 0.25);
+  --shadow-header: 0 2px 8px rgb(0 0 0 / 0.15);
+  --background-opacity: 1;
 }
 
 @media (min-width: 1025px) {
   :root {
     --text-body: 18px;
+    --text-heading: 22px;
     --text-app-name: 24px;
-    --text-h2: 24px;
-    --text-h3: 20px;
   }
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #10170f;
+    --sky-top: #0f1a20;
+    --sky-bottom: #10170f;
     --surface: #1a241a;
+    --surface-soft: #212d21;
     --text: #dce6d6;
+    --text-quiet: #b3c0ad;      /* 8.4:1 on --surface */
     --divider: #34452f;
     --outline: #7f947a;
-    --button: #2e7d32;
+    --button: #2e7d32;          /* white text 5.1:1 */
+    --button-pressed: #256628;
     --green: #a5d6a7;
     --on-green: #10170f;
     --selected: #24452a;
+    --secondary-pressed: #243224;
     --picture: #324034;
     --disabled: #2c352b;
     --on-disabled: #a3aea0;
+    --step-todo: #34452f;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 18px rgb(0 0 0 / 0.35);
+    --shadow-button: none;
+    --background-opacity: 0.35;
   }
 }

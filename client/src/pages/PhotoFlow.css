@@ -1,15 +1,10 @@
-/* Photo tips, capture, sending and failed. Buttons, warnings and the column come from index.css. */
+/* Photo tips, capture, sending and failed. Buttons, warnings, the card and the tips box come from index.css. */
 .photo-tips {
   display: flex;
   flex-direction: column;
   gap: var(--space-m);
   margin: 0;
-  padding: var(--space-l);
-  border: var(--line) solid var(--divider);
-  border-radius: var(--radius);
-  background: var(--surface);
   list-style: none;
-  text-align: start;
 }
 
 .photo-tips li {
@@ -39,6 +34,22 @@
   height: var(--photo-width);
   border-radius: var(--radius);
   object-fit: cover;
+}
+
+/* Remove: a small secondary button under its photo */
+.photo-list button {
+  min-height: var(--tap);
+  padding: var(--space-xs) var(--space-s);
+  border-width: var(--line);
+  border-color: var(--outline);
+  color: var(--text);
+  font-weight: normal;
+}
+
+/* The two ways to add a photo, and the paragraph around "Check the leaf" */
+.photo label,
+.photo p:has(> button) {
+  display: block;
 }
 
 .photo progress {

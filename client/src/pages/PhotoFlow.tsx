@@ -10,6 +10,7 @@ import { kvkFor } from '../utils/kvk'
 import QuestionScreen, { type GivenAnswer } from './QuestionScreen'
 import PlanScreen from './PlanScreen'
 import { DiagnosisScreen, EscalationScreen } from './ResultScreens'
+import StepDots from '../components/StepDots'
 import './PhotoFlow.css'
 
 type Photo = { id: number; file: File; url: string }
@@ -17,6 +18,11 @@ type Step = 'resuming' | 'tips' | 'capture' | 'sending' | 'failed' | 'same_probl
 const MAX_PHOTOS = 3
 // docs/design/case_state_machine.md: in these states a plan exists and no step is pending.
 const HAS_PLAN = ['PLAN_ISSUED', 'FOLLOW_UP']
+// Which dot of the step indicator (Photo, Questions, Result, Plan) each screen lights up.
+const DOT: Record<Step, number> = {
+  resuming: 0, tips: 0, capture: 0, sending: 0, failed: 0, same_problem: 0, retake: 0,
+  question: 1, diagnosis: 2, escalation: 2, plan: 3,
+}
 
 export default function PhotoFlow({ lang, fieldId, district, prefer }: { lang: Lang; fieldId: string; district?: string; prefer?: string }) {
   const [resumeId] = useState(() => loadCase()?.caseId)
@@ -164,104 +170,112 @@ export default function PhotoFlow({ lang, fieldId, district, prefer }: { lang: L
 
   const msg = show(message)
 
-  if (step === 'resuming') return (
-    <section className="photo" aria-busy={!msg}>
-      {msg
-        ? <>
-            <p role="alert">{msg}</p>
-            <button className="button-main" onClick={() => { setMessage(null); setResumeTry((n) => n + 1) }}>{t('common.retry')}</button>
-          </>
-        : <div className="spinner" role="status" />}
-    </section>
-  )
+  // Every screen below, with the step indicator above it.
+  const screen = () => {
+    if (step === 'resuming') return (
+      <section className="photo" aria-busy={!msg}>
+        {msg
+          ? <>
+              <p role="alert">{msg}</p>
+              <button className="button-main" onClick={() => { setMessage(null); setResumeTry((n) => n + 1) }}>{t('common.retry')}</button>
+            </>
+          : <div className="spinner" role="status" />}
+      </section>
+    )
 
-  if (step === 'tips') return (
-    <section className="photo">
-      {msg && <p role="alert">{msg}</p>}
-      <h2>{t('ui.capture.title')}</h2>
-      <ul className="photo-tips">
-        <li><span aria-hidden="true">🍃 </span>{t('ui.capture.tip_single_leaf')}</li>
-        <li><span aria-hidden="true">☀️ </span>{t('ui.capture.tip_good_light')}</li>
-        <li><span aria-hidden="true">✋ </span>{t('ui.capture.tip_steady_focus')}</li>
-      </ul>
-      <p>{t('ui.capture.camera_why')}</p>
-      <button className="button-main" onClick={() => { setMessage(null); setStep('capture') }}>{t('common.next')}</button>
-    </section>
-  )
+    if (step === 'tips') return (
+      <section className="photo">
+        {msg && <p role="alert">{msg}</p>}
+        <h2>{t('ui.capture.title')}</h2>
+        <ul className="photo-tips">
+          <li><span aria-hidden="true">🍃 </span>{t('ui.capture.tip_single_leaf')}</li>
+          <li><span aria-hidden="true">☀️ </span>{t('ui.capture.tip_good_light')}</li>
+          <li><span aria-hidden="true">✋ </span>{t('ui.capture.tip_steady_focus')}</li>
+        </ul>
+        <p>{t('ui.capture.camera_why')}</p>
+        <button className="button-main" onClick={() => { setMessage(null); setStep('capture') }}>{t('common.next')}</button>
+      </section>
+    )
 
-  if (step === 'capture' || step === 'retake') return (
-    <section className="photo">
-      <h2>{t('ui.capture.title')}</h2>
-      {step === 'retake' && msg && <p role="alert">{msg}</p>}
-      <p>{t('ui.capture.photo_count', { n: photos.length, max: MAX_PHOTOS })}</p>
-      <div className="photo-list">
-        {photos.map((p) => (
-          <figure key={p.id}>
-            <img src={p.url} alt="" width={96} height={96} />
-            <button onClick={() => remove(p.id)}>{t('ui.capture.remove_photo')}</button>
-          </figure>
-        ))}
-      </div>
-      <label>
-        <input type="file" accept="image/*" capture="environment" hidden disabled={busy}
-          onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} />
-        <span role="button" className="button">{t('ui.capture.take_photo_btn')}</span>
-      </label>{' '}
-      <label>
-        <input type="file" accept="image/*" multiple hidden disabled={busy}
-          onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} />
-        <span role="button" className="button">{t('ui.capture.gallery_btn')}</span>
-      </label>
-      {step === 'capture' && msg && <p role="alert" className={busy ? 'notice' : undefined}>{msg}</p>}
-      <p>
-        <button className="button-main" disabled={busy || photos.length === 0} onClick={() => send()}>{t('ui.capture.analyze_btn')}</button>
-      </p>
-    </section>
-  )
+    if (step === 'capture' || step === 'retake') return (
+      <section className="photo">
+        <h2>{t('ui.capture.title')}</h2>
+        {step === 'retake' && msg && <p role="alert">{msg}</p>}
+        <p>{t('ui.capture.photo_count', { n: photos.length, max: MAX_PHOTOS })}</p>
+        <div className="photo-list">
+          {photos.map((p) => (
+            <figure key={p.id}>
+              <img src={p.url} alt="" width={96} height={96} />
+              <button onClick={() => remove(p.id)}>{t('ui.capture.remove_photo')}</button>
+            </figure>
+          ))}
+        </div>
+        <label>
+          <input type="file" accept="image/*" capture="environment" hidden disabled={busy}
+            onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} />
+          <span role="button" className="button">{t('ui.capture.take_photo_btn')}</span>
+        </label>{' '}
+        <label>
+          <input type="file" accept="image/*" multiple hidden disabled={busy}
+            onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} />
+          <span role="button" className="button">{t('ui.capture.gallery_btn')}</span>
+        </label>
+        {step === 'capture' && msg && <p role="alert" className={busy ? 'notice' : undefined}>{msg}</p>}
+        <p>
+          <button className="button-main" disabled={busy || photos.length === 0} onClick={() => send()}>{t('ui.capture.analyze_btn')}</button>
+        </p>
+        {step === 'capture' && (
+          <button disabled={busy} onClick={() => { setMessage(null); setStep('tips') }}>{t('common.back')}</button>
+        )}
+      </section>
+    )
 
-  if (step === 'sending') return (
-    <section className="photo">
-      {/* Upload done, the server is still checking the photo (the real server can take several seconds). */}
-      <p role="status">{pct >= 100 ? t('ui.uploading.title') : t('ui.uploading.progress', { pct })}</p>
-      {pct >= 100 ? <div className="spinner" /> : <progress value={pct} max={100} />}
-    </section>
-  )
+    if (step === 'sending') return (
+      <section className="photo">
+        {/* Upload done, the server is still checking the photo (the real server can take several seconds). */}
+        <p role="status">{pct >= 100 ? t('ui.uploading.title') : t('ui.uploading.progress', { pct })}</p>
+        {pct >= 100 ? <div className="spinner" /> : <progress value={pct} max={100} />}
+      </section>
+    )
 
-  if (step === 'failed') return (
-    <section className="photo">
-      <p role="alert">{msg}</p>
-      <button className="button-main" onClick={() => send()}>{t('common.retry')}</button>{' '}
-      <button onClick={() => { sameAnswer.current = undefined; setOpenCase(null); setStep('capture') }}>{t('common.back')}</button>
-    </section>
-  )
+    if (step === 'failed') return (
+      <section className="photo">
+        <p role="alert">{msg}</p>
+        <button className="button-main" onClick={() => send()}>{t('common.retry')}</button>{' '}
+        <button onClick={() => { sameAnswer.current = undefined; setOpenCase(null); setStep('capture') }}>{t('common.back')}</button>
+      </section>
+    )
 
-  if (step === 'same_problem' && openCase) return (
-    <section className="photo same-problem">
-      {openCase.thumb && <img src={openCase.thumb} alt="" width={96} height={96} />}
-      <h2>{t('ui.same_problem.title')}</h2>
-      <button className="button-main" onClick={() => answerSame(true)}>{t('ui.same_problem.yes_btn')}</button>
-      <button className="button-main" onClick={() => answerSame(false)}>{t('ui.same_problem.no_btn')}</button>
-      <button onClick={() => { setOpenCase(null); setStep('capture') }}>{t('common.back')}</button>
-    </section>
-  )
+    if (step === 'same_problem' && openCase) return (
+      <section className="photo same-problem">
+        {openCase.thumb && <img src={openCase.thumb} alt="" width={96} height={96} />}
+        <h2>{t('ui.same_problem.title')}</h2>
+        <button className="button-main" onClick={() => answerSame(true)}>{t('ui.same_problem.yes_btn')}</button>
+        <button className="button-main" onClick={() => answerSame(false)}>{t('ui.same_problem.no_btn')}</button>
+        <button onClick={() => { setOpenCase(null); setStep('capture') }}>{t('common.back')}</button>
+      </section>
+    )
 
-  if (step === 'question' && caseId && next?.type === 'question') return (
-    <QuestionScreen key={next.question_id} lang={lang} caseId={caseId} question={next} prefer={prefer}
-      onNext={(n, given) => { setAnswers((a) => a && [...a, given]); goTo(caseId, n) }} onCaseGone={(e) => startOver(errorRef(e))} />
-  )
+    if (step === 'question' && caseId && next?.type === 'question') return (
+      <QuestionScreen key={next.question_id} lang={lang} caseId={caseId} question={next} prefer={prefer}
+        onNext={(n, given) => { setAnswers((a) => a && [...a, given]); goTo(caseId, n) }} onCaseGone={(e) => startOver(errorRef(e))} />
+    )
 
-  if (step === 'diagnosis' && next?.type === 'diagnosis') return (
-    <DiagnosisScreen lang={lang} diagnosis={next} onSeePlan={() => setStep('plan')} />
-  )
-  if (step === 'plan' && caseId) return (
-    <PlanScreen key={caseId} lang={lang} caseId={caseId} prefer={prefer}
-      onBack={next?.type === 'diagnosis' ? () => setStep('diagnosis') : undefined} />
-  )
-  if (step === 'escalation' && next?.type === 'escalation') return (
-    <EscalationScreen lang={lang} escalation={next} kvk={kvkFor(district)}
-      summary={{ photos: photos.map((p) => p.url), answers, possible: top3.map((x) => x.disease_id) }}
-      onNewScan={() => { clearPhotos(); startOver(null) }} />
-  )
+    if (step === 'diagnosis' && next?.type === 'diagnosis') return (
+      <DiagnosisScreen lang={lang} diagnosis={next} onSeePlan={() => setStep('plan')} />
+    )
+    if (step === 'plan' && caseId) return (
+      <PlanScreen key={caseId} lang={lang} caseId={caseId} prefer={prefer}
+        onBack={next?.type === 'diagnosis' ? () => setStep('diagnosis') : undefined} />
+    )
+    if (step === 'escalation' && next?.type === 'escalation') return (
+      <EscalationScreen lang={lang} escalation={next} kvk={kvkFor(district)}
+        summary={{ photos: photos.map((p) => p.url), answers, possible: top3.map((x) => x.disease_id) }}
+        onNewScan={() => { clearPhotos(); startOver(null) }} />
+    )
 
-  return null
+    return null
+  }
+
+  return <>{step !== 'resuming' && <StepDots current={DOT[step]} />}{screen()}</>
 }

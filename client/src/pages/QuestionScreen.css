@@ -1,14 +1,15 @@
-/* The column and the Next button come from index.css. */
+/* The card and the Next button come from index.css. */
 .question-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-m);
+  gap: var(--gap);
 }
 
 .question-option {
   position: relative;
   border: var(--line-chosen) solid var(--outline);
   color: var(--text);
+  font-weight: normal;
 }
 
 .question-picture {
@@ -45,6 +46,4 @@
   animation: spin 1s linear infinite;
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
+/* @keyframes spin is in index.css. */

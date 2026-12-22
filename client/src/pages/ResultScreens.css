@@ -1,22 +1,22 @@
-/* The column and the buttons come from index.css. */
+/* The card, the summary box and the buttons come from index.css. */
 .result-confidence {
   font-weight: var(--bold);
   color: var(--green);
 }
 
 .result-call {
-  margin-bottom: var(--space-xs);
+  margin-bottom: var(--space-s);
+}
+
+.result-call + p {
+  color: var(--text-quiet);
+  text-align: center;
 }
 
 .result-summary {
   display: flex;
   flex-direction: column;
   gap: var(--space-s);
-  padding: var(--space-l);
-  border: var(--line) solid var(--divider);
-  border-radius: var(--radius);
-  background: var(--surface);
-  text-align: start;
 }
 
 .result-summary h4 {
