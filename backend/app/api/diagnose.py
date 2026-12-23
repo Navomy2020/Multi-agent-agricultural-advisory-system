@@ -2,12 +2,12 @@
 
 One request does everything, in ONE database transaction (design doc section 3.1):
 
-    photos -> [open-case check] -> save photos -> input gate -> CNN (T applied once)
+    photos -> [open-case check] -> input gate + CNN (T applied once) -> save photos
            -> engine start (context from the ``fields`` table, via engine_adapter)
            -> save engine_state -> state moves through ``transition()`` -> answer
 
-If anything fails half way, the transaction is rolled back: no case, no events. The
-only things that can stay behind are photo files (orphans; harmless for v1).
+If anything fails half way, the transaction is rolled back (no case, no events) and the
+photo files this request wrote are deleted. Files are handled only by app/storage.py.
 
 Three ways in, chosen by the form fields (openapi.yaml, ``diagnose``):
 
@@ -17,23 +17,19 @@ Three ways in, chosen by the form fields (openapi.yaml, ``diagnose``):
 * ``case_id``: new photos for a case in state RETAKE.
 """
 
-import hashlib
-import io
 import logging
 import uuid
 from collections.abc import Callable
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 from fastapi.responses import JSONResponse
-from PIL import Image
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import engine_adapter
+from app import engine_adapter, storage
 from app.api.errors import ApiError, bad_request, not_found, validation, wrong_state
 from app.cases.service import CaseNotOpen, Outcome, confirm_case, start_case
 from app.cases.state_machine import (
@@ -43,7 +39,6 @@ from app.cases.state_machine import (
     engine_payload,
     transition,
 )
-from app.config import REPO_ROOT, get_settings
 from app.db.models import (
     Case,
     CaseEvent,
@@ -69,7 +64,6 @@ router = APIRouter()
 
 MAX_PHOTOS = 3
 KCC_NUMBER = "1800-180-1551"  # DECISIONS.md #13: "KCC number is 1800-180-1551 as given"
-MAGIC = {b"\xff\xd8\xff": "jpg", b"\x89PNG\r\n\x1a\n": "png"}  # JPEG and PNG only
 
 
 # -----------------------------------------------------------------------------
@@ -95,8 +89,7 @@ def msg(key: str, **params: Any) -> dict[str, Any]:
 @dataclass(frozen=True)
 class Photo:
     data: bytes
-    ext: str  # "jpg" or "png"
-    sha256: str
+    info: storage.PhotoInfo  # type, sha256, width, height
 
 
 def read_photos(files: list[UploadFile]) -> list[Photo]:
@@ -108,34 +101,28 @@ def read_photos(files: list[UploadFile]) -> list[Photo]:
     photos = []
     for f in files:
         data = f.file.read(MAX_IMAGE_BYTES + 1)  # never read more than one byte over the limit
-        if len(data) > MAX_IMAGE_BYTES:
-            raise ApiError(413, "IMAGE_TOO_LARGE", "err.image_too_large", max_mb=MAX_IMAGE_BYTES // 1024**2)
-        ext = next((e for magic, e in MAGIC.items() if data.startswith(magic)), None)
-        if ext is None:
-            raise validation("photos", "err.upload.invalid_image")
-        photos.append(Photo(data, ext, hashlib.sha256(data).hexdigest()))
+        try:
+            photos.append(Photo(data, storage.describe(data)))
+        except storage.PhotoTooLargeError as exc:
+            raise ApiError(413, "IMAGE_TOO_LARGE", "err.image_too_large", max_mb=MAX_IMAGE_BYTES // 1024**2) from exc
+        except storage.UnsupportedPhotoError as exc:
+            raise validation("photos", "err.upload.invalid_image") from exc
     return photos
 
 
-def store_photos(session: Session, case: Case, photos: list[Photo], kind: ImageKind) -> list[Path]:
-    """Write the files to the photo folder; only the KEY goes into case_images."""
-    root = get_settings().photo_dir
-    root = root if root.is_absolute() else REPO_ROOT / root
-    written: list[Path] = []
+def store_photos(
+    session: Session, case: Case, photos: list[Photo], kind: ImageKind, written: list[str]
+) -> None:
+    """Save each file through storage; only the KEY goes into case_images. Every saved key is
+    added to ``written`` at once, so the caller can delete the files if the request fails."""
     for p in photos:
-        key = f"{case.id}/{p.sha256}.{p.ext}"
-        path = root / key
-        if not path.exists():
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(p.data)
-            written.append(path)
-        with Image.open(io.BytesIO(p.data)) as img:  # header only: cheap
-            width, height = img.size
+        key = storage.save(case.id, kind.value, p.data)
+        written.append(key)
         session.add(
-            CaseImage(case_id=case.id, kind=kind, storage_key=key, sha256=p.sha256, width=width, height=height)
+            CaseImage(case_id=case.id, kind=kind, storage_key=key, sha256=p.info.sha256,
+                      width=p.info.width, height=p.info.height)
         )
     session.flush()
-    return written
 
 
 def event(session: Session, case: Case, type_: CaseEventType, payload: dict[str, Any]) -> None:
@@ -230,7 +217,9 @@ def classify_all(photos: list[Photo]) -> list[Classified]:
         raise validation("photos", "err.upload.invalid_image") from exc
 
 
-def run_pipeline(session: Session, case: Case, field: Field, photos: list[Photo]) -> JSONResponse:
+def run_pipeline(
+    session: Session, case: Case, field: Field, photos: list[Photo], written: list[str]
+) -> JSONResponse:
     """Case is NEW (first photos) or RETAKE (new photos). Returns the contract's response."""
     retaking = case.state == CaseState.RETAKE
     try:
@@ -239,46 +228,41 @@ def run_pipeline(session: Session, case: Case, field: Field, photos: list[Photo]
         raise context_error(exc) from exc
 
     results = classify_all(photos)
-    written = store_photos(session, case, photos, ImageKind.retake if retaking else ImageKind.diagnosis)
-    try:
-        refused = next((r.gate.reason for r in results if not r.gate.passed), None)
-        for photo, r in zip(photos, results, strict=True):
-            x = r.gate.measurements
-            event(
-                session, case, CaseEventType.gate_result,
-                {"sha256": photo.sha256, "reason": r.gate.reason, "passed": r.gate.passed,
-                 "blur": x.blur, "mean": x.mean, "dark_share": x.dark_share, "bright_share": x.bright_share},
-            )
+    store_photos(session, case, photos, ImageKind.retake if retaking else ImageKind.diagnosis, written)
+    refused = next((r.gate.reason for r in results if not r.gate.passed), None)
+    for photo, r in zip(photos, results, strict=True):
+        x = r.gate.measurements
+        event(
+            session, case, CaseEventType.gate_result,
+            {"sha256": photo.info.sha256, "reason": r.gate.reason, "passed": r.gate.passed,
+             "blur": x.blur, "mean": x.mean, "dark_share": x.dark_share, "bright_share": x.bright_share},
+        )
 
-        if refused is not None:  # one bad photo is enough: ask for new ones
-            transition(session, case.id, Event.RETAKE_REFUSED if retaking else Event.GATE_REFUSED,
-                       {"reason": refused})
-            session.refresh(case)
-            return response_json(case, retake_step(refused))
-
-        transition(session, case.id, Event.RETAKE_PASSED if retaking else Event.GATE_PASSED)
-        probs = average([r.prediction.probs for r in results if r.prediction])
-        case.top3 = top3_of(probs)  # temperature already applied once, inside classify()
-        session.flush()
-        event(session, case, CaseEventType.prediction, {"top3": case.top3, "photos": len(photos)})
-        transition(session, case.id, Event.CNN_PREDICTED)
-
-        # No OOD threshold yet (classifier.py only collects energy values): ood=False. The
-        # engine still treats a low top probability as "no usable photo" (EngineConfig.ood_max_prob).
-        step = engine_adapter.engine_start(session, case, ei.CnnOutput(probs=probs, ood=False))
-        case.engine_state = step.state.to_dict()
-        case.posterior = step.state.posterior
-        case.questions_asked = len(step.state.asked)
-        if isinstance(step, ei.Confirm):
-            case.diagnosis = step.disease_id
-        session.flush()
-        transition(session, case.id, engine_event(step, after_answer=False), engine_payload(step))
+    if refused is not None:  # one bad photo is enough: ask for new ones
+        transition(session, case.id, Event.RETAKE_REFUSED if retaking else Event.GATE_REFUSED,
+                   {"reason": refused})
         session.refresh(case)
-        return response_json(case, engine_step_json(PostgresKnowledgeRepo(session), step))
-    except BaseException:
-        for path in written:  # the transaction rolls back, so the files would be orphans
-            path.unlink(missing_ok=True)
-        raise
+        return response_json(case, retake_step(refused))
+
+    transition(session, case.id, Event.RETAKE_PASSED if retaking else Event.GATE_PASSED)
+    probs = average([r.prediction.probs for r in results if r.prediction])
+    case.top3 = top3_of(probs)  # temperature already applied once, inside classify()
+    session.flush()
+    event(session, case, CaseEventType.prediction, {"top3": case.top3, "photos": len(photos)})
+    transition(session, case.id, Event.CNN_PREDICTED)
+
+    # No OOD threshold yet (classifier.py only collects energy values): ood=False. The
+    # engine still treats a low top probability as "no usable photo" (EngineConfig.ood_max_prob).
+    step = engine_adapter.engine_start(session, case, ei.CnnOutput(probs=probs, ood=False))
+    case.engine_state = step.state.to_dict()
+    case.posterior = step.state.posterior
+    case.questions_asked = len(step.state.asked)
+    if isinstance(step, ei.Confirm):
+        case.diagnosis = step.disease_id
+    session.flush()
+    transition(session, case.id, engine_event(step, after_answer=False), engine_payload(step))
+    session.refresh(case)
+    return response_json(case, engine_step_json(PostgresKnowledgeRepo(session), step))
 
 
 def average(distributions: list[dict[str, float]]) -> dict[str, float]:
@@ -315,36 +299,42 @@ def diagnose(
         raise bad_request()
     uploads = read_photos(photos)
 
-    with scope() as session:
-        field = session.get(Field, field_id)
-        if field is None:
-            raise not_found("field")
+    written: list[str] = []  # storage keys saved by this request
+    try:
+        with scope() as session:  # commits when this block ends
+            field = session.get(Field, field_id)
+            if field is None:
+                raise not_found("field")
 
-        if case_id is not None:  # retake
-            case = session.scalars(
-                select(Case).where(Case.id == case_id).with_for_update().execution_options(populate_existing=True)
-            ).one_or_none()
-            if case is None:
-                raise not_found("case")
-            if case.field_id != field_id or case.state != CaseState.RETAKE:
-                raise wrong_state(case.state.value)
-            return run_pipeline(session, case, field, uploads)
+            if case_id is not None:  # retake
+                case = session.scalars(
+                    select(Case).where(Case.id == case_id).with_for_update().execution_options(populate_existing=True)
+                ).one_or_none()
+                if case is None:
+                    raise not_found("case")
+                if case.field_id != field_id or case.state != CaseState.RETAKE:
+                    raise wrong_state(case.state.value)
+                return run_pipeline(session, case, field, uploads, written)
 
-        try:
-            if existing_case_id is not None:  # the farmer's answer to "same problem?"
-                result = confirm_case(session, field_id, existing_case_id, bool(same_problem))
-            else:
-                result = start_case(session, field_id)
-        except CaseNotFound as exc:
-            raise not_found("case") from exc
-        except CaseNotOpen as exc:
-            raise wrong_state(exc.state.value) from exc
+            try:
+                if existing_case_id is not None:  # the farmer's answer to "same problem?"
+                    result = confirm_case(session, field_id, existing_case_id, bool(same_problem))
+                else:
+                    result = start_case(session, field_id)
+            except CaseNotFound as exc:
+                raise not_found("case") from exc
+            except CaseNotOpen as exc:
+                raise wrong_state(exc.state.value) from exc
 
-        if result.outcome == Outcome.NEEDS_CONFIRMATION:
-            # Nothing is stored (raising rolls the transaction back). The app asks the farmer
-            # "Is this the same problem?" and sends the photos again with the answer.
-            raise ApiError(409, "OPEN_CASE_EXISTS", "err.open_case_exists",
-                           case_id=str(result.case.id), state=result.case.state.value)
-        if result.outcome == Outcome.RESUMED:
-            return resume_json(session, result.case)
-        return run_pipeline(session, result.case, field, uploads)
+            if result.outcome == Outcome.NEEDS_CONFIRMATION:
+                # Nothing is stored (raising rolls the transaction back). The app asks the farmer
+                # "Is this the same problem?" and sends the photos again with the answer.
+                raise ApiError(409, "OPEN_CASE_EXISTS", "err.open_case_exists",
+                               case_id=str(result.case.id), state=result.case.state.value)
+            if result.outcome == Outcome.RESUMED:
+                return resume_json(session, result.case)
+            return run_pipeline(session, result.case, field, uploads, written)
+    except BaseException:
+        for key in written:  # the transaction was rolled back, so the files would be orphans
+            storage.delete(key)
+        raise

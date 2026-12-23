@@ -65,9 +65,10 @@ def send(method: str, url: str, op: dict[str, Any]):
 
 # Endpoints that are real now: they need the database, the model and a real photo, so their
 # contract tests live next to their other tests (test_diagnose.py validates every response
-# against the same schemas; test_answer.py does the same for answerQuestion and getCase).
+# against the same schemas; test_answer.py does the same for answerQuestion and getCase,
+# test_plan.py for createPlan and getPlan).
 # test_server_has_every_contract_endpoint still covers them.
-REAL_ENDPOINTS = {"diagnose", "answerQuestion", "getCase"}
+REAL_ENDPOINTS = {"diagnose", "answerQuestion", "getCase", "createPlan", "getPlan"}
 
 
 @pytest.mark.parametrize("operation_id", sorted(set(OPERATIONS) - REAL_ENDPOINTS))

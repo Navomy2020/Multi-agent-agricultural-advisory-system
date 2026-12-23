@@ -14,11 +14,11 @@ type Translate = (key: string, params?: Params) => string
 const translator = (lang: Lang): Translate => (key, params = {}) => safeRender(key, params, lang)
 const isConflict = (e: unknown) => (e as Partial<ApiError>)?.status === 409
 
-type Props = { lang: Lang; caseId: string; prefer?: string; onBack?: () => void }
+type Props = { lang: Lang; caseId: string; prefer?: string; onBack?: () => void; onNewScan?: () => void }
 type Shown = { plan: Plan; savedOn?: string }     // savedOn: this copy came from the phone
 
 /** The plan of one case. Mount it with key={caseId}. */
-export default function PlanScreen({ lang, caseId, prefer, onBack }: Props) {
+export default function PlanScreen({ lang, caseId, prefer, onBack, onNewScan }: Props) {
   const t = translator(lang)
   const [shown, setShown] = useState<Shown | null>(() => loadPlan(caseId))
   const [asking, setAsking] = useState(false)     // no plan yet: the two questions come first
@@ -45,7 +45,12 @@ export default function PlanScreen({ lang, caseId, prefer, onBack }: Props) {
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- only on start and on "Try again"
   }, [attempt])
 
-  const back = onBack && <button type="button" onClick={onBack}>{t('common.back')}</button>
+  const back = (onBack || onNewScan) && (
+    <>
+      {onBack && <button type="button" onClick={onBack}>{t('common.back')}</button>}
+      {onNewScan && <button type="button" onClick={onNewScan}>{t('ui.diagnosis.new_scan_btn')}</button>}
+    </>
+  )
 
   if (shown) return <PlanView lang={lang} plan={shown.plan} savedOn={shown.savedOn}>{back}</PlanView>
   if (asking) return <PlanQuestions lang={lang} caseId={caseId} prefer={prefer} onPlan={accept}>{back}</PlanQuestions>

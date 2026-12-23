@@ -5,17 +5,21 @@ makes its own field, so the one-open-case rule of one test never touches another
 Photos are written to a temporary folder.
 """
 
+import hashlib
+import io
 import uuid
+from contextlib import contextmanager
 
 import pytest
 from conftest import new_field
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator
 from photos import blurry_photo, good_photo
+from PIL import Image
 from sqlalchemy import func, select
 from test_contract import OPENAPI_URI, OPERATIONS, REGISTRY, SPEC
 
-from app import engine_adapter
+from app import engine_adapter, storage
 from app.api.diagnose import session_scope
 from app.config import get_settings
 from app.contract import resolve
@@ -91,8 +95,10 @@ def test_good_photo_gives_a_real_question_or_a_diagnosis(client, scope, tmp_path
     # the photo: file saved, only the key in the database
     with scope() as s:
         image = s.scalars(select(CaseImage).where(CaseImage.case_id == uuid.UUID(body["case_id"]))).one()
-    assert (tmp_path / image.storage_key).read_bytes() == good_photo()
-    assert not image.storage_key.startswith(("/", "C:")) and image.kind.value == "diagnosis"
+    assert storage.load(image.storage_key) == good_photo()
+    assert image.storage_key.startswith(f"{body['case_id']}/diagnosis/") and image.kind.value == "diagnosis"
+    assert image.sha256 == hashlib.sha256(good_photo()).hexdigest()
+    assert (image.width, image.height) == Image.open(io.BytesIO(good_photo())).size
 
 
 def test_engine_state_is_saved_and_can_be_loaded_again(client, scope) -> None:
@@ -293,3 +299,35 @@ def test_when_the_engine_fails_everything_is_rolled_back(client, scope, monkeypa
     assert not list(tmp_path.rglob("*.jpg")), "photo files of a rolled-back request must be removed"
     monkeypatch.undo()
     assert post(client, field_id).status_code == 200  # the field is free: the farmer can try again
+
+
+def test_diagnose_writes_photos_only_through_storage(client, scope, monkeypatch) -> None:
+    saved = []
+    real_save = storage.save
+
+    def spy(case_id, kind, data):
+        saved.append((str(case_id), kind))
+        return real_save(case_id, kind, data)
+
+    monkeypatch.setattr(storage, "save", spy)
+    body = post(client, new_field(scope), n_photos=2).json()
+    assert saved == [(body["case_id"], "diagnosis")] * 2
+
+
+def test_a_failed_commit_leaves_no_photo_files(client, scope, tmp_path) -> None:
+    @contextmanager
+    def commit_fails():
+        with scope() as s:
+            yield s
+            raise RuntimeError("commit failed")
+
+    app.dependency_overrides[session_scope] = lambda: commit_fails
+    with pytest.raises(RuntimeError):
+        post(client, new_field(scope))
+    assert not list(tmp_path.rglob("*.jpg"))
+
+
+def test_an_oversized_file_is_413(client, scope) -> None:
+    response = post(client, new_field(scope), b"\xff\xd8\xff" + b"0" * (5 * 1024 * 1024))
+    assert response.status_code == 413 and response.json()["error_code"] == "IMAGE_TOO_LARGE"
+    validate_against_contract(413, response.json())

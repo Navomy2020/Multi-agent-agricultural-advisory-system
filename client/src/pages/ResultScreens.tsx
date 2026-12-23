@@ -23,9 +23,10 @@ type DiagnosisProps = {
   lang: Lang
   diagnosis: Extract<NextStep, { type: 'diagnosis' }>
   onSeePlan: () => void
+  onNewScan?: () => void
 }
 
-export function DiagnosisScreen({ lang, diagnosis, onSeePlan }: DiagnosisProps) {
+export function DiagnosisScreen({ lang, diagnosis, onSeePlan, onNewScan }: DiagnosisProps) {
   const confidence = confidenceKey(diagnosis.posterior, diagnosis.confirmed)
   // The API issues a plan only for a confirmed disease, and never for a healthy leaf.
   // The real server sends name.key "disease.<id>"; the contract's disease names are "dx.<id>". Use the contract key.
@@ -41,6 +42,9 @@ export function DiagnosisScreen({ lang, diagnosis, onSeePlan }: DiagnosisProps) 
         <button type="button" className="result-main" onClick={onSeePlan}>
           {safeRender('ui.diagnosis.view_plan_btn', {}, lang)}
         </button>
+      )}
+      {onNewScan && (
+        <button type="button" onClick={onNewScan}>{safeRender('ui.diagnosis.new_scan_btn', {}, lang)}</button>
       )}
       <CallCentre lang={lang} />
       <p><small>{safeRender('disclaimer.advisory_notice', {}, lang)}</small></p>
