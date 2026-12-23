@@ -251,10 +251,12 @@ export default function PhotoFlow({ lang, fieldId, district, prefer }: { lang: L
   )
 
   if (step === 'diagnosis' && next?.type === 'diagnosis') return (
-    <DiagnosisScreen lang={lang} diagnosis={next} onSeePlan={() => setStep('plan')} />
+    <DiagnosisScreen lang={lang} diagnosis={next} onSeePlan={() => setStep('plan')}
+      onNewScan={() => { clearPhotos(); startOver(null) }} />
   )
   if (step === 'plan' && caseId) return (
     <PlanScreen key={caseId} lang={lang} caseId={caseId} prefer={prefer}
+      onNewScan={() => { clearPhotos(); startOver(null) }}
       onBack={next?.type === 'diagnosis' ? () => setStep('diagnosis') : undefined} />
   )
   if (step === 'escalation' && next?.type === 'escalation') return (

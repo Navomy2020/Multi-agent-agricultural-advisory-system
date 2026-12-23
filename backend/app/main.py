@@ -7,9 +7,10 @@ from contextlib import asynccontextmanager
 import psycopg
 from fastapi import FastAPI
 
-from app.api import answer, diagnose, errors, stub
+from app.api import answer, diagnose, errors, plan, stub
 from app.config import get_settings
 from app.ml.classifier import get_classifier
+from app.plans.provider import get_plan_provider
 
 # Without this, Python hides our INFO messages (such as the classifier's energy score).
 logging.basicConfig(level=logging.INFO)
@@ -20,6 +21,7 @@ logger = logging.getLogger(__name__)
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     """Code before "yield" runs once, when the server starts."""
     get_classifier()
+    get_plan_provider()  # a wrong PLAN_PROVIDER stops the server now, not at the first plan
     yield
 
 
@@ -27,6 +29,7 @@ app = FastAPI(title="Krishimitra Crop Health Agent", lifespan=lifespan)
 # The contract's endpoints. For now they return openapi.yaml's examples (see app/api/stub.py).
 app.include_router(diagnose.router)  # real (A6)
 app.include_router(answer.router)  # real (Day 11): answer + get case; must come BEFORE the stub
+app.include_router(plan.router)  # real (Day 12), plan from a stub until B's generator is in
 app.include_router(stub.router)
 errors.install(app)
 

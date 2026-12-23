@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -17,9 +18,12 @@ class Settings(BaseSettings):
     database_url: str
     app_env: str = "dev"
     onnx_model_path: Path = Path("disease_classifier_v1/model.onnx")
-    # Where uploaded photos are saved (a local folder for now; MinIO/S3 later).
-    # Only the key (a path below this folder) goes into case_images.storage_key.
-    photo_dir: Path = Path("data/uploads")
+    # Uploaded photos (app/storage.py). "local" = a folder on this computer; MinIO/S3 later.
+    # Only the key (a path below the folder) goes into case_images.storage_key.
+    photo_storage: Literal["local"] = "local"
+    photo_dir: Path = Path("data/images")
+    # Who writes treatment plans (app/plans/provider.py): "stub" = the contract's sample plan.
+    plan_provider: Literal["stub", "generator"] = "stub"
 
 
 @lru_cache

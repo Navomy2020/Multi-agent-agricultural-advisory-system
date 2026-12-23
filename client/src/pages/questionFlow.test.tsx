@@ -396,7 +396,8 @@ describe('treatment plan', () => {
     })]
     await answer('opt.lesion_shape.oval')
     await heading(text('dx.normal'))
-    expect(screen.queryAllByRole('button')).toHaveLength(0)
+    // The only button is the way back to a new scan.
+    expect(screen.queryAllByRole('button').map((b) => b.textContent)).toEqual([text('ui.diagnosis.new_scan_btn')])
     expect(screen.queryByText(text('ui.diagnosis.view_plan_btn'))).toBeNull()
   })
 })
