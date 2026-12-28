@@ -39,7 +39,8 @@ SICK = [d["id"] for d in DISEASES if d["id"] != "normal"]
 DRAFT, SAFETY = "disclaimer.draft_pop_2016", "disclaimer.chemical_safety"
 
 SCHEMA = json.loads((CONTRACTS / "plan.schema.json").read_text(encoding="utf-8"))
-# D7/S3: accepted as a written diff, not merged yet. Applied here in memory only.
+# D7/S3: "disclaimer as an array" is accepted as a written diff, but A's contract PR is not merged
+# (checked on main 3f72247). Applied here in memory only; delete this line when the PR is merged.
 SCHEMA["properties"]["disclaimer"] = {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/message"}}
 VALIDATOR = Draft202012Validator(SCHEMA, format_checker=Draft202012Validator.FORMAT_CHECKER)
 KEYS = {
@@ -275,15 +276,14 @@ def test_tungro_text_says_the_spray_is_against_the_insect():
 def test_normal_and_bad_inputs_are_refused():
     with pytest.raises(NoPlanForNormal):
         make(disease="normal")
-    for bad in ({"disease": "nope"}, {"preference": "magic"}, {"area_ha": Decimal(0)}, {"area_ha": 1.5},
-                {"days_to_harvest": -1}):
+    for bad in ({"disease": "nope"}, {"preference": "magic"}, {"area_ha": Decimal(0)}, {"area_ha": 1.5}):
         with pytest.raises(ValueError):
             make(**{"disease": "blast", **bad})
 
 
 # ---- schedule -----------------------------------------------------------------
-@pytest.mark.parametrize(("harvest", "day"), [(None, 7), (70, 7), (7, 7), (5, 5), (0, 0)])
-def test_recheck_day(harvest, day):
+@pytest.mark.parametrize(("harvest", "day"), [(None, 7), (70, 7), (7, 7), (5, 7), (0, 7)])
+def test_recheck_is_always_day_7(harvest, day):  # the follow-up accepts only day 7 or 14
     plan = make(disease="blast", days_to_harvest=harvest).plan
     check = plan["steps"][-1]
     assert (check["action"], check["day_offset"]) == ("check", day)
@@ -299,3 +299,116 @@ def test_fixture_repeat_spray(repeat, harvest, days):  # FIXTURE phi_days: 7 wit
                   days_to_harvest=harvest)
     assert [s["day_offset"] for s in sprays(result)] == days
     assert [s["text"]["params"]["day"] for s in sprays(result)] == days
+
+
+# ---- days to harvest (part 2) -------------------------------------------------
+DURATIONS = load_rows("variety_durations")
+CHECK_HARVEST = "plan.step.check_harvest_date"
+
+
+def keys(result):
+    return [s["text"]["key"] for s in result.plan["steps"]]
+
+
+def valid(result):
+    return [e.message for e in VALIDATOR.iter_errors(result.plan)] == []
+
+
+def test_variety_table_uses_the_lowest_printed_number_and_has_no_ambiguous_name():
+    names = [n for r in DURATIONS for n in (r["variety"], r["code"]) if n]
+    plain = [re.sub(r"[^a-z0-9]", "", n.lower()) for n in names]
+    assert len(DURATIONS) == 92 and len(set(plain)) == len(plain)
+    for r in DURATIONS:
+        assert int(r["duration_min_days"]) == min(map(int, re.findall(r"\d+", r["duration_printed"])))
+        assert re.fullmatch(r"KAU-POP p\.([5-9]|1[0-2])", r["pop_ref"])
+
+
+@pytest.mark.parametrize(("variety", "das", "days", "source"), [
+    ("Uma", 100, 15, "variety"),  # printed 115-120, Punja 120-135: the lowest is 115
+    ("uma (mo 16)", 100, 15, "variety"), ("MO-16", 100, 15, "variety"), ("Vyttila 1", 100, 15, "variety"),
+    ("Uma", 115, 0, "variety"), ("Uma", 116, 0, "overdue"),
+    ("Not a variety", 100, None, "unknown"), (None, 100, None, "unknown"), ("", 100, None, "unknown"),
+])
+def test_days_to_harvest_from_the_variety(variety, das, days, source):
+    result = make(disease="blast", variety=variety, days_to_harvest=None, sowing_date=TODAY - timedelta(days=das))
+    assert (result.plan["field"]["days_to_harvest"], result.harvest_source) == (days, source)
+    assert (CHECK_HARVEST in keys(result)) == (source != "variety") and valid(result)
+
+
+@pytest.mark.parametrize(("farmer", "days", "source"), [
+    (0, 0, "farmer"), (60, 60, "farmer"), (200, 200, "farmer"), (201, None, "unknown"), (-1, None, "unknown"),
+])
+def test_the_farmers_number_wins_and_a_bad_number_is_unknown(farmer, days, source):
+    result = make(disease="blast", variety="Uma", days_to_harvest=farmer)  # Uma alone would give 70
+    assert (result.plan["field"]["days_to_harvest"], result.harvest_source) == (days, source)
+    assert (CHECK_HARVEST in keys(result)) == (source == "unknown") and valid(result)
+
+
+def test_phi_drops_a_treatment_near_the_computed_harvest():
+    rows = [row("tr_dead_heart_06"), row(QUINALPHOS)]  # PHI 3 and 7 days
+    result = make(rows, variety="Uma", days_to_harvest=None, sowing_date=TODAY - timedelta(days=110))  # 5 days left
+    assert [s["treatment_id"] for s in sprays(result)] == ["tr_dead_heart_06"]
+    [out] = result.excluded
+    assert (out.treatment_id, out.reason, out.phi_days, out.days_to_harvest) == (QUINALPHOS, "phi", 7, 5)
+
+
+def test_unknown_variety_keeps_the_treatment_and_warns_first():
+    result = make([row(QUINALPHOS)], variety="Not a variety", days_to_harvest=None)
+    assert keys(result) == [CHECK_HARVEST, "plan.step.spray_no_water", "plan.recheck.notice"]
+    assert result.plan["field"]["days_to_harvest"] is None and not result.excluded and valid(result)
+
+
+def test_crop_past_its_duration_drops_phi_rows_and_warns():
+    result = make([row(QUINALPHOS)], variety="Uma", days_to_harvest=None, sowing_date=TODAY - timedelta(days=130))
+    assert reasons(result) == {QUINALPHOS: "phi"} and valid(result)
+    assert keys(result) == [CHECK_HARVEST, "plan.step.contact_kvk", "plan.recheck.notice"]
+
+
+def test_every_treatment_dropped_by_phi_still_gives_a_valid_plan():
+    result = make([row("tr_dead_heart_06"), row(QUINALPHOS)], days_to_harvest=2)
+    assert set(reasons(result).values()) == {"phi"} and valid(result)
+    assert keys(result) == ["plan.step.contact_kvk", "plan.recheck.notice"]
+
+
+def test_blast_and_dead_heart_plans_from_the_whole_csv():
+    blast = make(disease="blast", variety="Jyothi", days_to_harvest=None)
+    assert valid(blast) and sprays(blast)[0]["treatment_id"].startswith("tr_blast_")
+    pest = make(disease="dead_heart", variety="Jyothi", days_to_harvest=None)
+    assert valid(pest) and sprays(pest)[0]["treatment_id"].startswith("tr_dead_heart_")
+    assert sprays(pest)[0]["pop_ref"] == "KAU-POP p.31"  # Table 10, the insecticide guide
+
+
+def test_the_new_key_is_declared_in_english_only():
+    entry = KEYS[CHECK_HARVEST]
+    assert entry["en"] and entry["ml"] == "" and entry["params"] == {}
+
+
+# ---- dates --------------------------------------------------------------------
+@pytest.mark.parametrize(("today", "check"), [
+    (date(2026, 11, 27), "2026-12-04"), (date(2026, 12, 28), "2027-01-04"), (date(2028, 2, 25), "2028-03-03"),
+], ids=["month", "year", "leap"])
+def test_dates_cross_a_month_and_a_year(today, check):
+    result = make([row("tr_blast_01")], today=today, sowing_date=today - timedelta(days=45))
+    assert result.step_dates == [today.isoformat(), check]
+    assert result.plan["next_check_date"] == check
+    assert result.plan["steps"][-1]["text"]["params"]["recheck_date"] == check
+
+
+# ---- second application at a crop stage: TEST-ONLY rows, not POP data ---------
+@pytest.mark.parametrize(("das", "harvest", "days"), [
+    (45, None, [0, 11]),  # reproductive starts on DAS 56 with the PLACEHOLDER cut-offs
+    (45, 18, [0, 11]), (45, 17, [0]),  # 11 + PHI 7 = 18
+    (56, None, [0]), (60, None, [0]),  # the stage has already started
+])
+def test_only_row_second_spray_at_a_stage(das, harvest, days):
+    test_only = row(QUINALPHOS, repeat_stage="reproductive")
+    today = date(2026, 12, 28)
+    result = make([test_only], today=today, sowing_date=today - timedelta(days=das), days_to_harvest=harvest)
+    assert [s["day_offset"] for s in sprays(result)] == days and valid(result)
+    offsets = [s["day_offset"] for s in result.plan["steps"]]
+    assert offsets == sorted(offsets)
+    assert result.step_dates == [(today + timedelta(days=d)).isoformat() for d in offsets]
+
+
+def test_no_real_row_has_a_repeat():
+    assert not any(t.get("repeat_stage") or t["repeat_days"] for t in TREATMENTS)

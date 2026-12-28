@@ -876,3 +876,12 @@ plan.step.spray_vector_no_water:
     unit: unit_key
   voice_ok: true
   notes: "Tungro only: vector control, not a cure (GAPS G30, an inference, EXPERT REVIEW REQUIRED). No water parameter: KAU-POP gives no verified water volume. Never translate product_name. Malayalam: to be written and checked."
+
+plan.step.check_harvest_date:
+  owner: B
+  en: "Check your harvest date before you spray. We could not work out for certain how many days are left until harvest. If harvest may be near, ask your Krishi Bhavan first."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Cultural step on Day 0 when days to harvest are unknown and a spray is planned, or when the crop is older than its variety's duration (KAU-POP Table 3, p.5-12). Day 13. No pop_ref: this step is a project rule, not a POP value. Malayalam: to be written and checked."
