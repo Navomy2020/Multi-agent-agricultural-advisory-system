@@ -75,6 +75,7 @@ of the plan JSON.
 | R4 | Stage. If `stage_das` is known and the row has `stage_min` and/or `stage_max`: drop if `stage_das < stage_min` or `stage_das > stage_max`. Unknown `stage_das` or empty bounds: keep (no claim). Plus one POP rule in words: a chemical granule (`type = chemical`, `application = soil`) is dropped when the stage name is `ripening`. | `stage` | KAU-POP p.32 note 2 "granular application is recommended only upto the booting stage"; booting is before ripening on any stage table |
 | R5 | PHI. If `phi_days` is set and `days_to_harvest` is known: drop if `phi_days > days_to_harvest` (equal is allowed: the Day 0 spray is then exactly `phi_days` before harvest). If `phi_days` is set and `days_to_harvest` is null: keep, and the step carries the PHI warning. If `phi_days` is empty: keep, `phi_warning = null`. | `phi` | KAU-POP p.32 note 6 (via `treatments.csv`); GAPS B7 |
 | R6 | Preference. `organic`: keep only `organic = true`. `chemical`: keep only `type = chemical`. `any`: keep all. An empty `organic` is never organic and never non-organic. | `preference` | schema comment on `organic` |
+| R6b | Soil rows. Drop a row with `application = soil`: the only step texts say "spray", which is wrong advice for a granule or a soil application. Decided by B on 2026-12-28; soil text is a later item (S4). | `no_soil_text` | no message key for a soil step |
 | R7 | Volume. A row with only `rate_per_l` and an empty `water_l_per_ha` cannot be turned into a quantity. It is not guessed. It is listed as `volume_missing` (section 5 says how it reaches the farmer). | `volume_missing` | task; GAPS B10 |
 | R8 | One family per plan. If rows of both `chemical` and `biological` type remain, keep only the family of the first row (R9 order). | `mixed_family` | KAU-POP p.334 "do not use along with chemicals" (GAPS G16) |
 | R9 | Choose one primary row: the first remaining row by `id`. The plan has one spray product at Day 0. | `not_chosen` | PLACEHOLDER, see D2: POP does not rank products and the CSV order is entry order, not advice |
@@ -131,7 +132,9 @@ within 1e-6. It must call the same `round_friendly` function, and for a per-litr
 
 ## 5. Output
 
-The result is the plan JSON of `plan.schema.json` (`plan_schema_version "1"`), plus `excluded`.
+The result is the plan JSON (`plan_schema_version "1"`), plus `excluded`. It follows `plan.schema.json` except for
+`disclaimer`, which is a list (D7/S3, accepted by B on 2026-12-28 as a written diff; the schema file is not changed yet).
+Do not connect the generator to the backend before that change merges: the backend would reject every plan.
 
 | Field | Value |
 |---|---|
@@ -140,18 +143,19 @@ The result is the plan JSON of `plan.schema.json` (`plan_schema_version "1"`), p
 | `steps[]` | see below, in `day_offset` order |
 | `preventive[]` | the disease's rows of `preventive_measures.csv` -> `{key: text_key, params: {}}`, in id order. The schema has no `pop_ref` on a message; the page is in the CSV. |
 | `next_check_date` | section 4 |
-| `disclaimer` | always `disclaimer.draft_pop_2016` ("Draft based on KAU Package of Practices 2016, not expert-reviewed. Confirm with your Krishi Bhavan before spraying."), declared in `message_keys_b.yaml` on 2026-12-21. The schema has room for one disclaimer only, so `disclaimer.chemical_safety` has no slot: see D7. |
+| `disclaimer[]` | a list, in this order: (1) `disclaimer.draft_pop_2016`, on every plan (D5); (2) `disclaimer.chemical_safety`, only when a selected step's row has `type = chemical` in `treatments.csv`. A chemical row that was excluded does not count. The safety text is never put in `preventive`. |
 | `kcc_number` | `1800-180-1551` (constant in the schema) |
 
 **Spray step** (all fields required by the schema):
 `day_offset`, `action: spray`, `treatment_id`, `product` (exactly as in the CSV), `quantity`, `unit` = `unit.<rate_unit>`,
 `water_l` (null or number), `phi_warning` (`{key: plan.phi.warning, params: {phi_days, product}}` or null),
 `pop_ref` = the row's `pop_ref` copied unchanged, `text`:
-`plan.step.spray_no_water` {day, product, qty, unit} or `plan.step.spray` {day, product, qty, unit, water_l}.
+`plan.step.spray_no_water` {day, product, qty, unit} or `plan.step.spray` {day, product, qty, unit, water_l};
+for tungro always `plan.step.spray_vector_no_water` {day, product, qty, unit}.
 Text params must equal the step's own fields (checker rule).
 
 **`pop_ref` on every step.** Spray steps and POP-based cultural steps carry the CSV's `pop_ref`. Two kinds of step
-have no POP page to cite and carry none (the schema allows it): the `contact_kvk` step, and the re-check
+have no POP page to cite and carry none (the schema allows it): the `contact_kvk` / `no_organic_option` step, and the re-check
 step's *timing*. The re-check step does carry the disease's own page (`diseases.pop_ref`) as `pop_ref`, because
 that page is what the farmer compares the leaves with; the 7 days are a project rule (`ENGINE.md` section 10: MVP follow-up on Day 7), not a POP
 value. A generator test must fail on any spray step without `pop_ref`.
@@ -161,22 +165,30 @@ step with no volume cannot be written without inventing a number. Until the sche
 the row out of `steps`, records `volume_missing` in `excluded`, and if it was the only candidate the plan takes the
 no-treatment path of section 6. S1 is the proper fix: see section 9.
 
-**Validation before returning:** validate against `plan.schema.json`; run the plan rules of `check_samples.py`
-(updated for rounding); every message key must exist in `message_keys.yaml` or `message_keys_b.yaml`.
+**Validation.** The generator does not validate its own output. The tests do: every plan against `plan.schema.json` with
+the `disclaimer` change applied in memory, and every message key and its params against `message_keys.yaml` and
+`message_keys_b.yaml`. `check_plan_rules` in `check_samples.py` is not used yet: it rejects rounded quantities and
+cannot read a `disclaimer` list (C1). The backend validates again before it saves a plan.
 
 ### Message keys
 
-Exist today: `plan.step.spray`, `plan.step.spray_no_water`, `plan.recheck.notice`, `plan.phi.warning`,
-`plan.prev.*` (every `text_key` in `preventive_measures.csv`; the hispa and tungro ones are in `message_keys_b.yaml`),
-`disclaimer.draft_pop_2016` (new, B), `disclaimer.chemical_safety`, `disclaimer.advisory_notice`, `disclaimer.escalation_note`.
+Keys the generator uses:
 
-New, owner B, to be declared in `message_keys_b.yaml` (not written today):
+| Key | Declared in | Params | Used for |
+|---|---|---|---|
+| `plan.step.spray` | `message_keys.yaml` | day, product, qty, unit, water_l | spray with a water volume |
+| `plan.step.spray_no_water` | `message_keys.yaml` | day, product, qty, unit | spray without a water volume |
+| `plan.step.spray_vector_no_water` | `message_keys_b.yaml` | day, product, qty, unit | tungro: the spray is against the green leafhopper that carries the virus, not against the virus (GAPS G30) |
+| `plan.step.contact_kvk` | `message_keys_b.yaml` | none | no usable treatment (section 6) |
+| `plan.step.no_organic_option` | `message_keys_b.yaml` | none | preference `organic` and the disease has no `organic = true` row; replaces `contact_kvk` |
+| `plan.recheck.notice` | `message_keys.yaml` | recheck_date, day | re-check step |
+| `plan.phi.warning` | `message_keys.yaml` | phi_days, product | `phi_warning` of a spray step |
+| `plan.prev.*` | `message_keys.yaml` or `message_keys_b.yaml` | none | `preventive[]`: every `text_key` in `preventive_measures.csv` |
+| `disclaimer.draft_pop_2016` | `message_keys_b.yaml` | none | `disclaimer[0]`, every plan |
+| `disclaimer.chemical_safety` | `message_keys.yaml` | none | `disclaimer[1]`, chemical step only |
 
-| Key | Params | Used for |
-|---|---|---|
-| `plan.step.contact_kvk` | none | cultural step when there is no usable treatment (section 6) |
-| `plan.step.spray_vector_no_water` | day, product, qty, unit | tungro: the spray is against the green leafhopper that carries the virus, not against the virus (GAPS G30) |
-| `plan.step.spray_vector` | day, product, qty, unit, water_l | same, with water |
+A key that is only in `message_keys_b.yaml` must be merged into `message_keys.yaml` before the app can show it.
+There is no `plan.step.spray_vector` (with water): no tungro row has a water volume.
 
 ## 6. Edge cases
 
@@ -188,7 +200,7 @@ New, owner B, to be declared in `message_keys_b.yaml` (not written today):
 | `hispa` | 0 rows (GAPS B4, G32); one preventive row (`pv_hispa_01`, threshold check, p.27) | `contact_kvk` step + Day 7 check; `preventive` = [`pv_hispa_01`] |
 | `bacterial_leaf_streak` | 1 row, no dose (GAPS B13, G18) | R3 removes it -> same as downy_mildew; no preventive row exists |
 | Insect classes: `dead_heart` | 16 rows, pest rows from Table 10 (insecticides) and the eco-friendly list | the normal path. POP says Table 10 doses are for booting and beyond and "can be reduced" earlier, with no amount (p.32); the generator uses the printed dose and cannot say more (GAPS G25). |
-| `tungro` | 2 rows, both vector control (quinalphos; imidacloprid has no dose) | normal path, but the step text uses `plan.step.spray_vector*`, so the farmer is not told the spray cures the virus. After R3 only quinalphos remains (PHI 7 days). |
+| `tungro` | 2 rows, both vector control (quinalphos; imidacloprid has no dose) | normal path, but the step text uses `plan.step.spray_vector_no_water`, so the farmer is not told the spray cures the virus. After R3 only quinalphos remains (PHI 7 days). |
 | Every row removed by R2-R8 | rows exist, none usable | the no-treatment path above, because a plan needs at least one step. The reason codes in `excluded` tell A and the logs why. |
 | `preference = organic`, today's data | all `organic` empty | every disease takes the no-treatment path (section 0, point 1). This is correct under the schema rule, and it is the biggest practical gap: D1. |
 | `days_to_harvest = 0` | any | all rows with `phi_days` are removed (R5); the rest is kept. The re-check day is 0. |
@@ -244,22 +256,24 @@ section). In the CSV `organic` is empty, because POP does not use the word organ
 
 T3b must be replaced by a real row as soon as D1 is decided (some row gets `organic = true` from a POP sentence).
 
-## 8. Tests to write with the generator (B6)
+## 8. Tests of the generator (B6): `knowledge/tests/test_generator.py`
 
-1. T1a-f, T2a-c, T3a-c above, exactly as tabulated.
+1. T1a-f, T2a-c and T3a-c above. Since D1 and D1b the data differs from section 7: T2a and T3a use a fixture (water volume empty, `organic` empty); T2b, T2c, T3b and T3c use the real rows. T1f and T3a expect `plan.step.no_organic_option`.
 2. Rounding table: 1500, 375, 262.5, 187.5, 37.5, 6.25, 0.825, 0.0149 (-> 0.015), and a check that no positive input rounds to 0.
 3. Stage: DAS 20 / 21 / 55 / 56 / 90 / 91 give seedling, vegetative, vegetative, reproductive, reproductive, ripening; equals the engine's function on the same inputs.
-4. R4 granule at `ripening` is removed; at `reproductive` is kept.
-5. Every disease class: the output validates against `plan.schema.json`; `normal` raises.
-6. downy_mildew, bacterial_panicle_blight, hispa, bacterial_leaf_streak: no spray step, a `contact_kvk` step, a Day 7 check.
-7. tungro: step text key is `plan.step.spray_vector_no_water`.
+4. R4 granule at `ripening` is removed with reason `stage`; at an earlier stage with reason `no_soil_text` (R6b). No soil row is ever a spray step.
+5. Every disease class with every preference: the output validates against `plan.schema.json` with the `disclaimer` list applied in memory; `normal` raises.
+6. downy_mildew, bacterial_panicle_blight, hispa, bacterial_leaf_streak: no spray step, a `contact_kvk` step (`no_organic_option` when the preference is `organic`), a Day 7 check.
+7. tungro: step text key is `plan.step.spray_vector_no_water`, and its text says the spray is against the leafhopper, not the virus.
 8. Each spray step has `pop_ref`, equal to the CSV; no step has a field the schema forbids.
 9. Same inputs twice give the same JSON (no clock, no randomness).
 10. `excluded` lists every removed row with a reason; the removed rows are exactly the ones the rules name.
+11. `disclaimer`: a chemical step gives [`draft_pop_2016`, `chemical_safety`] in that order; a biological step, or no spray step, gives [`draft_pop_2016`] only. No `disclaimer.*` key is ever in `preventive`.
+12. Every message key in a plan is declared, with exactly the params it declares.
 
 ## 9. Decisions and open items
 
-Decisions D1, D1b, D7/S3 postponed until after the project review.
+D1, D1b and D7/S3 were decided on 2026-12-28 and K1 is done (9.1b). The contract PR for D7/S3 with A and D is pending (9.3).
 
 ### 9.1 Decided by B on 2026-12-21
 
@@ -268,7 +282,18 @@ Decisions D1, D1b, D7/S3 postponed until after the project review.
 | D3 | Rounding stays at 2 significant figures, half up, no unit conversion. The maximum relative error is below 5 % (4.8 % worst case), stated in section 3. |
 | D5 | `require_review = false`. Every plan carries `disclaimer.draft_pop_2016` (key added to `message_keys_b.yaml`, English text as decided, Malayalam empty). |
 
-### 9.2 Lists for B to confirm before any treatment row changes (nothing is changed yet)
+### 9.1b Decided by B on 2026-12-28
+
+| # | Decision |
+|---|---|
+| D1 | `organic = true` on 9 rows, after B checked the quotes on the PDF pages (`sources/pop2016.pdf`; printed page = PDF page - 8): `tr_blast_03`, `tr_blast_04`, `tr_bacterial_leaf_blight_02`, `tr_bacterial_leaf_blight_03`, `tr_brown_spot_06`, `tr_brown_spot_07` (Pseudomonas fluorescens, "biocontrol", printed p.36 = PDF p.44) and `tr_dead_heart_14`, `_15`, `_16` ("eco friendly management of rice stem borer", printed p.26 = PDF p.34). Not on `tr_bacterial_leaf_blight_01` (fresh cowdung extract, p.34 note 1): the only "Organic Management" wording for it is the p.393 annexure (item 2, "Management of Bacterial Leaf Blight (BLB)"), whose 2 % doses differ from the row (GAPS G14). Each changed row's `notes` says: "organic = true because POP p.26/p.36 lists it as eco-friendly/biocontrol; the word organic is not used." Effect: an `organic` preference now has candidates for blast, bacterial_leaf_blight, brown_spot and dead_heart; tungro, hispa, bacterial_leaf_streak, downy_mildew and bacterial_panicle_blight still have none (plan step `plan.step.no_organic_option`). Section 0 point 1, the section 6 organic row and T3 (section 7) describe the data before this decision. |
+| D1b | `water_l_per_ha = 500` on `tr_blast_03`, `tr_bacterial_leaf_blight_02` and `tr_brown_spot_06` only (Pseudomonas fluorescens foliar spray, 10 g/l), after B checked printed p.34 note 7 (PDF p.42): "Use 500 litres of water for high volume spraying and 200 litres for low volume spraying". 500 and not 200: the POP dose is per litre, so the volume changes only the total, never the strength; and Appendix 10, printed p.358 (PDF p.366), uses "500 l water/ha" as its reference, the only printed link of either value to "per ha". `pop_ref` stays `KAU-POP p.36` (the dose page). Each row's `notes` says: "general spray volume, p.34 note 7 (500 L high volume; the note does not say per hectare) and p.358 Appendix 10 (500 l water/ha reference); fungicide volume applied to a biocontrol spray; not disease-specific". Not on `tr_bacterial_leaf_blight_01` (cowdung extract) or `tr_dead_heart_14`, `_15` (insecticide volumes follow p.32 note 4 and change with crop age): these stay `volume_missing`. |
+| D7/S3 | `disclaimer` becomes a list: `disclaimer.draft_pop_2016` first, then `disclaimer.chemical_safety` only when a selected step has `type = chemical`. Accepted by B as a written diff to `plan.schema.json`; the file itself is not changed. The generator already builds the list. The safety text is not put in `preventive`. Contract PR with A and D: pending (9.3). |
+| K1 | Done: `plan.step.contact_kvk`, `plan.step.no_organic_option` and `plan.step.spray_vector_no_water` are declared in `message_keys_b.yaml` (English only, Malayalam empty). |
+
+T2b (section 7): its fixture value `water_l_per_ha = 500` now matches the real data for these three rows, so T2b can use `tr_blast_03` as it is in the CSV; T2a (CSV as it is, `volume_missing`) must now use a fixture with `water_l_per_ha` empty.
+
+### 9.2 Lists for B to confirm before any treatment row changes (9.2a decided as D1 and 9.2b as D1b on 2026-12-28; 9.2c not changed)
 
 Pages are printed KAU-POP 2016 page numbers (PDF page minus 8). Text was extracted from the PDF; no page image
 was rendered here, so B should check the quoted wording on the page.
@@ -279,7 +304,7 @@ these rows. Three kinds of wording exist:
 | Wording in POP | Page | Rows in `treatments.csv` | Classes |
 |---|---|---|---|
 | "biocontrol agents" (Pseudomonas fluorescens, talc formulation: seed 10 g/kg, soil 2.5 kg/ha one week after transplanting, foliar spray 10 g/l one month after transplanting; "effective for the management of blast, sheath blight, brown spot, sheath rot, glume discolouration and bacterial blight") | p.36; p.333-334 repeat it (ad hoc recommendation); p.334: "Chemical fertilizers and plant protection chemicals should not be used along with biocontrol agents" | `tr_blast_03`, `tr_blast_04`, `tr_bacterial_leaf_blight_02`, `_03`, `tr_brown_spot_06`, `_07` | blast, bacterial_leaf_blight, brown_spot |
-| "In Organic Management spraying cowdung extract 2% + Pseudomonas fluorescens 2%" (SRI annexure, item 2, bacterial leaf blight) | p.393 | `tr_bacterial_leaf_blight_01` (cowdung extract 20 g/l, p.34 note 1) and `_02`. The p.393 doses (2 %) differ from the rows (GAPS G14). | bacterial_leaf_blight |
+| "In Organic Management spraying cowdung extract 2% + Pseudomonas fluorescens 2%" (Annexure "Rice and Pulses", item 2, "Management of Bacterial Leaf Blight (BLB)") | p.393 | `tr_bacterial_leaf_blight_01` (cowdung extract 20 g/l, p.34 note 1) and `_02`. The p.393 doses (2 %) differ from the rows (GAPS G14). | bacterial_leaf_blight |
 | "eco friendly management of rice stem borer": fish jaggery extract 6 ml/l, Beauveria bassiana 10 g/l, Azadirachtin 1 % 750 ml/ha (also Bacillus thuringiensis 200 g/ha, chitin-based Pseudomonas 2.5 kg/ha, Trichogramma 1 lakh/ha, not in the CSV, GAPS G24) | p.26 (repeated for other pests on p.28-29; IPM package p.38) | `tr_dead_heart_14`, `_15`, `_16` | dead_heart |
 
 - Trichoderma viride appears only for sheath blight (p.36, p.333), which is not one of our classes: no row.
@@ -334,14 +359,11 @@ decides how DAT maps to DAS for direct-sown crops.
 
 | # | Question | Who | Effect if not decided |
 |---|---|---|---|
-| D1 | `organic = true` on which rows (9.2a). | B | an `organic` preference gives no treatment for any disease |
-| D1b | Enter `water_l_per_ha = 500` on three rows (9.2b)? | B, after checking p.34 | those rows stay `volume_missing` |
 | D2 | Which product is the primary one when several remain? POP does not rank. | expert | the first row by id is used, which is arbitrary |
 | D4 | A dose range (`rate_per_ha_max`): lower value is used. Right? (one row today, `tr_brown_spot_03`, 800-1000 ml) | expert | |
 | D6 | Day 7 vs Day 7-10 for the re-check (section 4). | A + C | |
-| D7 | The plan has one `disclaimer` slot, now used by `disclaimer.draft_pop_2016`, so the chemical safety text ("read the label, wear protective gear, follow the exact dose") has no place. Options: S3 below, or the generator adds `disclaimer.chemical_safety` as the first entry of `preventive` when a chemical step exists (schema-valid, but it is not a preventive measure). | B, A, D | chemical plans carry no safety text |
 | S1 | Schema change so that "volume missing" can be shown: for a spray step, allow `quantity` to be absent and add `rate_per_l` (number), `volume_missing` (true). The text key would say "mix X per litre of water; ask your officer for the volume". Not applied; this task does not change `plan.schema.json`. | A, D, B | per-litre rows stay out of the plan |
 | S2 | Optionally an `alternatives` list (other eligible treatment ids), so the app can show a choice. | A, D | one product only |
-| S3 | Make `disclaimer` an array (draft notice + chemical safety). | A, D, B | see D7 |
+| D7/S3 | Contract PR for the `disclaimer` list (decided by B, 9.1b): schema, sample plan, `openapi.yaml` example, `check_plan_rules` and the app's plan screen must change together. | A, D, B | the backend rejects every plan from the generator, so it cannot be connected |
+| S4 | Later item: a step text for soil application (granules, Pseudomonas soil treatment), and how the app shows it. Then R6b goes away. | B, D | soil rows stay out of the plan as `no_soil_text` |
 | C1 | `check_samples.py` `check_plan_rules`: use `round_friendly`, the per-litre formula, and the vector-control keys. | B | the checker rejects correct plans |
-| K1 | Declare the three new step keys (section 5) in `message_keys_b.yaml`. (`disclaimer.draft_pop_2016` is already declared.) | B, D | key checker fails |
