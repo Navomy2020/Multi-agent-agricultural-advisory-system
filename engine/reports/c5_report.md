@@ -428,3 +428,30 @@ Repeat the runs: `python -m engine.sim.c5 choose`, then `evaluate`, then `questi
 3. **Remove no question.** Ask Sulfa to review q_husk_colour and q_leaf_colour.
 4. **Look at photos 103798 and 108705** for wrong labels, and test the OOD cut-off with photos that are not rice leaves.
 5. **Check all of this again with real farmers' photos** before trusting the exact numbers.
+
+## v1.0 vs v1.1
+
+Added on Day 13. The sections above were not changed.
+
+- **v1.0** = threshold 0.85. The engine then wrote the label `krishimitra-engine-0.2`; the label "1.0" was never used.
+- **v1.1** = threshold **0.97, PROVISIONAL** (the team has not finalised it). Only `confirm_threshold` changes. In both: at most 3 questions, 0.02 bits, OOD 0.40, options (a) and (b) off.
+- Hold-out half of the C5 split (seed 2026), farmer and stage seed 42, 20 repeats per photo and farmer.
+
+| photos | farmer | engine | confirmed answers that are right | escalated | average questions | confident-wrong photos (0 questions) |
+|---|---|---|---|---|---|---|
+| clean | honest | v1.0 | 98.94% (14817 of 14976) | 0.82% (124 of 15100) | 0.06 (863 in 15100 runs) | 7 of 755 |
+| clean | honest | v1.1 | 99.63% (14596 of 14650) | 2.98% (450 of 15100) | 0.22 (3352 in 15100 runs) | 2 of 755 |
+| clean | mistaken | v1.0 | 98.76% (14770 of 14955) | 0.96% (145 of 15100) | 0.06 (903 in 15100 runs) | 7 of 755 |
+| clean | mistaken | v1.1 | 99.52% (14386 of 14455) | 4.27% (645 of 15100) | 0.25 (3738 in 15100 runs) | 2 of 755 |
+| hard | honest | v1.0 | 98.86% (18668 of 18884) | 1.54% (296 of 19180) | 0.13 (2477 in 19180 runs) | 7 of 959 |
+| hard | honest | v1.1 | 99.41% (18027 of 18134) | 5.45% (1046 of 19180) | 0.41 (7873 in 19180 runs) | 4 of 959 |
+| hard | mistaken | v1.0 | 98.50% (18517 of 18799) | 1.99% (381 of 19180) | 0.14 (2631 in 19180 runs) | 7 of 959 |
+| hard | mistaken | v1.1 | 99.28% (17580 of 17708) | 7.67% (1472 of 19180) | 0.45 (8668 in 19180 runs) | 4 of 959 |
+
+- **Result:** v1.1 confirms fewer wrong answers, but sends more cases to an expert and asks more questions.
+- **Confident-wrong** = confirmed as the wrong disease with 0 questions. The hard set counts damaged copies: the 7 copies come from 3 photos and the 4 copies from 2 photos. **Too few cases to trust** as exact rates.
+- **The hold-out half is not fresh data.** Earlier reports already showed results on it, including these two settings. All 8 rows are identical to the C5 run (`c5_sweep.csv`), so this confirms v1.1 behaves as planned; it is not new evidence for 0.97.
+- **Not real farmers' photos.** The numbers use real CNN outputs on dataset photos, script-damaged copies of them, and simulated farmer answers.
+- The live app stays at 0.85 until `backend/app/engine_config.yaml` is changed.
+
+Repeat: `python -m engine.sim.v1_1`. Counts: `v1_1_results.json`. The threshold is set in `engine/config/recommended_thresholds.yaml`.

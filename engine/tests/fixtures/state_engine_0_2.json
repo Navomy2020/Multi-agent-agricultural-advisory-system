@@ -1,0 +1,58 @@
+{
+ "note": "Written by the engine labelled krishimitra-engine-0.2, before the bump to 1.1. Do not regenerate.",
+ "today": "2026-07-16",
+ "sowing_date": "2026-06-01",
+ "season": "virippu",
+ "confirm_threshold": 0.97,
+ "saved_state": {
+  "posterior": {
+   "bacterial_leaf_blight": 0.030220655386856896,
+   "bacterial_leaf_streak": 0.04037677727916125,
+   "bacterial_panicle_blight": 0.042102280581689515,
+   "blast": 0.3373949882231279,
+   "brown_spot": 0.48501827230106276,
+   "dead_heart": 0.009961510269075173,
+   "downy_mildew": 0.024265846443633856,
+   "hispa": 0.009233302395609511,
+   "normal": 0.008148828499681845,
+   "tungro": 0.01327753862010155
+  },
+  "asked": [
+   "q_lesion_shape"
+  ],
+  "answers": [],
+  "mode": "image",
+  "engine_version": "krishimitra-engine-0.2",
+  "status": "open"
+ },
+ "question_id": "q_lesion_shape",
+ "option_id": "oval",
+ "next_step": "Ask",
+ "next_state": {
+  "posterior": {
+   "bacterial_leaf_blight": 0.00387306982624195,
+   "bacterial_leaf_streak": 0.003696085733682122,
+   "bacterial_panicle_blight": 0.02023329544027408,
+   "blast": 0.14967145147506547,
+   "brown_spot": 0.7991546966174133,
+   "dead_heart": 0.004787250892845434,
+   "downy_mildew": 0.011661554514837774,
+   "hispa": 0.0011833371727787037,
+   "normal": 0.0039161216981175645,
+   "tungro": 0.001823136628743472
+  },
+  "asked": [
+   "q_lesion_shape",
+   "q_leaf_colour"
+  ],
+  "answers": [
+   [
+    "q_lesion_shape",
+    "oval"
+   ]
+  ],
+  "mode": "image",
+  "engine_version": "krishimitra-engine-0.2",
+  "status": "open"
+ }
+}

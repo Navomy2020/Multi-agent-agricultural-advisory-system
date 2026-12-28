@@ -77,7 +77,9 @@ from engine.knowledge import NOT_SURE
 from engine.posterior import ImageStart, _check_distribution, initial_posterior
 from engine.question_select import next_question
 
-ENGINE_VERSION = "krishimitra-engine-0.2"
+# 1.1 has the decision rules of the engine labelled 0.2; only the recommended thresholds
+# differ (engine/config/recommended_thresholds.yaml).  A case keeps the label it started with.
+ENGINE_VERSION = "krishimitra-engine-1.1"
 _DEFAULT_CFG = EngineConfig()
 
 
