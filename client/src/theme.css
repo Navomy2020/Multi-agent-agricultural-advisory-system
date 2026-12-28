@@ -17,6 +17,7 @@
   --on-green: #ffffff;
   --selected: #dcefd3;
   --picture: #dde3d8;           /* placeholder where the team's photos will go */
+  --hill-affected: #a84300;     /* affected rice hill in the check-in pictures */
   --disabled: #e0e4dc;
   --on-disabled: #545c50;
 
@@ -83,6 +84,7 @@
     --on-green: #10170f;
     --selected: #24452a;
     --picture: #324034;
+    --hill-affected: #ffb74d;
     --disabled: #2c352b;
     --on-disabled: #a3aea0;
   }

@@ -114,13 +114,21 @@ export const getPlan = (caseId: string, prefer?: string) =>
 export const getCase = (caseId: string, prefer?: string) =>
   call<CaseView>(`/health/cases/${caseId}`, {}, prefer)
 
-export function submitFollowup(caseId: string, day: 7 | 14, answers: object, photo?: File, prefer?: string) {
+export type FollowupAnswers = {
+  treatment_applied: boolean
+  new_lesions_on_new_leaves: boolean
+  patch_spreading: boolean
+  pct_hills_affected: number                      // whole number, 0 to 100
+}
+export type FollowupReply = { status: 'improving' | 'stable' | 'worsening' | 'not_treated'; next_action: MessageRef }
+
+export function submitFollowup(caseId: string, day: 7 | 14, answers: FollowupAnswers, photo?: File, prefer?: string) {
   const fd = new FormData()
   fd.append('case_id', caseId)
   fd.append('day', String(day))
   fd.append('answers', JSON.stringify(answers))
   if (photo) fd.append('photo', photo)
-  return call('/health/followup', { method: 'POST', body: fd }, prefer)
+  return call<FollowupReply>('/health/followup', { method: 'POST', body: fd }, prefer)
 }
 
 export const escalate = (caseId: string, prefer?: string) =>

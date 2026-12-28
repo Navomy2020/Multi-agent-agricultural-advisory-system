@@ -272,6 +272,10 @@ describe('registration, follow-up, escalate', () => {
     expect(ok.body).toMatchObject({ status: 'improving', next_action: { key: 'fu.action.continue' } })
     const worse = await call('POST', '/health/followup', { form: fd(), prefer: 'example=worsening' })
     expect(worse.body.status).toBe('worsening')
+    const stable = await call('POST', '/health/followup', { form: fd(), prefer: 'example=stable' })
+    expect(stable.body).toEqual({ status: 'stable', next_action: { key: 'fu.action.repeat', params: {} } })
+    const untreated = await call('POST', '/health/followup', { form: fd(), prefer: 'example=not_treated' })
+    expect(untreated.body).toEqual({ status: 'not_treated', next_action: { key: 'fu.action.remind', params: {} } })
   })
 
   it('/healthz', async () => {

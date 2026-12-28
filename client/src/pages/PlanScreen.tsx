@@ -14,11 +14,11 @@ type Translate = (key: string, params?: Params) => string
 const translator = (lang: Lang): Translate => (key, params = {}) => safeRender(key, params, lang)
 const isConflict = (e: unknown) => (e as Partial<ApiError>)?.status === 409
 
-type Props = { lang: Lang; caseId: string; prefer?: string; onBack?: () => void; onNewScan?: () => void }
+type Props = { lang: Lang; caseId: string; prefer?: string; onCheckin?: () => void; onBack?: () => void; onNewScan?: () => void }
 type Shown = { plan: Plan; savedOn?: string }     // savedOn: this copy came from the phone
 
 /** The plan of one case. Mount it with key={caseId}. */
-export default function PlanScreen({ lang, caseId, prefer, onBack, onNewScan }: Props) {
+export default function PlanScreen({ lang, caseId, prefer, onCheckin, onBack, onNewScan }: Props) {
   const t = translator(lang)
   const [shown, setShown] = useState<Shown | null>(() => loadPlan(caseId))
   const [asking, setAsking] = useState(false)     // no plan yet: the two questions come first
@@ -52,7 +52,13 @@ export default function PlanScreen({ lang, caseId, prefer, onBack, onNewScan }: 
     </>
   )
 
-  if (shown) return <PlanView lang={lang} plan={shown.plan} savedOn={shown.savedOn}>{back}</PlanView>
+  if (shown) return (
+    <PlanView lang={lang} plan={shown.plan} savedOn={shown.savedOn}>
+      {/* Always there, also before the check date (whether to wait for that date is still an open question). */}
+      {onCheckin && <button type="button" className="result-main" onClick={onCheckin}>{t('ui.checkin.title', { day: 7 })}</button>}
+      {back}
+    </PlanView>
+  )
   if (asking) return <PlanQuestions lang={lang} caseId={caseId} prefer={prefer} onPlan={accept}>{back}</PlanQuestions>
   return (
     <section className="result" aria-busy={!error}>

@@ -8,7 +8,7 @@
 // docs/contracts/message_keys.yaml.  See client/README.md for the demo script.
 //
 // Forcing behaviour (all optional; "Prefer" is what api_client.ts already sends):
-//   Prefer: example=<question|retake|escalate|escalate_late|diagnosis|improving|worsening>
+//   Prefer: example=<question|retake|escalate|escalate_late|diagnosis|improving|stable|worsening|not_treated>
 //     escalate_late: the questions are asked, then the first answer escalates (no_separating_question)
 //   Prefer: code=<400|404|409|413|422>     force that error on any route
 //   Prefer: delay=<ms>                     slow response (also header X-Mock-Delay)
@@ -27,7 +27,7 @@ const PLAN_SAMPLE = JSON.parse(
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 const MAX_PHOTOS = 3
-const SCENARIOS = ['question', 'retake', 'escalate', 'escalate_late', 'diagnosis', 'improving', 'worsening']
+const SCENARIOS = ['question', 'retake', 'escalate', 'escalate_late', 'diagnosis', 'improving', 'stable', 'worsening', 'not_treated']
 
 const msg = (key, params = {}) => ({ key, params })
 
@@ -313,8 +313,8 @@ export function createMockServer() {
     let status = 'improving'
     if (!a.treatment_applied) status = 'not_treated'
     else if (a.patch_spreading || a.new_lesions_on_new_leaves) status = 'worsening'
-    if (scenario === 'improving' || scenario === 'worsening') status = scenario
-    const action = { improving: 'fu.action.continue', worsening: 'fu.action.switch_or_escalate', not_treated: 'fu.action.remind' }[status]
+    if (['improving', 'stable', 'worsening', 'not_treated'].includes(scenario)) status = scenario
+    const action = { improving: 'fu.action.continue', stable: 'fu.action.repeat', worsening: 'fu.action.switch_or_escalate', not_treated: 'fu.action.remind' }[status]
     touch(c, 'FOLLOW_UP')
     return [200, { status, next_action: msg(action) }]
   })
