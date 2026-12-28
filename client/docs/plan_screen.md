@@ -1,6 +1,6 @@
 # Plan screen (Screen 9)
 
-Code: `src/pages/PlanScreen.tsx`. Data: `GET /health/plan/{case_id}`, sample in `docs/contracts/plan_sample_blast.json`.
+Code: `src/pages/PlanScreen.tsx`. Data: `GET /health/plan/{case_id}`, sample in `docs/contracts/plan_sample_blast.json`. Plans of B's generator for the tests: `src/pages/fixtures/generator_plans.json`.
 
 ## Flow
 
@@ -20,6 +20,7 @@ Kind of treatment (organic, chemical, either) and days until harvest (a whole nu
 |---|---|---|
 | Heading | `disease_id`, always in English | `plan.header` |
 | "Saved on", only for the copy on the phone | | `plan.saved_on` (new) |
+| "Sample plan", unless the reply has the header `X-Plan-Source: generator` (also kept with the copy on the phone) | | `ui.plan.sample_label` (new) |
 | Area, crop age, days to harvest, treatment type | `field.*`, `preference` | `plan.area`, `plan.stage`, `plan.harvest`, `plan.preference` (last three new) |
 | Step: day and date | `day_offset`, `next_check_date` | `plan.step.date` (new) |
 | Step: product, then quantity in large text | `product`, `quantity`, `unit` | `plan.step.quantity` (new) |
@@ -29,7 +30,7 @@ Kind of treatment (organic, chemical, either) and days until harvest (a whole nu
 | Step: source | `pop_ref` | `plan.source` (new) |
 | After the last step: what to do if the problem stays | | `plan.repeat.ask` (new) |
 | Preventive tips, hidden if there are none | `preventive` | `plan.prevention.title` (new), then as sent |
-| Disclaimer, call button, hours, advisory notice | `disclaimer`, `kcc_number` | as sent, `disclaimer.kcc`, `esc.kcc_*`, `disclaimer.advisory_notice` |
+| Disclaimer (one, or a list: all are shown), call button, hours, advisory notice | `disclaimer`, `kcc_number` | as sent, `disclaimer.kcc`, `esc.kcc_*`, `disclaimer.advisory_notice` |
 
 Not shown: `plan_schema_version`, `case_id`, `treatment_id`, `action` (internal).
 
@@ -43,6 +44,13 @@ If there is no check step with that date, no dates are added. Today's date is us
 
 - The page opens through the service worker, which keeps the page, scripts, styles and fonts. It exists only in the production build, and browsers allow it only on `https://` or `localhost`.
 - The plan is in `localStorage` (`krishimitra.plan`), for the last case only. It shows at once, and the server's copy replaces it when there is internet.
+
+## What a Day-14 check-in would need (not built)
+
+- `const DAY = 7` in `CheckinScreen.tsx` becomes a value. The mock and the API already accept 14.
+- A way to know which check is due: `next_check_date` is only the Day-7 date, and the app does not keep the date of the first check-in. Best from the server.
+- A decision by A and C: does every case get Day 14, or only `repeat` and `remind`? The team has not settled "Day 7 only, or 7 + 14" (`openapi.yaml`).
+- New text: `fu.action.repeat` says "Day-7 care step". `ui.checkin.title` already takes the day.
 
 ## Rules
 

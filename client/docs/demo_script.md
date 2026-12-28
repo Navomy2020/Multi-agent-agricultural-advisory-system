@@ -1,7 +1,7 @@
 # Demo script (about 4 minutes, one page): real server
 
 Language: start in Malayalam, switch to English once (button top right) to show both.
-**This build:** photo check, questions and diagnosis come from the real server. The treatment plan is still a **sample** (mock): the plan screen says "Sample plan" on purpose. Say so.
+**This build:** photo check, questions and diagnosis come from the real server. The treatment plan also comes from the real server but is still a **sample** (always the blast example, whatever was answered): the plan screen says "Sample plan" on purpose. Say so.
 
 ## Before you start (once, 10 minutes before)
 Full steps: `client/README.md`, "Real server on your phone".

@@ -1,0 +1,663 @@
+{
+  "blast_chemical": {
+    "plan_schema_version": "1",
+    "case_id": "c0a8b7d6-5e4f-4321-9abc-def012345678",
+    "disease_id": "blast",
+    "field": {
+      "area_ha": 0.4,
+      "stage_das": 48,
+      "days_to_harvest": 70
+    },
+    "preference": "chemical",
+    "steps": [
+      {
+        "day_offset": 0,
+        "action": "spray",
+        "treatment_id": "tr_blast_01",
+        "product": "Isoprothiolane 40 EC",
+        "quantity": 300,
+        "unit": "unit.ml",
+        "water_l": null,
+        "phi_warning": null,
+        "pop_ref": "KAU-POP p.35",
+        "text": {
+          "key": "plan.step.spray_no_water",
+          "params": {
+            "day": 0,
+            "product": "Isoprothiolane 40 EC",
+            "qty": 300,
+            "unit": "unit.ml"
+          }
+        }
+      },
+      {
+        "day_offset": 7,
+        "action": "check",
+        "text": {
+          "key": "plan.recheck.notice",
+          "params": {
+            "recheck_date": "2027-01-04",
+            "day": 7
+          }
+        },
+        "pop_ref": "KAU-POP p.32"
+      }
+    ],
+    "preventive": [
+      {
+        "key": "plan.prev.blast.solarised_nursery",
+        "params": {}
+      },
+      {
+        "key": "plan.prev.blast.seed_treatment",
+        "params": {}
+      }
+    ],
+    "next_check_date": "2027-01-04",
+    "disclaimer": [
+      {
+        "key": "disclaimer.draft_pop_2016",
+        "params": {}
+      },
+      {
+        "key": "disclaimer.chemical_safety",
+        "params": {}
+      }
+    ],
+    "kcc_number": "1800-180-1551"
+  },
+  "blast_organic": {
+    "plan_schema_version": "1",
+    "case_id": "c0a8b7d6-5e4f-4321-9abc-def012345678",
+    "disease_id": "blast",
+    "field": {
+      "area_ha": 0.4,
+      "stage_das": 48,
+      "days_to_harvest": 70
+    },
+    "preference": "organic",
+    "steps": [
+      {
+        "day_offset": 0,
+        "action": "spray",
+        "treatment_id": "tr_blast_03",
+        "product": "Pseudomonas fluorescens",
+        "quantity": 2000,
+        "unit": "unit.g",
+        "water_l": 200,
+        "phi_warning": null,
+        "pop_ref": "KAU-POP p.36",
+        "text": {
+          "key": "plan.step.spray",
+          "params": {
+            "day": 0,
+            "product": "Pseudomonas fluorescens",
+            "qty": 2000,
+            "unit": "unit.g",
+            "water_l": 200
+          }
+        }
+      },
+      {
+        "day_offset": 7,
+        "action": "check",
+        "text": {
+          "key": "plan.recheck.notice",
+          "params": {
+            "recheck_date": "2027-01-04",
+            "day": 7
+          }
+        },
+        "pop_ref": "KAU-POP p.32"
+      }
+    ],
+    "preventive": [
+      {
+        "key": "plan.prev.blast.solarised_nursery",
+        "params": {}
+      },
+      {
+        "key": "plan.prev.blast.seed_treatment",
+        "params": {}
+      }
+    ],
+    "next_check_date": "2027-01-04",
+    "disclaimer": [
+      {
+        "key": "disclaimer.draft_pop_2016",
+        "params": {}
+      }
+    ],
+    "kcc_number": "1800-180-1551"
+  },
+  "brown_spot_any": {
+    "plan_schema_version": "1",
+    "case_id": "c0a8b7d6-5e4f-4321-9abc-def012345678",
+    "disease_id": "brown_spot",
+    "field": {
+      "area_ha": 0.4,
+      "stage_das": 48,
+      "days_to_harvest": 70
+    },
+    "preference": "any",
+    "steps": [
+      {
+        "day_offset": 0,
+        "action": "spray",
+        "treatment_id": "tr_brown_spot_01",
+        "product": "Mancozeb 75 WP",
+        "quantity": 0.8,
+        "unit": "unit.kg",
+        "water_l": null,
+        "phi_warning": null,
+        "pop_ref": "KAU-POP p.35",
+        "text": {
+          "key": "plan.step.spray_no_water",
+          "params": {
+            "day": 0,
+            "product": "Mancozeb 75 WP",
+            "qty": 0.8,
+            "unit": "unit.kg"
+          }
+        }
+      },
+      {
+        "day_offset": 7,
+        "action": "check",
+        "text": {
+          "key": "plan.recheck.notice",
+          "params": {
+            "recheck_date": "2027-01-04",
+            "day": 7
+          }
+        },
+        "pop_ref": "KAU-POP p.33"
+      }
+    ],
+    "preventive": [
+      {
+        "key": "plan.prev.brown_spot.seed_treatment",
+        "params": {}
+      }
+    ],
+    "next_check_date": "2027-01-04",
+    "disclaimer": [
+      {
+        "key": "disclaimer.draft_pop_2016",
+        "params": {}
+      },
+      {
+        "key": "disclaimer.chemical_safety",
+        "params": {}
+      }
+    ],
+    "kcc_number": "1800-180-1551"
+  },
+  "dead_heart_chemical": {
+    "plan_schema_version": "1",
+    "case_id": "c0a8b7d6-5e4f-4321-9abc-def012345678",
+    "disease_id": "dead_heart",
+    "field": {
+      "area_ha": 0.4,
+      "stage_das": 48,
+      "days_to_harvest": 70
+    },
+    "preference": "chemical",
+    "steps": [
+      {
+        "day_offset": 0,
+        "action": "spray",
+        "treatment_id": "tr_dead_heart_02",
+        "product": "Cartap hydrochloride 50 SP",
+        "quantity": 0.4,
+        "unit": "unit.kg",
+        "water_l": null,
+        "phi_warning": null,
+        "pop_ref": "KAU-POP p.31",
+        "text": {
+          "key": "plan.step.spray_no_water",
+          "params": {
+            "day": 0,
+            "product": "Cartap hydrochloride 50 SP",
+            "qty": 0.4,
+            "unit": "unit.kg"
+          }
+        }
+      },
+      {
+        "day_offset": 7,
+        "action": "check",
+        "text": {
+          "key": "plan.recheck.notice",
+          "params": {
+            "recheck_date": "2027-01-04",
+            "day": 7
+          }
+        },
+        "pop_ref": "KAU-POP p.26"
+      }
+    ],
+    "preventive": [
+      {
+        "key": "plan.prev.dead_heart.collect_egg_masses",
+        "params": {}
+      },
+      {
+        "key": "plan.prev.dead_heart.tolerant_variety",
+        "params": {}
+      },
+      {
+        "key": "plan.prev.dead_heart.pheromone_traps",
+        "params": {}
+      },
+      {
+        "key": "plan.prev.dead_heart.check_threshold",
+        "params": {}
+      }
+    ],
+    "next_check_date": "2027-01-04",
+    "disclaimer": [
+      {
+        "key": "disclaimer.draft_pop_2016",
+        "params": {}
+      },
+      {
+        "key": "disclaimer.chemical_safety",
+        "params": {}
+      }
+    ],
+    "kcc_number": "1800-180-1551"
+  },
+  "tungro_phi": {
+    "plan_schema_version": "1",
+    "case_id": "c0a8b7d6-5e4f-4321-9abc-def012345678",
+    "disease_id": "tungro",
+    "field": {
+      "area_ha": 0.4,
+      "stage_das": 48,
+      "days_to_harvest": 40
+    },
+    "preference": "chemical",
+    "steps": [
+      {
+        "day_offset": 0,
+        "action": "spray",
+        "treatment_id": "tr_tungro_01",
+        "product": "Quinalphos 25 EC/AF",
+        "quantity": 400,
+        "unit": "unit.ml",
+        "water_l": null,
+        "phi_warning": {
+          "key": "plan.phi.warning",
+          "params": {
+            "phi_days": 7,
+            "product": "Quinalphos 25 EC/AF"
+          }
+        },
+        "pop_ref": "KAU-POP p.31-32",
+        "text": {
+          "key": "plan.step.spray_vector_no_water",
+          "params": {
+            "day": 0,
+            "product": "Quinalphos 25 EC/AF",
+            "qty": 400,
+            "unit": "unit.ml"
+          }
+        }
+      },
+      {
+        "day_offset": 7,
+        "action": "check",
+        "text": {
+          "key": "plan.recheck.notice",
+          "params": {
+            "recheck_date": "2027-01-04",
+            "day": 7
+          }
+        },
+        "pop_ref": "KAU-POP p.27"
+      }
+    ],
+    "preventive": [
+      {
+        "key": "plan.prev.tungro.resistant_variety",
+        "params": {}
+      },
+      {
+        "key": "plan.prev.tungro.check_threshold",
+        "params": {}
+      }
+    ],
+    "next_check_date": "2027-01-04",
+    "disclaimer": [
+      {
+        "key": "disclaimer.draft_pop_2016",
+        "params": {}
+      },
+      {
+        "key": "disclaimer.chemical_safety",
+        "params": {}
+      }
+    ],
+    "kcc_number": "1800-180-1551"
+  },
+  "tungro_all_dropped": {
+    "plan_schema_version": "1",
+    "case_id": "c0a8b7d6-5e4f-4321-9abc-def012345678",
+    "disease_id": "tungro",
+    "field": {
+      "area_ha": 0.4,
+      "stage_das": 48,
+      "days_to_harvest": 3
+    },
+    "preference": "chemical",
+    "steps": [
+      {
+        "day_offset": 0,
+        "action": "cultural",
+        "text": {
+          "key": "plan.step.contact_kvk",
+          "params": {}
+        }
+      },
+      {
+        "day_offset": 7,
+        "action": "check",
+        "text": {
+          "key": "plan.recheck.notice",
+          "params": {
+            "recheck_date": "2027-01-04",
+            "day": 7
+          }
+        },
+        "pop_ref": "KAU-POP p.27"
+      }
+    ],
+    "preventive": [
+      {
+        "key": "plan.prev.tungro.resistant_variety",
+        "params": {}
+      },
+      {
+        "key": "plan.prev.tungro.check_threshold",
+        "params": {}
+      }
+    ],
+    "next_check_date": "2027-01-04",
+    "disclaimer": [
+      {
+        "key": "disclaimer.draft_pop_2016",
+        "params": {}
+      }
+    ],
+    "kcc_number": "1800-180-1551"
+  },
+  "hispa_no_treatment": {
+    "plan_schema_version": "1",
+    "case_id": "c0a8b7d6-5e4f-4321-9abc-def012345678",
+    "disease_id": "hispa",
+    "field": {
+      "area_ha": 0.4,
+      "stage_das": 48,
+      "days_to_harvest": 40
+    },
+    "preference": "any",
+    "steps": [
+      {
+        "day_offset": 0,
+        "action": "cultural",
+        "text": {
+          "key": "plan.step.contact_kvk",
+          "params": {}
+        }
+      },
+      {
+        "day_offset": 7,
+        "action": "check",
+        "text": {
+          "key": "plan.recheck.notice",
+          "params": {
+            "recheck_date": "2027-01-04",
+            "day": 7
+          }
+        },
+        "pop_ref": "KAU-POP p.30"
+      }
+    ],
+    "preventive": [
+      {
+        "key": "plan.prev.hispa.check_threshold",
+        "params": {}
+      }
+    ],
+    "next_check_date": "2027-01-04",
+    "disclaimer": [
+      {
+        "key": "disclaimer.draft_pop_2016",
+        "params": {}
+      }
+    ],
+    "kcc_number": "1800-180-1551"
+  },
+  "downy_mildew": {
+    "plan_schema_version": "1",
+    "case_id": "c0a8b7d6-5e4f-4321-9abc-def012345678",
+    "disease_id": "downy_mildew",
+    "field": {
+      "area_ha": 0.4,
+      "stage_das": 48,
+      "days_to_harvest": 40
+    },
+    "preference": "any",
+    "steps": [
+      {
+        "day_offset": 0,
+        "action": "cultural",
+        "text": {
+          "key": "plan.step.contact_kvk",
+          "params": {}
+        }
+      },
+      {
+        "day_offset": 7,
+        "action": "check",
+        "text": {
+          "key": "plan.recheck.notice",
+          "params": {
+            "recheck_date": "2027-01-04",
+            "day": 7
+          }
+        }
+      }
+    ],
+    "preventive": [],
+    "next_check_date": "2027-01-04",
+    "disclaimer": [
+      {
+        "key": "disclaimer.draft_pop_2016",
+        "params": {}
+      }
+    ],
+    "kcc_number": "1800-180-1551"
+  },
+  "downy_mildew_organic": {
+    "plan_schema_version": "1",
+    "case_id": "c0a8b7d6-5e4f-4321-9abc-def012345678",
+    "disease_id": "downy_mildew",
+    "field": {
+      "area_ha": 0.4,
+      "stage_das": 48,
+      "days_to_harvest": 40
+    },
+    "preference": "organic",
+    "steps": [
+      {
+        "day_offset": 0,
+        "action": "cultural",
+        "text": {
+          "key": "plan.step.no_organic_option",
+          "params": {}
+        }
+      },
+      {
+        "day_offset": 7,
+        "action": "check",
+        "text": {
+          "key": "plan.recheck.notice",
+          "params": {
+            "recheck_date": "2027-01-04",
+            "day": 7
+          }
+        }
+      }
+    ],
+    "preventive": [],
+    "next_check_date": "2027-01-04",
+    "disclaimer": [
+      {
+        "key": "disclaimer.draft_pop_2016",
+        "params": {}
+      }
+    ],
+    "kcc_number": "1800-180-1551"
+  },
+  "blast_harvest_unknown": {
+    "plan_schema_version": "1",
+    "case_id": "c0a8b7d6-5e4f-4321-9abc-def012345678",
+    "disease_id": "blast",
+    "field": {
+      "area_ha": 0.4,
+      "stage_das": null,
+      "days_to_harvest": null
+    },
+    "preference": "chemical",
+    "steps": [
+      {
+        "day_offset": 0,
+        "action": "cultural",
+        "text": {
+          "key": "plan.step.check_harvest_date",
+          "params": {}
+        }
+      },
+      {
+        "day_offset": 0,
+        "action": "spray",
+        "treatment_id": "tr_blast_01",
+        "product": "Isoprothiolane 40 EC",
+        "quantity": 300,
+        "unit": "unit.ml",
+        "water_l": null,
+        "phi_warning": null,
+        "pop_ref": "KAU-POP p.35",
+        "text": {
+          "key": "plan.step.spray_no_water",
+          "params": {
+            "day": 0,
+            "product": "Isoprothiolane 40 EC",
+            "qty": 300,
+            "unit": "unit.ml"
+          }
+        }
+      },
+      {
+        "day_offset": 7,
+        "action": "check",
+        "text": {
+          "key": "plan.recheck.notice",
+          "params": {
+            "recheck_date": "2027-01-04",
+            "day": 7
+          }
+        },
+        "pop_ref": "KAU-POP p.32"
+      }
+    ],
+    "preventive": [
+      {
+        "key": "plan.prev.blast.solarised_nursery",
+        "params": {}
+      },
+      {
+        "key": "plan.prev.blast.seed_treatment",
+        "params": {}
+      }
+    ],
+    "next_check_date": "2027-01-04",
+    "disclaimer": [
+      {
+        "key": "disclaimer.draft_pop_2016",
+        "params": {}
+      },
+      {
+        "key": "disclaimer.chemical_safety",
+        "params": {}
+      }
+    ],
+    "kcc_number": "1800-180-1551"
+  },
+  "bacterial_leaf_blight_any": {
+    "plan_schema_version": "1",
+    "case_id": "c0a8b7d6-5e4f-4321-9abc-def012345678",
+    "disease_id": "bacterial_leaf_blight",
+    "field": {
+      "area_ha": 0.4,
+      "stage_das": 48,
+      "days_to_harvest": 70
+    },
+    "preference": "any",
+    "steps": [
+      {
+        "day_offset": 0,
+        "action": "spray",
+        "treatment_id": "tr_bacterial_leaf_blight_02",
+        "product": "Pseudomonas fluorescens",
+        "quantity": 2000,
+        "unit": "unit.g",
+        "water_l": 200,
+        "phi_warning": null,
+        "pop_ref": "KAU-POP p.36",
+        "text": {
+          "key": "plan.step.spray",
+          "params": {
+            "day": 0,
+            "product": "Pseudomonas fluorescens",
+            "qty": 2000,
+            "unit": "unit.g",
+            "water_l": 200
+          }
+        }
+      },
+      {
+        "day_offset": 7,
+        "action": "check",
+        "text": {
+          "key": "plan.recheck.notice",
+          "params": {
+            "recheck_date": "2027-01-04",
+            "day": 7
+          }
+        },
+        "pop_ref": "KAU-POP p.33-34"
+      }
+    ],
+    "preventive": [
+      {
+        "key": "plan.prev.bacterial_leaf_blight.bleaching_powder",
+        "params": {}
+      },
+      {
+        "key": "plan.prev.bacterial_leaf_blight.seed_treatment",
+        "params": {}
+      }
+    ],
+    "next_check_date": "2027-01-04",
+    "disclaimer": [
+      {
+        "key": "disclaimer.draft_pop_2016",
+        "params": {}
+      }
+    ],
+    "kcc_number": "1800-180-1551"
+  }
+}

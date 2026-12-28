@@ -30,7 +30,7 @@ npm test            # renderer tests and mock tests
 | Escalation at once | `Prefer: example=escalate` on `diagnose` |
 | Escalation after the first answer (so the summary has an answer) | `Prefer: example=escalate_late` on `diagnose` |
 | Confident at once | `Prefer: example=diagnosis` on `diagnose` |
-| Follow-up result | `Prefer: example=improving`, `stable`, `worsening` or `not_treated` on `followup` |
+| Follow-up result, whatever the answers (without this, the mock follows `engine/docs/followup_rules.md`) | `Prefer: example=improving`, `stable`, `worsening` or `not_treated` on `followup` |
 | Any error | `Prefer: code=400`, `404`, `409`, `413` or `422` on any route |
 | Slow response | `Prefer: delay=3000` (milliseconds) |
 | 409 / 422 / 413 / 404 naturally | second open case on a field; answer out of order; 4 photos or over 5 MB; unknown `case_id` |
@@ -48,7 +48,7 @@ The server address lives in **`api.config.json`** and nowhere else. Change `mode
 ```
 
 - `mode: "mock"`: every call goes to the mock.
-- `mode: "real"` (Day 11 build): `GET /healthz`, `POST /health/diagnose`, `POST /health/answer` and `GET /health/cases/{id}` go to the real server. **`/health/plan`, followup and escalate stay on the mock**, so the mock must run too (`npm run mock:plans`), and the plan screen shows the label "Sample plan".
+- `mode: "real"` (Day 13 build): `GET /healthz`, `POST /health/diagnose`, `POST /health/answer`, `GET /health/cases/{id}` and `/health/plan/{id}` go to the real server. **Followup and escalate stay on the mock**, so the mock must run too (`npm run mock:plans`) for the check-in. The plan screen shows the label "Sample plan" unless the server's reply has the header `X-Plan-Source: generator`. Today the server sends `stub`.
 
 The browser always calls `/api`. The Vite dev server (`vite.config.ts`) forwards each route to the right place, so the backend needs no CORS setting and the phone only ever talks to the laptop's port 5173. In `npm run dev` a line under the header shows `Server: real - connected` (the answer of `GET /healthz`), `... database is down` or `... not reachable`.
 
@@ -60,7 +60,7 @@ Use three terminal windows on the laptop, all from the repository root. The lapt
    `.venv\Scripts\python -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000`
    Wait about 30 seconds (it loads the model), then check on the laptop: `curl.exe http://127.0.0.1:8000/healthz` must print `{"status":"ok","db":"ok"}`.
    `--host 0.0.0.0` is only needed if another computer calls port 8000 directly. The phone does not: Vite on this laptop forwards for it.
-2. **The mock, for the plan only** (second window): `cd client` then `npm run mock:plans` (port 4010).
+2. **The mock, for the check-in only** (second window): `cd client` then `npm run mock:plans` (port 4010).
 3. **Fields.** The real server only accepts a photo for a field that is in its database, and a field has one open case at a time. Make one field per demo run (third window is fine):
    `cd backend` then `..\.venv\Scripts\python ..\client\scripts\new_field.py 3` prints 3 field ids. Note them down.
 4. **The app** (third window): in `client\api.config.json` check `"mode": "real"`, then `cd client` and `npm run dev`. It prints `Local:` and `Network:` lines.

@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import sample from '../../../docs/contracts/plan_sample_blast.json'
-import type { Plan, PlanStep } from '../api/api_client'
-import { render as text } from '../localization/renderer'
+import type { NextStep, Plan, PlanStep } from '../api/api_client'
+import { render as text, type Lang } from '../localization/renderer'
 import { stepDates } from '../utils/planDates'
 import { loadPlan, savePlan } from '../utils/savedPlan'
-import { PlanView } from './PlanScreen'
+import generated from './fixtures/generator_plans.json'
+import PlanScreen, { PlanView } from './PlanScreen'
+import { DiagnosisScreen } from './ResultScreens'
 
 const plan = sample as unknown as Plan
 const RAW_KEY = /\b[a-z0-9_]+\.[a-z][a-z0-9_]*\b|[{}]/
@@ -18,7 +20,7 @@ const lines = (c: Element) => Array.from(c.querySelectorAll('h2, h3, p, li, a'),
 const spray = (over: Partial<PlanStep> = {}): PlanStep => ({ ...plan.steps[0], ...over })
 
 beforeEach(() => localStorage.clear())
-afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.useRealTimers() })
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers() })
 
 // ---- every field of the sample ------------------------------------------------
 /** Fields that are NOT on the screen, and why. */
@@ -158,4 +160,120 @@ describe('saved plan', () => {
     localStorage.setItem('krishimitra.plan', raw)
     expect(loadPlan('a')).toBeNull()
   })
+})
+
+// ---- plans made by Member B's generator -----------------------------------------
+// fixtures/generator_plans.json is the real output of knowledge/plan/generator.py (field 0.4 ha, today = 2026-12-28).
+const PLANS = generated as unknown as Record<string, Plan>
+const planOf = (name: keyof typeof generated) => PLANS[name]
+const linesOf = (name: keyof typeof generated, lang: Lang = 'en') => lines(show(planOf(name), lang))
+
+describe('plans from the generator', () => {
+  it.each(Object.keys(PLANS).flatMap((n) => (['en', 'ml'] as const).map((l) => [n, l] as const)))(
+    '%s (%s): every step, tip and disclaimer shows, with no raw key', (name, lang) => {
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+      const p = PLANS[name]
+      const shown = lines(show(p, lang))
+      const messages = [...p.steps.map((s) => s.text), ...p.steps.flatMap((s) => s.phi_warning ?? []), ...p.preventive, ...[p.disclaimer].flat()]
+      for (const m of messages) expect(shown.some((l) => l.includes(text(m.key, m.params, lang))), m.key).toBe(true)
+      for (const line of shown) expect(line).not.toMatch(RAW_KEY)
+      expect(shown).not.toContain(text('err.text_unavailable', {}, lang))
+      expect(log).not.toHaveBeenCalled()
+    })
+
+  it('dates, quantity, unit and water', () => {
+    const shown = linesOf('blast_organic')
+    expect(shown).toContain('Day 0: Mon, 28 Dec')
+    expect(shown).toContain('Day 7: Mon, 4 Jan')
+    expect(shown).toContain('Pseudomonas fluorescens')
+    expect(shown).toContain('2000 g')
+    expect(shown).toContain('Water: 200 litres')
+    cleanup()
+    expect(linesOf('blast_chemical')).toContain('300 ml')
+    cleanup()
+    expect(linesOf('brown_spot_any')).toContain('0.8 kg')
+  })
+  it('the harvest warning (PHI) keeps the product name in Malayalam', () => {
+    const warning = show(planOf('tungro_phi'), 'ml').querySelector('.plan-phi')!
+    expect(warning.textContent).toContain('Quinalphos 25 EC/AF')
+    expect(warning.getAttribute('translate')).toBe('no')
+  })
+  it('"check your harvest date" comes before the spray on Day 0', () => {
+    const steps = Array.from(show(planOf('blast_harvest_unknown')).querySelectorAll('.plan-step'), (e) => e.textContent)
+    expect(steps[0]).toContain(text('plan.step.check_harvest_date'))
+    expect(steps[1]).toContain('Isoprothiolane 40 EC')
+  })
+  it('contact KVK with preventive tips: no dose, no safety text for a spray, no "repeat"', () => {
+    for (const name of ['tungro_all_dropped', 'hispa_no_treatment'] as const) {
+      const c = show(planOf(name))
+      expect(lines(c)).toContain(text('plan.step.contact_kvk'))
+      expect(lines(c)).toContain(text('plan.prevention.title'))
+      expect(lines(c)).not.toContain(text('disclaimer.chemical_safety'))
+      expect(lines(c)).not.toContain(text('plan.repeat.ask'))
+      expect(c.querySelector('.plan-product, .plan-quantity, .plan-water')).toBeNull()
+      cleanup()
+    }
+  })
+  it('downy mildew: contact KVK only, and no empty tips heading', () => {
+    const shown = linesOf('downy_mildew')
+    expect(shown).toContain('Treatment plan for Downy Mildew')
+    expect(shown).toContain(text('plan.step.contact_kvk'))
+    expect(shown).not.toContain(text('plan.prevention.title'))
+    cleanup()
+    expect(linesOf('downy_mildew_organic')).toContain(text('plan.step.no_organic_option'))
+  })
+})
+
+describe('disclaimer', () => {
+  const DRAFT = { key: 'disclaimer.draft_pop_2016' }
+  const SAFETY = { key: 'disclaimer.chemical_safety' }
+  const disclaimers = (d: Plan['disclaimer']) =>
+    Array.from(show({ disclaimer: d }).querySelectorAll('.plan-disclaimer'), (e) => e.textContent)
+  it('one object: it is shown', () => expect(disclaimers(SAFETY)).toEqual([text(SAFETY.key)]))
+  it('an array: all items are shown, in order', () =>
+    expect(disclaimers([DRAFT, SAFETY])).toEqual([text(DRAFT.key), text(SAFETY.key)]))
+})
+
+describe('"Sample plan" label', () => {
+  const SAMPLE = text('ui.plan.sample_label')
+  const reply = (source: string | null, p: Plan) =>
+    new Response(JSON.stringify({ plan_id: 'p', plan: p }), { headers: source ? { 'X-Plan-Source': source } : {} })
+  const generatorPlan = planOf('blast_chemical')
+
+  it.each([['generator', false], ['stub', true], [null, true]] as const)('X-Plan-Source %s: label %s', async (source, label) => {
+    const fetchMock = vi.fn(async (_url: string) => reply(source, generatorPlan))
+    vi.stubGlobal('fetch', fetchMock)
+    render(<PlanScreen lang="en" caseId="a" />)
+    await screen.findByRole('heading', { level: 2 })
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/health/plan/a')
+    expect(screen.queryByText(SAMPLE) !== null).toBe(label)
+  })
+  it('POST: a plan just issued by the generator has no label', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => init?.method === 'POST'
+      ? reply('generator', generatorPlan)
+      : new Response(JSON.stringify({ error_code: 'CASE_WRONG_STATE' }), { status: 409 })))
+    render(<PlanScreen lang="en" caseId="a" />)
+    fireEvent.click(await screen.findByRole('button', { name: text('ui.plan.preference_chemical') }))
+    fireEvent.click(screen.getByRole('button', { name: text('ui.plan.harvest_unknown') }))
+    fireEvent.click(screen.getByRole('button', { name: text('ui.diagnosis.view_plan_btn') }))
+    await screen.findByText('Treatment plan for Rice Blast')
+    expect(screen.queryByText(SAMPLE)).toBeNull()
+  })
+  it.each([[true, false], [false, true], [undefined, true]] as const)(
+    'offline copy, saved with fromGenerator %s: opens, label %s', async (fromGenerator, label) => {
+      vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch') }))
+      savePlan('a', generatorPlan, fromGenerator)
+      const { container } = render(<PlanScreen lang="en" caseId="a" />)
+      await new Promise((r) => setTimeout(r, 0))
+      expect(container.querySelector('.plan-saved')).not.toBeNull()
+      expect(screen.getByText('300 ml')).toBeTruthy()
+      expect(screen.queryByText(SAMPLE) !== null).toBe(label)
+    })
+})
+
+it('a healthy crop has no way to the plan screen', () => {
+  const healthy: Extract<NextStep, { type: 'diagnosis' }> =
+    { type: 'diagnosis', disease_id: 'normal', posterior: 0.99, confirmed: true, name: { key: 'dx.normal' } }
+  render(<DiagnosisScreen lang="en" diagnosis={healthy} onSeePlan={() => {}} />)
+  expect(screen.queryByRole('button', { name: text('ui.diagnosis.view_plan_btn') })).toBeNull()
 })

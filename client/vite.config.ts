@@ -8,9 +8,9 @@ const mode = apiConfig.mode as 'mock' | 'real'
 const target = apiConfig.urls[mode]
 if (!target) throw new Error(`api.config.json: "mode" must be "mock" or "real", not "${apiConfig.mode}"`)
 
-// Mode "real" (Day 11): only these routes go to the real server. Everything else (/health/plan, followup,
-// escalate, farmers, fields) stays on the mock, which must then run too (npm run mock:plans).
-const REAL_ROUTES = '^/api/(healthz|health/(diagnose|answer|cases)(/|$))'
+// Mode "real" (Day 11): only these routes go to the real server (/health/plan since Day 13). Everything else
+// (followup, escalate, farmers, fields) stays on the mock, which must then run too (npm run mock:plans).
+const REAL_ROUTES = '^/api/(healthz|health/(diagnose|answer|cases|plan)(/|$))'
 const forward = { changeOrigin: true, rewrite: (p: string) => p.replace(/^\/api/, '') }
 const proxy: Record<string, ProxyOptions> = mode === 'real'
   ? {

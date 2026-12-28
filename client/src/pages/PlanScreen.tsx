@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { safeRender, type Lang } from '../localization/renderer'
-import { createPlan, getPlan, type ApiError, type MessageRef, type Params, type Plan, type PlanAnswers, type PlanStep, type Preference } from '../api/api_client'
+import { createPlan, getPlan, type ApiError, type MessageRef, type Params, type Plan, type PlanAnswers, type PlanReply, type PlanStep, type Preference } from '../api/api_client'
 import { stepDates } from '../utils/planDates'
 import { errorRef } from '../utils/reply'
 import { loadPlan, savePlan } from '../utils/savedPlan'
@@ -15,7 +15,7 @@ const translator = (lang: Lang): Translate => (key, params = {}) => safeRender(k
 const isConflict = (e: unknown) => (e as Partial<ApiError>)?.status === 409
 
 type Props = { lang: Lang; caseId: string; prefer?: string; onCheckin?: () => void; onBack?: () => void; onNewScan?: () => void }
-type Shown = { plan: Plan; savedOn?: string }     // savedOn: this copy came from the phone
+type Shown = { plan: Plan; fromGenerator?: boolean; savedOn?: string }     // savedOn: this copy came from the phone
 
 /** The plan of one case. Mount it with key={caseId}. */
 export default function PlanScreen({ lang, caseId, prefer, onCheckin, onBack, onNewScan }: Props) {
@@ -25,16 +25,16 @@ export default function PlanScreen({ lang, caseId, prefer, onCheckin, onBack, on
   const [error, setError] = useState<MessageRef | null>(null)
   const [attempt, setAttempt] = useState(0)
 
-  function accept(plan: Plan) {
-    savePlan(caseId, plan)
-    setShown({ plan })
+  function accept({ plan, fromGenerator }: PlanReply) {
+    savePlan(caseId, plan, fromGenerator)
+    setShown({ plan, fromGenerator })
   }
 
   // A saved plan shows at once. The server's copy replaces it when there is internet.
   useEffect(() => {
     let active = true
     getPlan(caseId, prefer).then(
-      (r) => { if (active) accept(r.plan) },
+      (r) => { if (active) accept(r) },
       (e) => {
         if (!active) return
         if (isConflict(e)) setAsking(true)
@@ -53,7 +53,7 @@ export default function PlanScreen({ lang, caseId, prefer, onCheckin, onBack, on
   )
 
   if (shown) return (
-    <PlanView lang={lang} plan={shown.plan} savedOn={shown.savedOn}>
+    <PlanView lang={lang} plan={shown.plan} fromGenerator={shown.fromGenerator} savedOn={shown.savedOn}>
       {/* Always there, also before the check date (whether to wait for that date is still an open question). */}
       {onCheckin && <button type="button" className="result-main" onClick={onCheckin}>{t('ui.checkin.title', { day: 7 })}</button>}
       {back}
@@ -77,7 +77,7 @@ export default function PlanScreen({ lang, caseId, prefer, onCheckin, onBack, on
 
 const PREFERENCES: Preference[] = ['organic', 'chemical', 'any']
 
-type QuestionProps = { lang: Lang; caseId: string; prefer?: string; onPlan: (plan: Plan) => void; children: ReactNode }
+type QuestionProps = { lang: Lang; caseId: string; prefer?: string; onPlan: (reply: PlanReply) => void; children: ReactNode }
 
 /** The API issues a plan only after these two answers (POST /health/plan/{case_id}). */
 function PlanQuestions({ lang, caseId, prefer, onPlan, children }: QuestionProps) {
@@ -102,7 +102,7 @@ function PlanQuestions({ lang, caseId, prefer, onPlan, children }: QuestionProps
         if (!isConflict(e)) throw e
         return getPlan(caseId, prefer)
       })
-      onPlan(reply.plan)
+      onPlan(reply)
     } catch (e) {
       setError(errorRef(e))
       setBusy(false)
@@ -154,25 +154,23 @@ function StepCard({ step, date, t }: { step: PlanStep; date: string | null; t: T
   )
 }
 
-// True while the server's /health/plan still answers with the fixed sample plan (backend/app/api/stub.py,
-// the mock). Set to false the day the real plan generator is behind it, and the label goes away.
-export const PLAN_IS_SAMPLE = true
+/** fromGenerator: only then is the "Sample plan" label left out. If the server did not say, it is a sample. */
+type ViewProps = { lang: Lang; plan: Plan; fromGenerator?: boolean; savedOn?: string; children?: ReactNode }
 
-type ViewProps = { lang: Lang; plan: Plan; savedOn?: string; children?: ReactNode }
-
-export function PlanView({ lang, plan, savedOn, children }: ViewProps) {
+export function PlanView({ lang, plan, fromGenerator = false, savedOn, children }: ViewProps) {
   const t = translator(lang)
   const dates = stepDates(plan)
   const timeline = plan.steps
     .map((step, i) => ({ step, date: dates[i] }))
     .sort((a, b) => a.step.day_offset - b.step.day_offset)
   const canRepeat = ['spray', 'check'].every((a) => plan.steps.some((s) => s.action === a))
+  const disclaimers = Array.isArray(plan.disclaimer) ? plan.disclaimer : [plan.disclaimer]
   const { area_ha, stage_das, days_to_harvest } = plan.field
   return (
     <section className="result plan">
       {/* Disease names stay in English, also in the Malayalam view (the contract has some in Malayalam). */}
       <h2>{t('plan.header', { disease: safeRender(`dx.${plan.disease_id}`, {}, 'en') })}</h2>
-      {PLAN_IS_SAMPLE && <p className="plan-sample" role="note">{t('ui.plan.sample_label')}</p>}
+      {!fromGenerator && <p className="plan-sample" role="note">{t('ui.plan.sample_label')}</p>}
       {savedOn && <p className="plan-saved">{t('plan.saved_on', { date: savedOn })}</p>}
       <div>
         <p>{t('plan.area', { area_ha })}</p>
@@ -192,7 +190,7 @@ export function PlanView({ lang, plan, savedOn, children }: ViewProps) {
           </ul>
         </div>
       )}
-      <p className="plan-disclaimer">{t(plan.disclaimer.key, plan.disclaimer.params)}</p>
+      {disclaimers.map((m) => <p key={m.key} className="plan-disclaimer">{t(m.key, m.params)}</p>)}
       <p>{t('disclaimer.kcc', { phone: plan.kcc_number })}</p>
       <CallCentre lang={lang} phone={plan.kcc_number} />
       <p><small>{t('disclaimer.advisory_notice')}</small></p>

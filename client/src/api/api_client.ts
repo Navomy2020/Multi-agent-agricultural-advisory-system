@@ -36,18 +36,24 @@ export type Plan = {
   steps: PlanStep[]
   preventive: MessageRef[]
   next_check_date: string
-  disclaimer: MessageRef
+  disclaimer: MessageRef | MessageRef[]           // the contract has one object; B's generator sends a list
   kcc_number: string
 }
-export type PlanReply = { plan_id: string; plan: Plan }
+/** fromGenerator: the server said so in the header X-Plan-Source. The body has no field for it. */
+export type PlanReply = { plan_id: string; plan: Plan; fromGenerator: boolean }
 export type PlanAnswers = { preference: Preference; days_to_harvest: number | null }
 
 export type ApiError = Error & { status: number; error_code?: string; message_ref?: MessageRef }
 
 const CALL_TIMEOUT_MS = 20000
 
+type Reply<T> = { body: T; headers: Headers }
+
+const call = async <T>(path: string, init?: RequestInit, prefer?: string): Promise<T> =>
+  (await exchange<T>(path, init, prefer)).body
+
 /** fetch that fails like diagnoseUpload: status 0 with code TIMEOUT or NETWORK. */
-async function call<T>(path: string, init: RequestInit = {}, prefer?: string): Promise<T> {
+async function exchange<T>(path: string, init: RequestInit = {}, prefer?: string): Promise<Reply<T>> {
   const abort = new AbortController()
   let timedOut = false
   const timer = setTimeout(() => { timedOut = true; abort.abort() }, CALL_TIMEOUT_MS)
@@ -61,7 +67,7 @@ async function call<T>(path: string, init: RequestInit = {}, prefer?: string): P
   }
 }
 
-async function request<T>(path: string, init: RequestInit, prefer?: string): Promise<T> {
+async function request<T>(path: string, init: RequestInit, prefer?: string): Promise<Reply<T>> {
   const headers: Record<string, string> = { ...(init.headers as Record<string, string>) }
   if (prefer) headers['Prefer'] = prefer          // only used with the Prism mock
   const res = await fetch(BASE + path, { ...init, headers })
@@ -74,7 +80,7 @@ async function request<T>(path: string, init: RequestInit, prefer?: string): Pro
     err.message_ref = body?.message
     throw err
   }
-  return res.json() as Promise<T>
+  return { body: await res.json() as T, headers: res.headers }
 }
 
 const jsonPost = (data: unknown): RequestInit => ({
@@ -104,12 +110,17 @@ export function diagnose(fieldId: string, photos: File[], prefer?: string) {
 export const answerQuestion = (d: { case_id: string; question_id: string; option_id: string }, prefer?: string) =>
   call<NextStep>('/health/answer', jsonPost(d), prefer)
 
+async function planCall(caseId: string, init?: RequestInit, prefer?: string): Promise<PlanReply> {
+  const { body, headers } = await exchange<Omit<PlanReply, 'fromGenerator'>>(`/health/plan/${caseId}`, init, prefer)
+  return { ...body, fromGenerator: headers.get('X-Plan-Source') === 'generator' }   // no header: treated as a sample
+}
+
 /** Issues the plan. 409 if it was already issued: then use getPlan. */
 export const createPlan = (caseId: string, answers: PlanAnswers, prefer?: string) =>
-  call<PlanReply>(`/health/plan/${caseId}`, jsonPost(answers), prefer)
+  planCall(caseId, jsonPost(answers), prefer)
 
 export const getPlan = (caseId: string, prefer?: string) =>
-  call<PlanReply>(`/health/plan/${caseId}`, {}, prefer)
+  planCall(caseId, {}, prefer)
 
 export const getCase = (caseId: string, prefer?: string) =>
   call<CaseView>(`/health/cases/${caseId}`, {}, prefer)

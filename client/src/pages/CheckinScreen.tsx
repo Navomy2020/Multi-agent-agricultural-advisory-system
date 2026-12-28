@@ -8,6 +8,7 @@ import './QuestionScreen.css'
 import './CheckinScreen.css'
 
 const DAY = 7
+const ASK_EXPERT = 'fu.action.switch_or_escalate'
 const YES_NO = [
   { field: 'treatment_applied', text: 'ui.checkin.q_treatment_applied' },
   { field: 'new_lesions_on_new_leaves', text: 'ui.checkin.q_new_lesions' },
@@ -33,7 +34,7 @@ type Props = {
   caseId: string
   prefer?: string
   onBack: () => void        // to the plan
-  onEscalate: () => void    // to the escalation screen
+  onEscalate: (reason: MessageRef) => void    // to the escalation screen
 }
 
 /** The Day-7 check-in and its result. The server decides the status and the next action: nothing is worked out here. */
@@ -95,8 +96,9 @@ export default function CheckinScreen({ lang, caseId, prefer, onBack, onEscalate
       <h2>{t('ui.followup_result.title')}</h2>
       <p className="checkin-status" role="status">{t(`fu.status.${reply.status}`)}</p>
       <p>{t(reply.next_action.key, reply.next_action.params)}</p>
-      {reply.status === 'worsening' && (
-        <button type="button" className="result-main" onClick={onEscalate}>{t('ui.followup_result.escalate_btn')}</button>
+      {/* The action decides, not the status: an unchanged crop can need the expert too (engine/docs/followup_rules.md). */}
+      {reply.next_action.key === ASK_EXPERT && (
+        <button type="button" className="result-main" onClick={() => onEscalate(reply.status === 'worsening' ? { key: 'esc.reason.worsening' } : reply.next_action)}>{t('ui.followup_result.escalate_btn')}</button>
       )}
       <button type="button" onClick={onBack}>{t('ui.diagnosis.view_plan_btn')}</button>
       <p><small>{t('disclaimer.advisory_notice')}</small></p>
