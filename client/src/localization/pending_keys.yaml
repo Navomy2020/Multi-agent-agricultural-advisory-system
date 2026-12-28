@@ -307,6 +307,170 @@ ui.plan.harvest_unknown:
   voice_ok: true
   notes: "Sends null. Malayalam: draft, awaiting native review"
 
+# Day-7 check-in, Day 12 (src/pages/CheckinScreen.tsx)
+ui.checkin.q_hills_picture:
+  owner: D
+  en: "How many of your rice hills are affected?"
+  ml: "എത്ര നെൽച്ചുവടുകളെ രോഗം ബാധിച്ചിട്ടുണ്ട്?"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "NEW, PROPOSED: replaces ui.checkin.q_pct_hills, which asks for a number; the farmer picks a picture. Malayalam: draft, awaiting native review"
+
+ui.checkin.hills.few:
+  owner: D
+  en: "Few"
+  ml: "വളരെ കുറച്ച്"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "NEW, PROPOSED: picture choice, sends 10 (src/utils/hills.ts), Member C to confirm. Malayalam: draft, awaiting native review"
+
+ui.checkin.hills.some:
+  owner: D
+  en: "Some"
+  ml: "കുറച്ച്"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "NEW, PROPOSED: picture choice, sends 30, Member C to confirm. Malayalam: draft, awaiting native review"
+
+ui.checkin.hills.many:
+  owner: D
+  en: "Many"
+  ml: "ധാരാളം"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "NEW, PROPOSED: picture choice, sends 60, Member C to confirm. Malayalam: draft, awaiting native review"
+
+ui.checkin.hills.most:
+  owner: D
+  en: "Most"
+  ml: "മിക്കതും"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "NEW, PROPOSED: picture choice, sends 90, Member C to confirm. Malayalam: draft, awaiting native review"
+
+ui.checkin.title:
+  owner: D
+  en: "Day-{day} crop check-in"
+  ml: "ദിവസം {day}: വിള പരിശോധന"
+  ml_status: draft
+  params:
+    day: int
+  voice_ok: true
+  notes: "Fills the empty Malayalam of the contract key. Malayalam: draft, awaiting native review"
+
+ui.checkin.q_treatment_applied:
+  owner: D
+  en: "Did you apply the recommended treatment?"
+  ml: "നിർദ്ദേശിച്ച ചികിത്സ നിങ്ങൾ ചെയ്തോ?"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Fills the empty Malayalam of the contract key. Malayalam: draft, awaiting native review"
+
+ui.checkin.q_new_lesions:
+  owner: D
+  en: "Do you see new spots on new leaves?"
+  ml: "പുതിയ ഇലകളിൽ പുതിയ പുള്ളികൾ കാണുന്നുണ്ടോ?"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Fills the empty Malayalam of the contract key. Malayalam: draft, awaiting native review"
+
+ui.checkin.q_patch_spreading:
+  owner: D
+  en: "Is the affected patch spreading?"
+  ml: "രോഗം ബാധിച്ച ഭാഗം പടരുന്നുണ്ടോ?"
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Fills the empty Malayalam of the contract key. Malayalam: draft, awaiting native review"
+
+fu.status.improving:
+  owner: D
+  en: "Status: Crop is improving."
+  ml: "സ്ഥിതി: വിള മെച്ചപ്പെടുന്നു."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Fills the empty Malayalam of the contract key. Malayalam: draft, awaiting native review"
+
+fu.status.stable:
+  owner: D
+  en: "Status: Condition is unchanged."
+  ml: "സ്ഥിതി: മാറ്റമില്ല."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Fills the empty Malayalam of the contract key. Malayalam: draft, awaiting native review"
+
+fu.status.worsening:
+  owner: D
+  en: "Status: Disease is spreading."
+  ml: "സ്ഥിതി: രോഗം പടരുന്നു."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Fills the empty Malayalam of the contract key. Malayalam: draft, awaiting native review"
+
+fu.status.not_treated:
+  owner: D
+  en: "Status: Treatment has not been applied yet."
+  ml: "സ്ഥിതി: ചികിത്സ ഇതുവരെ ചെയ്തിട്ടില്ല."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Fills the empty Malayalam of the contract key. Malayalam: draft, awaiting native review"
+
+fu.action.continue:
+  owner: D
+  en: "Continue normal field care and watch new leaves."
+  ml: "സാധാരണ കൃഷിപരിചരണം തുടരുക, പുതിയ ഇലകൾ ശ്രദ്ധിക്കുക."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Fills the empty Malayalam of the contract key. Malayalam: draft, awaiting native review"
+
+fu.action.repeat:
+  owner: D
+  en: "Repeat the scheduled Day-7 care step and recheck."
+  ml: "ദിവസം 7-ലെ പരിചരണം ആവർത്തിച്ച് വീണ്ടും പരിശോധിക്കുക."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Fills the empty Malayalam of the contract key. Malayalam: draft, awaiting native review"
+
+fu.action.switch_or_escalate:
+  owner: D
+  en: "Do not repeat the same spray. Contact your KVK or agriculture officer now."
+  ml: "അതേ മരുന്ന് വീണ്ടും തളിക്കരുത്. ഇപ്പോൾ തന്നെ നിങ്ങളുടെ KVK-യെയോ കൃഷി ഓഫീസറെയോ ബന്ധപ്പെടുക."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Fills the empty Malayalam of the contract key. Malayalam: draft, awaiting native review"
+
+fu.action.remind:
+  owner: D
+  en: "Please follow the Day-1 care steps as soon as possible and check again."
+  ml: "ദിവസം 1-ലെ പരിചരണം എത്രയും വേഗം ചെയ്ത് വീണ്ടും പരിശോധിക്കുക."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Fills the empty Malayalam of the contract key. Malayalam: draft, awaiting native review"
+
+esc.reason.worsening:
+  owner: D
+  en: "The infection is still spreading after initial care."
+  ml: "ആദ്യ പരിചരണത്തിനു ശേഷവും രോഗം പടരുന്നു."
+  ml_status: draft
+  params: {}
+  voice_ok: true
+  notes: "Fills the empty Malayalam of the contract key. Malayalam: draft, awaiting native review"
+
 # Escalation screen, Day 9 (src/pages/ResultScreens.tsx). Malayalam: draft, awaiting native review
 esc.could_not_be_sure:
   owner: D

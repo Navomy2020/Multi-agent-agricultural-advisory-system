@@ -30,7 +30,7 @@ npm test            # renderer tests and mock tests
 | Escalation at once | `Prefer: example=escalate` on `diagnose` |
 | Escalation after the first answer (so the summary has an answer) | `Prefer: example=escalate_late` on `diagnose` |
 | Confident at once | `Prefer: example=diagnosis` on `diagnose` |
-| Follow-up result | `Prefer: example=improving` or `example=worsening` on `followup` |
+| Follow-up result | `Prefer: example=improving`, `stable`, `worsening` or `not_treated` on `followup` |
 | Any error | `Prefer: code=400`, `404`, `409`, `413` or `422` on any route |
 | Slow response | `Prefer: delay=3000` (milliseconds) |
 | 409 / 422 / 413 / 404 naturally | second open case on a field; answer out of order; 4 photos or over 5 MB; unknown `case_id` |

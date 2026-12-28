@@ -8,12 +8,13 @@ import { clearCase, loadCase, loadThumb, saveCase, saveThumb } from '../utils/sa
 import { loadPlan } from '../utils/savedPlan'
 import { kvkFor } from '../utils/kvk'
 import QuestionScreen, { type GivenAnswer } from './QuestionScreen'
+import CheckinScreen from './CheckinScreen'
 import PlanScreen from './PlanScreen'
 import { DiagnosisScreen, EscalationScreen } from './ResultScreens'
 import './PhotoFlow.css'
 
 type Photo = { id: number; file: File; url: string }
-type Step = 'resuming' | 'tips' | 'capture' | 'sending' | 'failed' | 'same_problem' | 'retake' | 'question' | 'diagnosis' | 'plan' | 'escalation'
+type Step = 'resuming' | 'tips' | 'capture' | 'sending' | 'failed' | 'same_problem' | 'retake' | 'question' | 'diagnosis' | 'plan' | 'checkin' | 'escalation'
 const MAX_PHOTOS = 3
 // docs/design/case_state_machine.md: in these states a plan exists and no step is pending.
 const HAS_PLAN = ['PLAN_ISSUED', 'FOLLOW_UP']
@@ -47,7 +48,7 @@ export default function PhotoFlow({ lang, fieldId, district, prefer }: { lang: L
       (c) => {
         if (!active) return
         setTop3(c.top3 ?? [])
-        if (!c.next && HAS_PLAN.includes(c.state)) setStep('plan')
+        if (!c.next && HAS_PLAN.includes(c.state)) setStep((s) => (s === 'checkin' ? s : 'plan'))   // a late reply must not close the check-in
         else goTo(c.case_id, c.next)
       },
       (e) => {
@@ -255,9 +256,14 @@ export default function PhotoFlow({ lang, fieldId, district, prefer }: { lang: L
       onNewScan={() => { clearPhotos(); startOver(null) }} />
   )
   if (step === 'plan' && caseId) return (
-    <PlanScreen key={caseId} lang={lang} caseId={caseId} prefer={prefer}
+    <PlanScreen key={caseId} lang={lang} caseId={caseId} prefer={prefer} onCheckin={() => setStep('checkin')}
       onNewScan={() => { clearPhotos(); startOver(null) }}
       onBack={next?.type === 'diagnosis' ? () => setStep('diagnosis') : undefined} />
+  )
+  if (step === 'checkin' && caseId) return (
+    <CheckinScreen key={caseId} lang={lang} caseId={caseId} prefer={prefer} onBack={() => setStep('plan')}
+      // No POST /health/escalate: the server escalates the case itself when the follow-up says so (rule T19).
+      onEscalate={() => goTo(caseId, { type: 'escalation', reason: { key: 'esc.reason.worsening' } })} />
   )
   if (step === 'escalation' && next?.type === 'escalation') return (
     <EscalationScreen lang={lang} escalation={next} kvk={kvkFor(district)}
