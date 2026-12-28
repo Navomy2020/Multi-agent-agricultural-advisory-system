@@ -53,10 +53,25 @@ Always pass `ctx=ctx` to `answer()`. It is an addition to the contract: without 
 | NextStep | What it means | `state.status` | What A does with the case |
 |---|---|---|---|
 | `Ask(question_id, question_number, state)` | The engine needs one more answer. `question_number` counts from 1. | `open` | Show that question with its options (and "not sure"). Wait for the answer, then call `answer()`. Keep the case open. |
-| `Confirm(disease_id, posterior, state)` | Done: top probability is at least 0.85. This can happen with **zero** questions. `disease_id == "normal"` means no treatment plan. | `confirmed` | Close the diagnosis; build the treatment plan unless `normal`. No more `answer()` calls. |
-| `Escalate(reason, state)` | The engine will not decide. It is **not** a diagnosis. Do not show a disease name. | `escalated` | Send the case to the KVK path. `low_confidence` = 3 questions asked, still below 0.85; `no_separating_question` = no question left that tells the likely diseases apart; `ood` is in the contract but the engine currently handles an unusable photo by switching to symptom-only. |
+| `Confirm(disease_id, posterior, state)` | Done: top probability is at least `confirm_threshold` (see "Thresholds"). This can happen with **zero** questions. `disease_id == "normal"` means no treatment plan. | `confirmed` | Close the diagnosis; build the treatment plan unless `normal`. No more `answer()` calls. |
+| `Escalate(reason, state)` | The engine will not decide. It is **not** a diagnosis. Do not show a disease name. | `escalated` | Send the case to the KVK path. `low_confidence` = 3 questions asked, still below `confirm_threshold`; `no_separating_question` = no question left that tells the likely diseases apart; `ood` is in the contract but the engine currently handles an unusable photo by switching to symptom-only. |
 
 Once the status is `confirmed` or `escalated`, `answer()` raises `CaseAlreadyDecided`.
+
+### Thresholds (v1.1)
+
+| Setting | Recommended | Note |
+|---|---|---|
+| `confirm_threshold` | 0.97 | **PROVISIONAL**: the team has not finalised it. If it becomes 0.95, only this value changes. |
+| `max_questions` | 3 | |
+| `min_info_gain_bits` | 0.02 | |
+| `ood_max_prob` | 0.40 | |
+
+- **The live app reads `backend/app/engine_config.yaml`** (A's file). It uses 0.85 until A changes it. `EngineConfig()` with no
+  arguments also gives 0.85, so always pass the config.
+- The recommended values are kept in `engine/config/recommended_thresholds.yaml`, which only the simulation reads.
+  To try another threshold, change it there and run `python -m engine.sim.v1_1`.
+- The two C5 options in `engine/config/engine.yaml` (`confirm_threshold_by_class`, `ask_first_pairs`) stay **off**.
 
 ### Errors from `answer()`
 
@@ -69,6 +84,8 @@ A malformed `CnnOutput.probs` (wrong keys, not summing to 1) raises `ValueError`
 - **Questions counted:** a "not sure" answer counts toward the 3-question limit (`engine/config/engine.yaml`).
   It never changes the belief.
 - **Photo, then symptoms:** with `ood=True` the engine ignores the CNN and starts from the context prior.
-- **Follow-up** (`followup()`) is still the stub's rules table (C6 not written).
-- **Version:** store `step.state.engine_version` with the case (it is inside the state already).
-- Results of the simulation: `engine/reports/simulation_v1.md`.
+- **Follow-up** (`followup()`) is still the stub's rules table (C6 not written). The new rules are designed in
+  `engine/docs/followup_rules.md`.
+- **Version:** new states say `krishimitra-engine-1.1` in `step.state.engine_version` (it is inside the state already). States saved
+  by the older engine (`krishimitra-engine-0.2`) still load and continue; they keep their old label.
+- Results of the simulation: `engine/reports/simulation_v1.md`; v1.0 vs v1.1: the last section of `engine/reports/c5_report.md`.

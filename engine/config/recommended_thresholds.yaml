@@ -1,0 +1,13 @@
+# Engine v1.1: the thresholds member C recommends for backend/app/engine_config.yaml.
+# Format: the YAML subset read by parse_simple_yaml() in engine/context.py.
+#
+# The live app does NOT read this file; it reads backend/app/engine_config.yaml (member A).
+# engine/sim/v1_1.py reads it and passes the values in EngineConfig.
+
+# PROVISIONAL: the team has not finalised this value.  If the team picks 0.95, change only
+# this line, then re-run  python -m engine.sim.v1_1  and update the numbers in the texts.
+confirm_threshold: 0.97
+
+max_questions: 3
+min_info_gain_bits: 0.02
+ood_max_prob: 0.40
