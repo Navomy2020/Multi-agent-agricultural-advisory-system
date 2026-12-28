@@ -1,6 +1,6 @@
-# C6 follow-up rules: design (member C, engine)
+# C6 follow-up rules (member C, engine)
 
-**Status: design only.** `KrishimitraEngine.followup()` still calls the contract stub. This table replaces the draft in `docs/contracts/ENGINE.md` section 10 once A agrees; that file was not edited.
+**Status: implemented** in `engine/followup.py` (called by `KrishimitraEngine.followup()`), tests in `engine/tests/test_followup.py`. `docs/contracts/ENGINE.md` section 10 still shows the older draft; the proposed new text is in `engine/docs/ENGINE_section10_proposal.md` and needs A's agreement.
 
 ## Inputs and outputs (`docs/contracts/engine_interface.py`)
 
@@ -14,7 +14,7 @@
 
 - **Status** (`FollowupStatus`): IMPROVING, STABLE, WORSENING, NOT_TREATED.
 - **Action** (`FollowupAction`): CONTINUE, REPEAT, SWITCH_OR_ESCALATE, REMIND.
-- A day other than 7 or 14, or a percent outside 0 to 100, raises `ValueError`, as today.
+- A day other than 7 or 14, or a percent outside 0 to 100, raises `ValueError`. So does a percent that is not a whole number (the stub does not check this).
 
 **What the input does not tell us:** the % of hills at diagnosis. The engine can compare the % only with a fixed number, never with "before". The optional check-in photo is not an engine input either.
 
@@ -22,7 +22,7 @@
 
 ## Rules: top to bottom, first match wins
 
-`HIGH` = `EngineConfig.followup_worsening_pct` = **50 (project rule, not POP)**. "At or above" includes 50 itself.
+`HIGH` = `EngineConfig.followup_worsening_pct` = **50 (project rule, not POP)**. "At or above" includes 50 itself. The caller passes the config; the default is in `docs/contracts/engine_interface.py`.
 
 | # | Condition | Status | Action |
 |---|---|---|---|
@@ -51,7 +51,7 @@ One threshold is used on purpose: the app sends only four values, and a second m
 - Why not WORSENING: nothing spread, so we must not tell the farmer it did. No contract rule forces WORSENING here.
 - Why not REPEAT: old spots may stay on the leaves after the treatment worked, so a second spray could be wasted. An expert should look first.
 - Safer for the farmer: escalating. The cost is an unneeded call when the treatment did work. The day-0 % would settle many of these cases.
-- The rule starts at HIGH (50), so the app's "many" (60) is treated like "most" (90).
+- The rule starts at HIGH (50: project rule, not POP), so the app's "many" (60) is treated like "most" (90).
 
 **c) Still STABLE on day 14: SWITCH_OR_ESCALATE, never REPEAT.**
 - Why: the farmer has had two weeks and new spots still appear. Repeating the same treatment again wastes time and money.
@@ -66,7 +66,7 @@ One threshold is used on purpose: the app sends only four values, and a second m
 
 From `client/src/utils/hills.ts` (proposed by D):
 
-| Picture | Sends | Against HIGH = 50 | Result if nothing is new or spreading |
+| Picture | Sends | Against HIGH = 50 (project rule, not POP) | Result if nothing is new or spreading |
 |---|---|---|---|
 | few | 10 | below | IMPROVING / CONTINUE |
 | some | 30 | below | IMPROVING / CONTINUE |
@@ -89,6 +89,8 @@ For A: `/health/followup` is still a stub. It should build `next_action` from th
 
 ## Test cases for the code
 
+The percentages 49 and 50 test HIGH (project rule, not POP).
+
 | # | day | treated | new lesions | spreading | % | Expected status | Expected action | Checks |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 7 | no | yes | yes | 90 | NOT_TREATED | REMIND | case d; row 1 wins over everything |
@@ -107,4 +109,4 @@ For A: `/health/followup` is still a stub. It should build `next_action` from th
 3. **A, D:** can the case store the % of hills at diagnosis? Then "improving" could mean "fewer than before".
 4. **A, B:** what does REPEAT tell the farmer to do? No treatment row has `repeat_days` today (`docs/design/plan_generator.md`), so no plan contains a second spray, but the text says "Repeat the scheduled Day-7 care step".
 5. **A:** after REPEAT or REMIND, when is the next check? (Also asked in `case_state_machine.md`, section 9.)
-6. **B or an expert:** is 50% a sensible value for HIGH?
+6. **B or an expert:** is 50% (project rule, not POP) a sensible value for HIGH?

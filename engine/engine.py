@@ -30,7 +30,7 @@ contract's ``answer`` takes no context, so it accepts an optional ``ctx`` keywor
 with no stage filter; A should pass the case's context on every ``answer`` call.
 
 The CNN probabilities arrive already temperature-scaled (A applies T); T is never
-applied here.  Follow-up (C6) is not written yet: ``followup`` uses the stub's rules.
+applied here.  The follow-up rules (C6) are in engine/followup.py.
 """
 
 from __future__ import annotations
@@ -62,7 +62,6 @@ from engine_interface import (
     Stage,
     UnknownQuestion,
 )
-from stub_engine import StubEngine
 
 from engine.context import (
     CONFIG_DIR,
@@ -73,6 +72,7 @@ from engine.context import (
     load_stages_config,
     parse_simple_yaml,
 )
+from engine.followup import evaluate_followup
 from engine.knowledge import NOT_SURE
 from engine.posterior import ImageStart, _check_distribution, initial_posterior
 from engine.question_select import next_question
@@ -248,8 +248,8 @@ class KrishimitraEngine:
     def followup(
         self, inp: FollowupInput, cfg: EngineConfig = _DEFAULT_CFG
     ) -> FollowupResult:
-        """C6 is not written yet: the contract stub's rules table."""
-        return StubEngine().followup(inp, cfg)
+        """C6: check-in answers -> status and action (rules table in engine/followup.py)."""
+        return evaluate_followup(inp, cfg)
 
     # ------------------------------------------------------------------
     def _check_option_ids(self, ids: list[DiseaseId]) -> None:

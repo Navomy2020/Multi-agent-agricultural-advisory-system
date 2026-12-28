@@ -84,8 +84,13 @@ A malformed `CnnOutput.probs` (wrong keys, not summing to 1) raises `ValueError`
 - **Questions counted:** a "not sure" answer counts toward the 3-question limit (`engine/config/engine.yaml`).
   It never changes the belief.
 - **Photo, then symptoms:** with `ood=True` the engine ignores the CNN and starts from the context prior.
-- **Follow-up** (`followup()`) is still the stub's rules table (C6 not written). The new rules are designed in
-  `engine/docs/followup_rules.md`.
+- **Follow-up:** `eng.followup(FollowupInput(...), cfg)` returns a `status` and an `action` from the rules table in
+  `engine/followup.py` (reasons: `engine/docs/followup_rules.md`). Build the farmer's next step from `action`, never from
+  `status`: `STABLE` can come with `REPEAT` or `SWITCH_OR_ESCALATE`. A day other than 7 or 14, or a percent that is not a
+  whole number from 0 to 100, raises `ValueError`.
+- **Follow-up threshold:** `EngineConfig.followup_worsening_pct`, default 50 (project rule, not POP), set in
+  `docs/contracts/engine_interface.py`. `load_config()` in `backend/app/engine_adapter.py` does not accept this key, so
+  the app's config always holds the default.
 - **Version:** new states say `krishimitra-engine-1.1` in `step.state.engine_version` (it is inside the state already). States saved
   by the older engine (`krishimitra-engine-0.2`) still load and continue; they keep their old label.
 - Results of the simulation: `engine/reports/simulation_v1.md`; v1.0 vs v1.1: the last section of `engine/reports/c5_report.md`.
