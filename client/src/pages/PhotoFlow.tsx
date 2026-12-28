@@ -263,7 +263,7 @@ export default function PhotoFlow({ lang, fieldId, district, prefer }: { lang: L
   if (step === 'checkin' && caseId) return (
     <CheckinScreen key={caseId} lang={lang} caseId={caseId} prefer={prefer} onBack={() => setStep('plan')}
       // No POST /health/escalate: the server escalates the case itself when the follow-up says so (rule T19).
-      onEscalate={() => goTo(caseId, { type: 'escalation', reason: { key: 'esc.reason.worsening' } })} />
+      onEscalate={(reason) => goTo(caseId, { type: 'escalation', reason })} />
   )
   if (step === 'escalation' && next?.type === 'escalation') return (
     <EscalationScreen lang={lang} escalation={next} kvk={kvkFor(district)}

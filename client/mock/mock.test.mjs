@@ -278,6 +278,45 @@ describe('registration, follow-up, escalate', () => {
     expect(untreated.body).toEqual({ status: 'not_treated', next_action: { key: 'fu.action.remind', params: {} } })
   })
 
+  // Member C's table, engine/docs/followup_rules.md: one test per row, then its limit of 50 and "not treated wins".
+  it.each([
+    ['row 1: not treated', 7, false, false, false, 10, 'not_treated', 'remind'],
+    ['row 2: patch spreading', 7, true, false, true, 10, 'worsening', 'switch_or_escalate'],
+    ['row 3: new spots, 50 or more', 7, true, true, false, 50, 'worsening', 'switch_or_escalate'],
+    ['row 4: no new spots, 50 or more', 7, true, false, false, 50, 'stable', 'switch_or_escalate'],
+    ['row 5: new spots, below 50, day 14', 14, true, true, false, 10, 'stable', 'switch_or_escalate'],
+    ['row 6: new spots, below 50, day 7', 7, true, true, false, 49, 'stable', 'repeat'],
+    ['row 7: everything else', 7, true, false, false, 49, 'improving', 'continue'],
+    ['row 7 with "none"', 7, true, false, false, 0, 'improving', 'continue'],
+    ['row 1 wins over every other answer', 7, false, true, true, 90, 'not_treated', 'remind'],
+  ])('follow-up %s', async (_row, day, treatment_applied, new_lesions_on_new_leaves, patch_spreading, pct_hills_affected, status, action) => {
+    const id = await toConfirmed()
+    await issuePlan(id)
+    const form = new FormData()
+    form.append('case_id', id)
+    form.append('day', String(day))
+    form.append('answers', JSON.stringify({ treatment_applied, new_lesions_on_new_leaves, patch_spreading, pct_hills_affected }))
+    const r = await call('POST', '/health/followup', { form })
+    expect(r.body).toEqual({ status, next_action: { key: `fu.action.${action}`, params: {} } })
+  })
+
+  it('with --adopt-cases a follow-up works for a case that lives on the real server; without it, 404', async () => {
+    const form = () => {
+      const f = new FormData()
+      f.append('case_id', '11111111-2222-4333-8444-555555555555')
+      f.append('day', '7')
+      f.append('answers', JSON.stringify({ treatment_applied: true, new_lesions_on_new_leaves: false, patch_spreading: false, pct_hills_affected: 0 }))
+      return f
+    }
+    expect((await call('POST', '/health/followup', { form: form() })).status).toBe(404)
+    process.argv.push('--adopt-cases')
+    try {
+      expect((await call('POST', '/health/followup', { form: form() })).body.status).toBe('improving')
+    } finally {
+      process.argv.pop()
+    }
+  })
+
   it('/healthz', async () => {
     expect((await call('GET', '/healthz')).body.status).toBe('ok')
   })

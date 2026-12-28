@@ -122,6 +122,25 @@ function checkPhotos(files, name, { min }) {
 }
 
 // ---- the server ------------------------------------------------------------
+// Follow-up: Member C's table (engine/docs/followup_rules.md), top to bottom, first match wins.
+const HIGH_PCT = 50 // the engine's followup_worsening_pct: a project rule, not POP
+function followupResult(day, a) {
+  const high = a.pct_hills_affected >= HIGH_PCT
+  if (!a.treatment_applied) return ['not_treated', 'remind']
+  if (a.patch_spreading) return ['worsening', 'switch_or_escalate']
+  if (a.new_lesions_on_new_leaves && high) return ['worsening', 'switch_or_escalate']
+  if (high) return ['stable', 'switch_or_escalate']
+  if (a.new_lesions_on_new_leaves) return ['stable', day === 14 ? 'switch_or_escalate' : 'repeat']
+  return ['improving', 'continue']
+}
+// Prefer: example=<status> forces one of these, whatever the answers are.
+const FORCED_FOLLOWUP = {
+  improving: ['improving', 'continue'],
+  stable: ['stable', 'repeat'],
+  worsening: ['worsening', 'switch_or_escalate'],
+  not_treated: ['not_treated', 'remind'],
+}
+
 export function createMockServer() {
   let farmers = new Map() // phone -> farmer
   let cases = new Map() // id -> case
@@ -132,12 +151,13 @@ export function createMockServer() {
     if (!c) throw fail(404, { resource: 'case' })
     return c
   }
-  // Real-server build: the case lives on the real server, the plan on this mock. With --adopt-cases (npm run mock:plans) a plan
-  // call for a case id this mock has never seen creates it as CONFIRMED (the real server only issues a plan for one).
-  const planCase = (id) => {
+  // Real-server build: the case and its plan live on the real server, the follow-up on this mock. With --adopt-cases
+  // (npm run mock:plans) a call for a case id this mock has never seen creates it: CONFIRMED for a plan call,
+  // PLAN_ISSUED for a follow-up (the app only opens the check-in from a plan).
+  const adoptCase = (id, state) => {
     if (process.argv.includes('--adopt-cases') && UUID.test(id ?? '') && !cases.has(id)) {
       const now = new Date().toISOString()
-      cases.set(id, { id, field_id: null, state: 'CONFIRMED', step: 0, scenario: 'diagnosis', plan: null, created_at: now, updated_at: now })
+      cases.set(id, { id, field_id: null, state, step: 0, scenario: 'diagnosis', plan: null, created_at: now, updated_at: now })
     }
     return getCase(id)
   }
@@ -275,7 +295,7 @@ export function createMockServer() {
   })
 
   route('POST', '/health/plan/(?<id>[^/]+)', ({ json, params }) => {
-    const c = planCase(params.id)
+    const c = adoptCase(params.id, 'CONFIRMED')
     needJson(json, ['preference', 'days_to_harvest'])
     if (Object.keys(json).some((k) => !['preference', 'days_to_harvest'].includes(k))) throw fail(422, { field: 'plan' })
     if (!['organic', 'chemical', 'any'].includes(json.preference)) throw fail(422, { field: 'preference' })
@@ -292,14 +312,14 @@ export function createMockServer() {
   })
 
   route('GET', '/health/plan/(?<id>[^/]+)', ({ params }) => {
-    const c = planCase(params.id)
+    const c = adoptCase(params.id, 'CONFIRMED')
     if (!c.plan) throw fail(409, { state: c.state })
     return [200, c.plan]
   })
 
   route('POST', '/health/followup', ({ multipart, scenario }) => {
     const { fields, files } = multipart
-    const c = getCase(fields.case_id)
+    const c = adoptCase(fields.case_id, 'PLAN_ISSUED')
     if (!['7', '14'].includes(fields.day)) throw fail(422, { field: 'day' })
     checkPhotos(files, 'photo', { min: 0 })
     let a
@@ -310,13 +330,9 @@ export function createMockServer() {
       throw fail(422, { field: 'answers' })
     }
     if (!['PLAN_ISSUED', 'FOLLOW_UP'].includes(c.state)) throw fail(409, { state: c.state })
-    let status = 'improving'
-    if (!a.treatment_applied) status = 'not_treated'
-    else if (a.patch_spreading || a.new_lesions_on_new_leaves) status = 'worsening'
-    if (['improving', 'stable', 'worsening', 'not_treated'].includes(scenario)) status = scenario
-    const action = { improving: 'fu.action.continue', stable: 'fu.action.repeat', worsening: 'fu.action.switch_or_escalate', not_treated: 'fu.action.remind' }[status]
+    const [status, action] = FORCED_FOLLOWUP[scenario] ?? followupResult(Number(fields.day), a)
     touch(c, 'FOLLOW_UP')
-    return [200, { status, next_action: msg(action) }]
+    return [200, { status, next_action: msg(`fu.action.${action}`) }]
   })
 
   route('POST', '/health/escalate', ({ json }) => {

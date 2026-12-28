@@ -100,7 +100,7 @@
   font-weight: var(--bold);
 }
 
-/* Shown while the plan is still the fixed sample (PLAN_IS_SAMPLE). */
+/* Shown unless the plan came from the generator. */
 .plan-sample {
   align-self: flex-start;
   margin: 0;

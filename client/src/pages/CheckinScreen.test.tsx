@@ -17,9 +17,15 @@ vi.mock('../utils/image', () => ({             // jsdom has no canvas
 }))
 
 const CASE = 'c0a8b7d6-5e4f-4321-9abc-def012345678'
-const ACTIONS = { improving: 'continue', stable: 'repeat', worsening: 'switch_or_escalate', not_treated: 'remind' }
+type Status = 'improving' | 'stable' | 'worsening' | 'not_treated'
+/** The pairs in Member C's table (engine/docs/followup_rules.md). */
+const RESULTS: [Status, string][] = [
+  ['improving', 'continue'], ['stable', 'repeat'], ['stable', 'switch_or_escalate'],
+  ['worsening', 'switch_or_escalate'], ['not_treated', 'remind'],
+]
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
-const result = (status: keyof typeof ACTIONS) => json({ status, next_action: { key: `fu.action.${ACTIONS[status]}`, params: {} } })
+const result = (status: Status, action = RESULTS.find(([s]) => s === status)![1]) =>
+  json({ status, next_action: { key: `fu.action.${action}`, params: {} } })
 const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>()
 const onBack = vi.fn()
 const onEscalate = vi.fn()
@@ -58,9 +64,9 @@ describe('the questions', () => {
     expect(button('common.done').disabled).toBe(false)
   })
 
-  it('the hills question is four pictures, with no number box', () => {
+  it('the hills question is five pictures, from none to most, with no number box', () => {
     const { container } = show()
-    expect([...container.querySelectorAll('.hills')].map((h) => h.querySelectorAll('.hill-affected').length)).toEqual([1, 3, 6, 9])
+    expect([...container.querySelectorAll('.hills')].map((h) => h.querySelectorAll('.hill-affected').length)).toEqual([0, 1, 3, 6, 9])
     expect(container.querySelector('input:not([type=file])')).toBeNull()
   })
 
@@ -118,18 +124,17 @@ describe('sending', () => {
 })
 
 describe('the result', () => {
-  const statuses = Object.keys(ACTIONS) as (keyof typeof ACTIONS)[]
-  it.each(statuses.flatMap((s) => (['en', 'ml'] as const).map((lang) => [s, lang] as const)))('%s in %s', async (status, lang) => {
-    fetchMock.mockResolvedValue(result(status))
+  it.each(RESULTS.flatMap(([s, a]) => (['en', 'ml'] as const).map((lang) => [s, a, lang] as const)))('%s + %s in %s', async (status, action, lang) => {
+    fetchMock.mockResolvedValue(result(status, action))
     const { rerender } = show()
     answerAll()
     fireEvent.click(button('common.done'))
     await screen.findByText(text(`fu.status.${status}`))
     rerender(<CheckinScreen lang={lang} caseId={CASE} onBack={onBack} onEscalate={onEscalate} />)
     expect(screen.getByText(text(`fu.status.${status}`, {}, lang))).toBeTruthy()
-    expect(screen.getByText(text(`fu.action.${ACTIONS[status]}`, {}, lang))).toBeTruthy()
+    expect(screen.getByText(text(`fu.action.${action}`, {}, lang))).toBeTruthy()
     const officer = screen.queryByRole('button', { name: text('ui.followup_result.escalate_btn', {}, lang) })
-    expect(officer !== null).toBe(status === 'worsening')
+    expect(officer !== null).toBe(action === 'switch_or_escalate')
   })
 })
 
@@ -151,6 +156,21 @@ describe('from the plan screen', () => {
     expect(screen.getByText(text('esc.kvk_unavailable'))).toBeTruthy()
     expect(container.innerHTML).not.toContain('0471')
     expect(fetchMock.mock.calls.some(([url]) => url.includes('/escalate'))).toBe(false)
+  })
+
+  it('stable + switch_or_escalate: the expert screen does not say that the disease is spreading', async () => {
+    fetchMock.mockImplementation(async (url) =>
+      url.endsWith('/followup') ? result('stable', 'switch_or_escalate')
+        : url.includes('/plan/') ? json({ plan_id: 'p', plan: PLAN })
+          : json({ case_id: CASE, field_id: 'f', state: 'PLAN_ISSUED', top3: [], next: null }))
+    open()
+    fireEvent.click(button('ui.checkin.title', { day: 7 }))
+    answerAll('most')
+    fireEvent.click(button('common.done'))
+    fireEvent.click(await screen.findByRole('button', { name: text('ui.followup_result.escalate_btn') }))
+    expect(screen.getByText(text('esc.could_not_be_sure'))).toBeTruthy()
+    expect(screen.getByText(text('fu.action.switch_or_escalate'))).toBeTruthy()
+    expect(screen.queryByText(text('esc.reason.worsening'))).toBeNull()
   })
 
   it('a late reply about the case does not close the check-in', async () => {
