@@ -1,0 +1,2836 @@
+{
+ "repeats": 20,
+ "farmer": "honest",
+ "new_threshold": 0.97,
+ "stats": [
+  {
+   "at": "0.85",
+   "path": "clean",
+   "question": "q_grain_head",
+   "asks": 2,
+   "gain": 0.538942,
+   "before": 2,
+   "after": 2,
+   "photos": 1,
+   "lost": []
+  },
+  {
+   "at": "0.85",
+   "path": "clean",
+   "question": "q_grain_look",
+   "asks": 109,
+   "gain": 46.032547000000015,
+   "before": 63,
+   "after": 91,
+   "photos": 12,
+   "lost": [
+    [
+     "downy_mildew -> hispa",
+     3
+    ],
+    [
+     "downy_mildew -> tungro",
+     2
+    ],
+    [
+     "tungro -> downy_mildew",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "clean",
+   "question": "q_head_look",
+   "asks": 157,
+   "gain": 68.310795,
+   "before": 61,
+   "after": 105,
+   "photos": 16,
+   "lost": [
+    [
+     "tungro -> hispa",
+     3
+    ],
+    [
+     "tungro -> blast",
+     2
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "clean",
+   "question": "q_husk_colour",
+   "asks": 77,
+   "gain": 42.684287,
+   "before": 66,
+   "after": 60,
+   "photos": 8,
+   "lost": [
+    [
+     "bacterial_panicle_blight -> dead_heart",
+     3
+    ],
+    [
+     "normal -> bacterial_panicle_blight",
+     2
+    ],
+    [
+     "bacterial_panicle_blight -> normal",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "clean",
+   "question": "q_insects_seen",
+   "asks": 124,
+   "gain": 59.450958000000014,
+   "before": 54,
+   "after": 57,
+   "photos": 15,
+   "lost": [
+    [
+     "tungro -> blast",
+     5
+    ],
+    [
+     "hispa -> tungro",
+     5
+    ],
+    [
+     "tungro -> hispa",
+     2
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "clean",
+   "question": "q_leaf_colour",
+   "asks": 92,
+   "gain": 27.437822000000004,
+   "before": 49,
+   "after": 68,
+   "photos": 19,
+   "lost": [
+    [
+     "blast -> brown_spot",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "clean",
+   "question": "q_lesion_location",
+   "asks": 258,
+   "gain": 112.092548,
+   "before": 205,
+   "after": 215,
+   "photos": 21,
+   "lost": [
+    [
+     "normal -> tungro",
+     3
+    ],
+    [
+     "blast -> bacterial_leaf_streak",
+     1
+    ],
+    [
+     "normal -> bacterial_leaf_blight",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "clean",
+   "question": "q_lesion_shape",
+   "asks": 439,
+   "gain": 220.068362,
+   "before": 185,
+   "after": 321,
+   "photos": 31,
+   "lost": [
+    [
+     "blast -> brown_spot",
+     5
+    ],
+    [
+     "hispa -> blast",
+     3
+    ],
+    [
+     "tungro -> blast",
+     3
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "clean",
+   "question": "q_plant_height",
+   "asks": 8,
+   "gain": 2.526696,
+   "before": 4,
+   "after": 7,
+   "photos": 4,
+   "lost": [
+    [
+     "normal -> tungro",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "clean",
+   "question": "q_shoot_number",
+   "asks": 52,
+   "gain": 17.87576,
+   "before": 44,
+   "after": 44,
+   "photos": 7,
+   "lost": [
+    [
+     "tungro -> blast",
+     2
+    ],
+    [
+     "tungro -> downy_mildew",
+     2
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "clean",
+   "question": "q_shoot_pull",
+   "asks": 21,
+   "gain": 10.889029000000003,
+   "before": 21,
+   "after": 21,
+   "photos": 2,
+   "lost": []
+  },
+  {
+   "at": "0.85",
+   "path": "clean",
+   "question": "q_spot_centre",
+   "asks": 61,
+   "gain": 24.604720999999998,
+   "before": 36,
+   "after": 50,
+   "photos": 8,
+   "lost": [
+    [
+     "brown_spot -> bacterial_leaf_streak",
+     1
+    ],
+    [
+     "brown_spot -> downy_mildew",
+     1
+    ],
+    [
+     "downy_mildew -> normal",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "clean",
+   "question": "q_spots_or_yellowing",
+   "asks": 190,
+   "gain": 75.30573099999998,
+   "before": 104,
+   "after": 153,
+   "photos": 20,
+   "lost": [
+    [
+     "normal -> tungro",
+     7
+    ],
+    [
+     "blast -> bacterial_leaf_blight",
+     1
+    ],
+    [
+     "tungro -> bacterial_leaf_streak",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "clean",
+   "question": "q_white_marks",
+   "asks": 88,
+   "gain": 39.12064400000001,
+   "before": 48,
+   "after": 77,
+   "photos": 17,
+   "lost": [
+    [
+     "hispa -> normal",
+     2
+    ],
+    [
+     "normal -> hispa",
+     1
+    ],
+    [
+     "tungro -> bacterial_leaf_streak",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "clean",
+   "question": "q_yellow_start",
+   "asks": 48,
+   "gain": 12.490797999999998,
+   "before": 13,
+   "after": 18,
+   "photos": 7,
+   "lost": []
+  },
+  {
+   "at": "new",
+   "path": "clean",
+   "question": "q_grain_head",
+   "asks": 30,
+   "gain": 4.326658,
+   "before": 26,
+   "after": 27,
+   "photos": 3,
+   "lost": []
+  },
+  {
+   "at": "new",
+   "path": "clean",
+   "question": "q_grain_look",
+   "asks": 210,
+   "gain": 66.66960200000003,
+   "before": 137,
+   "after": 164,
+   "photos": 30,
+   "lost": [
+    [
+     "downy_mildew -> hispa",
+     3
+    ],
+    [
+     "downy_mildew -> tungro",
+     2
+    ],
+    [
+     "brown_spot -> bacterial_leaf_streak",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "clean",
+   "question": "q_head_look",
+   "asks": 325,
+   "gain": 101.70291099999999,
+   "before": 205,
+   "after": 264,
+   "photos": 49,
+   "lost": [
+    [
+     "tungro -> hispa",
+     3
+    ],
+    [
+     "tungro -> blast",
+     2
+    ],
+    [
+     "blast -> bacterial_leaf_streak",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "clean",
+   "question": "q_husk_colour",
+   "asks": 156,
+   "gain": 61.11055299999999,
+   "before": 124,
+   "after": 118,
+   "photos": 24,
+   "lost": [
+    [
+     "bacterial_panicle_blight -> dead_heart",
+     3
+    ],
+    [
+     "normal -> bacterial_panicle_blight",
+     2
+    ],
+    [
+     "bacterial_panicle_blight -> normal",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "clean",
+   "question": "q_insects_seen",
+   "asks": 617,
+   "gain": 131.91402200000005,
+   "before": 519,
+   "after": 539,
+   "photos": 49,
+   "lost": [
+    [
+     "tungro -> blast",
+     5
+    ],
+    [
+     "hispa -> tungro",
+     5
+    ],
+    [
+     "tungro -> hispa",
+     2
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "clean",
+   "question": "q_leaf_colour",
+   "asks": 640,
+   "gain": 93.36629500000001,
+   "before": 525,
+   "after": 533,
+   "photos": 116,
+   "lost": [
+    [
+     "blast -> normal",
+     5
+    ],
+    [
+     "downy_mildew -> bacterial_leaf_streak",
+     2
+    ],
+    [
+     "tungro -> blast",
+     2
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "clean",
+   "question": "q_lesion_location",
+   "asks": 1128,
+   "gain": 265.90980300000007,
+   "before": 1010,
+   "after": 1044,
+   "photos": 85,
+   "lost": [
+    [
+     "normal -> tungro",
+     6
+    ],
+    [
+     "normal -> bacterial_panicle_blight",
+     2
+    ],
+    [
+     "normal -> hispa",
+     2
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "clean",
+   "question": "q_lesion_shape",
+   "asks": 1791,
+   "gain": 388.307573,
+   "before": 1455,
+   "after": 1604,
+   "photos": 125,
+   "lost": [
+    [
+     "blast -> brown_spot",
+     5
+    ],
+    [
+     "hispa -> blast",
+     4
+    ],
+    [
+     "tungro -> blast",
+     4
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "clean",
+   "question": "q_plant_height",
+   "asks": 135,
+   "gain": 24.013694,
+   "before": 101,
+   "after": 108,
+   "photos": 21,
+   "lost": [
+    [
+     "blast -> downy_mildew",
+     1
+    ],
+    [
+     "normal -> tungro",
+     1
+    ],
+    [
+     "hispa -> downy_mildew",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "clean",
+   "question": "q_shoot_number",
+   "asks": 218,
+   "gain": 38.569472,
+   "before": 169,
+   "after": 185,
+   "photos": 29,
+   "lost": [
+    [
+     "tungro -> blast",
+     2
+    ],
+    [
+     "tungro -> downy_mildew",
+     2
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "clean",
+   "question": "q_shoot_pull",
+   "asks": 66,
+   "gain": 18.106469000000004,
+   "before": 66,
+   "after": 65,
+   "photos": 8,
+   "lost": [
+    [
+     "normal -> dead_heart",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "clean",
+   "question": "q_spot_centre",
+   "asks": 243,
+   "gain": 64.401859,
+   "before": 157,
+   "after": 205,
+   "photos": 28,
+   "lost": [
+    [
+     "blast -> downy_mildew",
+     2
+    ],
+    [
+     "brown_spot -> bacterial_leaf_streak",
+     1
+    ],
+    [
+     "brown_spot -> downy_mildew",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "clean",
+   "question": "q_spots_or_yellowing",
+   "asks": 962,
+   "gain": 163.70401500000003,
+   "before": 756,
+   "after": 838,
+   "photos": 131,
+   "lost": [
+    [
+     "normal -> tungro",
+     8
+    ],
+    [
+     "tungro -> bacterial_leaf_streak",
+     4
+    ],
+    [
+     "blast -> bacterial_leaf_blight",
+     2
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "clean",
+   "question": "q_white_marks",
+   "asks": 330,
+   "gain": 80.71172400000003,
+   "before": 262,
+   "after": 303,
+   "photos": 62,
+   "lost": [
+    [
+     "normal -> hispa",
+     2
+    ],
+    [
+     "hispa -> normal",
+     2
+    ],
+    [
+     "tungro -> hispa",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "clean",
+   "question": "q_yellow_start",
+   "asks": 400,
+   "gain": 52.62695599999998,
+   "before": 333,
+   "after": 340,
+   "photos": 48,
+   "lost": [
+    [
+     "blast -> tungro",
+     1
+    ],
+    [
+     "normal -> dead_heart",
+     1
+    ],
+    [
+     "tungro -> bacterial_leaf_blight",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "hard",
+   "question": "q_grain_head",
+   "asks": 2,
+   "gain": 0.6088709999999999,
+   "before": 1,
+   "after": 1,
+   "photos": 2,
+   "lost": []
+  },
+  {
+   "at": "0.85",
+   "path": "hard",
+   "question": "q_grain_look",
+   "asks": 355,
+   "gain": 161.63629500000005,
+   "before": 207,
+   "after": 261,
+   "photos": 24,
+   "lost": [
+    [
+     "downy_mildew -> blast",
+     8
+    ],
+    [
+     "bacterial_leaf_blight -> downy_mildew",
+     3
+    ],
+    [
+     "downy_mildew -> tungro",
+     3
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "hard",
+   "question": "q_head_look",
+   "asks": 355,
+   "gain": 148.604867,
+   "before": 176,
+   "after": 257,
+   "photos": 28,
+   "lost": [
+    [
+     "tungro -> bacterial_leaf_blight",
+     7
+    ],
+    [
+     "tungro -> brown_spot",
+     2
+    ],
+    [
+     "brown_spot -> blast",
+     2
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "hard",
+   "question": "q_husk_colour",
+   "asks": 77,
+   "gain": 36.784287,
+   "before": 46,
+   "after": 48,
+   "photos": 18,
+   "lost": [
+    [
+     "normal -> bacterial_panicle_blight",
+     2
+    ],
+    [
+     "bacterial_leaf_blight -> bacterial_panicle_blight",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "hard",
+   "question": "q_insects_seen",
+   "asks": 553,
+   "gain": 240.40661500000004,
+   "before": 280,
+   "after": 386,
+   "photos": 34,
+   "lost": [
+    [
+     "hispa -> brown_spot",
+     5
+    ],
+    [
+     "bacterial_leaf_streak -> hispa",
+     2
+    ],
+    [
+     "bacterial_leaf_blight -> hispa",
+     2
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "hard",
+   "question": "q_leaf_colour",
+   "asks": 355,
+   "gain": 105.56833799999997,
+   "before": 235,
+   "after": 260,
+   "photos": 39,
+   "lost": [
+    [
+     "bacterial_leaf_blight -> bacterial_leaf_streak",
+     4
+    ],
+    [
+     "tungro -> blast",
+     3
+    ],
+    [
+     "normal -> dead_heart",
+     3
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "hard",
+   "question": "q_lesion_location",
+   "asks": 1098,
+   "gain": 557.6674320000003,
+   "before": 785,
+   "after": 819,
+   "photos": 41,
+   "lost": [
+    [
+     "bacterial_leaf_blight -> bacterial_leaf_streak",
+     26
+    ],
+    [
+     "normal -> tungro",
+     10
+    ],
+    [
+     "normal -> hispa",
+     9
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "hard",
+   "question": "q_lesion_shape",
+   "asks": 850,
+   "gain": 357.6198450000001,
+   "before": 408,
+   "after": 500,
+   "photos": 40,
+   "lost": [
+    [
+     "bacterial_leaf_blight -> brown_spot",
+     7
+    ],
+    [
+     "blast -> brown_spot",
+     7
+    ],
+    [
+     "blast -> tungro",
+     5
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "hard",
+   "question": "q_plant_height",
+   "asks": 13,
+   "gain": 3.1423920000000005,
+   "before": 5,
+   "after": 6,
+   "photos": 6,
+   "lost": []
+  },
+  {
+   "at": "0.85",
+   "path": "hard",
+   "question": "q_shoot_number",
+   "asks": 235,
+   "gain": 81.73359299999998,
+   "before": 106,
+   "after": 119,
+   "photos": 17,
+   "lost": [
+    [
+     "tungro -> downy_mildew",
+     4
+    ],
+    [
+     "tungro -> bacterial_leaf_streak",
+     3
+    ],
+    [
+     "bacterial_leaf_blight -> bacterial_leaf_streak",
+     3
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "hard",
+   "question": "q_shoot_pull",
+   "asks": 26,
+   "gain": 14.076981999999996,
+   "before": 22,
+   "after": 22,
+   "photos": 4,
+   "lost": []
+  },
+  {
+   "at": "0.85",
+   "path": "hard",
+   "question": "q_spot_centre",
+   "asks": 88,
+   "gain": 30.585994000000007,
+   "before": 52,
+   "after": 58,
+   "photos": 14,
+   "lost": [
+    [
+     "brown_spot -> downy_mildew",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "hard",
+   "question": "q_spots_or_yellowing",
+   "asks": 618,
+   "gain": 227.6799079999999,
+   "before": 251,
+   "after": 424,
+   "photos": 44,
+   "lost": [
+    [
+     "blast -> bacterial_leaf_blight",
+     4
+    ],
+    [
+     "tungro -> bacterial_leaf_blight",
+     2
+    ],
+    [
+     "blast -> normal",
+     2
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "hard",
+   "question": "q_white_marks",
+   "asks": 529,
+   "gain": 237.54403999999997,
+   "before": 254,
+   "after": 416,
+   "photos": 42,
+   "lost": [
+    [
+     "hispa -> normal",
+     6
+    ],
+    [
+     "downy_mildew -> tungro",
+     6
+    ],
+    [
+     "bacterial_leaf_blight -> hispa",
+     4
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "hard",
+   "question": "q_yellow_start",
+   "asks": 432,
+   "gain": 123.22181299999998,
+   "before": 302,
+   "after": 308,
+   "photos": 28,
+   "lost": [
+    [
+     "tungro -> downy_mildew",
+     8
+    ],
+    [
+     "bacterial_leaf_blight -> tungro",
+     8
+    ],
+    [
+     "bacterial_leaf_blight -> hispa",
+     6
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "hard",
+   "question": "q_grain_head",
+   "asks": 15,
+   "gain": 5.136318,
+   "before": 9,
+   "after": 11,
+   "photos": 7,
+   "lost": []
+  },
+  {
+   "at": "new",
+   "path": "hard",
+   "question": "q_grain_look",
+   "asks": 693,
+   "gain": 231.74923299999998,
+   "before": 497,
+   "after": 561,
+   "photos": 51,
+   "lost": [
+    [
+     "downy_mildew -> blast",
+     8
+    ],
+    [
+     "normal -> downy_mildew",
+     5
+    ],
+    [
+     "brown_spot -> downy_mildew",
+     3
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "hard",
+   "question": "q_head_look",
+   "asks": 798,
+   "gain": 228.115137,
+   "before": 596,
+   "after": 679,
+   "photos": 70,
+   "lost": [
+    [
+     "tungro -> bacterial_leaf_blight",
+     7
+    ],
+    [
+     "dead_heart -> downy_mildew",
+     3
+    ],
+    [
+     "downy_mildew -> bacterial_leaf_streak",
+     2
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "hard",
+   "question": "q_husk_colour",
+   "asks": 276,
+   "gain": 66.479084,
+   "before": 240,
+   "after": 237,
+   "photos": 35,
+   "lost": [
+    [
+     "blast -> bacterial_panicle_blight",
+     5
+    ],
+    [
+     "normal -> bacterial_panicle_blight",
+     2
+    ],
+    [
+     "bacterial_leaf_blight -> bacterial_panicle_blight",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "hard",
+   "question": "q_insects_seen",
+   "asks": 1129,
+   "gain": 329.49703000000005,
+   "before": 808,
+   "after": 930,
+   "photos": 55,
+   "lost": [
+    [
+     "hispa -> brown_spot",
+     5
+    ],
+    [
+     "hispa -> normal",
+     3
+    ],
+    [
+     "hispa -> bacterial_leaf_blight",
+     3
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "hard",
+   "question": "q_leaf_colour",
+   "asks": 1373,
+   "gain": 223.1311430000001,
+   "before": 1224,
+   "after": 1253,
+   "photos": 119,
+   "lost": [
+    [
+     "bacterial_leaf_blight -> bacterial_leaf_streak",
+     4
+    ],
+    [
+     "bacterial_leaf_blight -> hispa",
+     3
+    ],
+    [
+     "blast -> downy_mildew",
+     3
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "hard",
+   "question": "q_lesion_location",
+   "asks": 2956,
+   "gain": 868.5347170000002,
+   "before": 2590,
+   "after": 2640,
+   "photos": 93,
+   "lost": [
+    [
+     "bacterial_leaf_blight -> bacterial_leaf_streak",
+     26
+    ],
+    [
+     "normal -> tungro",
+     12
+    ],
+    [
+     "normal -> hispa",
+     11
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "hard",
+   "question": "q_lesion_shape",
+   "asks": 2982,
+   "gain": 597.1613970000003,
+   "before": 2510,
+   "after": 2599,
+   "photos": 88,
+   "lost": [
+    [
+     "blast -> tungro",
+     9
+    ],
+    [
+     "bacterial_leaf_blight -> brown_spot",
+     7
+    ],
+    [
+     "blast -> brown_spot",
+     7
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "hard",
+   "question": "q_plant_height",
+   "asks": 148,
+   "gain": 23.624529000000003,
+   "before": 131,
+   "after": 134,
+   "photos": 30,
+   "lost": [
+    [
+     "tungro -> bacterial_leaf_streak",
+     1
+    ],
+    [
+     "downy_mildew -> hispa",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "hard",
+   "question": "q_shoot_number",
+   "asks": 674,
+   "gain": 136.49390799999998,
+   "before": 483,
+   "after": 506,
+   "photos": 46,
+   "lost": [
+    [
+     "tungro -> downy_mildew",
+     5
+    ],
+    [
+     "tungro -> bacterial_leaf_streak",
+     3
+    ],
+    [
+     "bacterial_leaf_blight -> bacterial_leaf_streak",
+     3
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "hard",
+   "question": "q_shoot_pull",
+   "asks": 113,
+   "gain": 33.043400999999996,
+   "before": 108,
+   "after": 109,
+   "photos": 12,
+   "lost": []
+  },
+  {
+   "at": "new",
+   "path": "hard",
+   "question": "q_spot_centre",
+   "asks": 319,
+   "gain": 55.161434000000014,
+   "before": 251,
+   "after": 256,
+   "photos": 35,
+   "lost": [
+    [
+     "brown_spot -> downy_mildew",
+     2
+    ],
+    [
+     "brown_spot -> bacterial_leaf_blight",
+     1
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "hard",
+   "question": "q_spots_or_yellowing",
+   "asks": 2276,
+   "gain": 428.08875800000004,
+   "before": 1825,
+   "after": 1992,
+   "photos": 114,
+   "lost": [
+    [
+     "normal -> tungro",
+     8
+    ],
+    [
+     "blast -> bacterial_leaf_blight",
+     6
+    ],
+    [
+     "normal -> blast",
+     4
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "hard",
+   "question": "q_white_marks",
+   "asks": 1194,
+   "gain": 344.5787800000002,
+   "before": 866,
+   "after": 1026,
+   "photos": 77,
+   "lost": [
+    [
+     "hispa -> normal",
+     11
+    ],
+    [
+     "downy_mildew -> tungro",
+     6
+    ],
+    [
+     "bacterial_leaf_blight -> hispa",
+     4
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "hard",
+   "question": "q_yellow_start",
+   "asks": 1217,
+   "gain": 209.308383,
+   "before": 1056,
+   "after": 1063,
+   "photos": 57,
+   "lost": [
+    [
+     "tungro -> downy_mildew",
+     8
+    ],
+    [
+     "bacterial_leaf_blight -> tungro",
+     8
+    ],
+    [
+     "bacterial_leaf_blight -> hispa",
+     6
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "symptom_only",
+   "question": "q_grain_head",
+   "asks": 0,
+   "gain": 0.0,
+   "before": 0,
+   "after": 0,
+   "photos": 0,
+   "lost": []
+  },
+  {
+   "at": "0.85",
+   "path": "symptom_only",
+   "question": "q_grain_look",
+   "asks": 2677,
+   "gain": 1287.7557669999987,
+   "before": 1333,
+   "after": 1510,
+   "photos": 626,
+   "lost": [
+    [
+     "brown_spot -> downy_mildew",
+     40
+    ],
+    [
+     "tungro -> downy_mildew",
+     29
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "symptom_only",
+   "question": "q_head_look",
+   "asks": 4975,
+   "gain": 2621.673275000004,
+   "before": 2025,
+   "after": 2511,
+   "photos": 752,
+   "lost": [
+    [
+     "tungro -> bacterial_leaf_blight",
+     215
+    ],
+    [
+     "brown_spot -> blast",
+     58
+    ],
+    [
+     "blast -> downy_mildew",
+     39
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "symptom_only",
+   "question": "q_husk_colour",
+   "asks": 2277,
+   "gain": 1328.7410730000001,
+   "before": 550,
+   "after": 854,
+   "photos": 618,
+   "lost": [
+    [
+     "bacterial_panicle_blight -> brown_spot",
+     19
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "symptom_only",
+   "question": "q_insects_seen",
+   "asks": 5100,
+   "gain": 2495.226000000007,
+   "before": 695,
+   "after": 3101,
+   "photos": 837,
+   "lost": [
+    [
+     "bacterial_leaf_streak -> tungro",
+     41
+    ],
+    [
+     "bacterial_leaf_streak -> hispa",
+     39
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "symptom_only",
+   "question": "q_leaf_colour",
+   "asks": 7720,
+   "gain": 2413.3185049999984,
+   "before": 6098,
+   "after": 5942,
+   "photos": 1114,
+   "lost": [
+    [
+     "normal -> dead_heart",
+     170
+    ],
+    [
+     "blast -> bacterial_panicle_blight",
+     148
+    ],
+    [
+     "brown_spot -> bacterial_panicle_blight",
+     135
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "symptom_only",
+   "question": "q_lesion_location",
+   "asks": 30280,
+   "gain": 18239.642479999748,
+   "before": 1400,
+   "after": 10782,
+   "photos": 1514,
+   "lost": [
+    [
+     "bacterial_leaf_blight -> bacterial_leaf_streak",
+     742
+    ],
+    [
+     "bacterial_leaf_blight -> tungro",
+     414
+    ],
+    [
+     "bacterial_leaf_blight -> bacterial_panicle_blight",
+     69
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "symptom_only",
+   "question": "q_lesion_shape",
+   "asks": 17718,
+   "gain": 9333.666615000064,
+   "before": 2391,
+   "after": 6700,
+   "photos": 1502,
+   "lost": [
+    [
+     "normal -> bacterial_leaf_streak",
+     81
+    ],
+    [
+     "normal -> blast",
+     71
+    ],
+    [
+     "normal -> brown_spot",
+     69
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "symptom_only",
+   "question": "q_plant_height",
+   "asks": 0,
+   "gain": 0.0,
+   "before": 0,
+   "after": 0,
+   "photos": 0,
+   "lost": []
+  },
+  {
+   "at": "0.85",
+   "path": "symptom_only",
+   "question": "q_shoot_number",
+   "asks": 2073,
+   "gain": 862.1891149999999,
+   "before": 391,
+   "after": 709,
+   "photos": 622,
+   "lost": [
+    [
+     "tungro -> bacterial_panicle_blight",
+     78
+    ],
+    [
+     "tungro -> downy_mildew",
+     15
+    ],
+    [
+     "downy_mildew -> tungro",
+     9
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "symptom_only",
+   "question": "q_shoot_pull",
+   "asks": 2181,
+   "gain": 1339.0708500000007,
+   "before": 1609,
+   "after": 1584,
+   "photos": 488,
+   "lost": [
+    [
+     "dead_heart -> bacterial_leaf_blight",
+     66
+    ],
+    [
+     "dead_heart -> downy_mildew",
+     5
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "symptom_only",
+   "question": "q_spot_centre",
+   "asks": 1281,
+   "gain": 430.5300090000001,
+   "before": 668,
+   "after": 734,
+   "photos": 423,
+   "lost": [
+    [
+     "brown_spot -> downy_mildew",
+     36
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "symptom_only",
+   "question": "q_spots_or_yellowing",
+   "asks": 5615,
+   "gain": 1799.9244929999957,
+   "before": 4427,
+   "after": 4435,
+   "photos": 1073,
+   "lost": [
+    [
+     "tungro -> bacterial_leaf_blight",
+     14
+    ]
+   ]
+  },
+  {
+   "at": "0.85",
+   "path": "symptom_only",
+   "question": "q_white_marks",
+   "asks": 0,
+   "gain": 0.0,
+   "before": 0,
+   "after": 0,
+   "photos": 0,
+   "lost": []
+  },
+  {
+   "at": "0.85",
+   "path": "symptom_only",
+   "question": "q_yellow_start",
+   "asks": 5470,
+   "gain": 2741.7253439999968,
+   "before": 2595,
+   "after": 3002,
+   "photos": 1337,
+   "lost": [
+    [
+     "tungro -> downy_mildew",
+     178
+    ],
+    [
+     "dead_heart -> normal",
+     62
+    ],
+    [
+     "bacterial_leaf_blight -> tungro",
+     34
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "symptom_only",
+   "question": "q_grain_head",
+   "asks": 667,
+   "gain": 107.908594,
+   "before": 531,
+   "after": 531,
+   "photos": 170,
+   "lost": []
+  },
+  {
+   "at": "new",
+   "path": "symptom_only",
+   "question": "q_grain_look",
+   "asks": 2677,
+   "gain": 1287.7557669999987,
+   "before": 1333,
+   "after": 1510,
+   "photos": 626,
+   "lost": [
+    [
+     "brown_spot -> downy_mildew",
+     40
+    ],
+    [
+     "tungro -> downy_mildew",
+     29
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "symptom_only",
+   "question": "q_head_look",
+   "asks": 4975,
+   "gain": 2621.673275000004,
+   "before": 2025,
+   "after": 2511,
+   "photos": 752,
+   "lost": [
+    [
+     "tungro -> bacterial_leaf_blight",
+     215
+    ],
+    [
+     "brown_spot -> blast",
+     58
+    ],
+    [
+     "blast -> downy_mildew",
+     39
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "symptom_only",
+   "question": "q_husk_colour",
+   "asks": 2277,
+   "gain": 1328.7410730000001,
+   "before": 550,
+   "after": 854,
+   "photos": 618,
+   "lost": [
+    [
+     "bacterial_panicle_blight -> brown_spot",
+     19
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "symptom_only",
+   "question": "q_insects_seen",
+   "asks": 5100,
+   "gain": 2495.226000000007,
+   "before": 695,
+   "after": 3101,
+   "photos": 837,
+   "lost": [
+    [
+     "bacterial_leaf_streak -> tungro",
+     41
+    ],
+    [
+     "bacterial_leaf_streak -> hispa",
+     39
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "symptom_only",
+   "question": "q_leaf_colour",
+   "asks": 9063,
+   "gain": 2497.6481610000005,
+   "before": 7412,
+   "after": 7256,
+   "photos": 1156,
+   "lost": [
+    [
+     "normal -> dead_heart",
+     170
+    ],
+    [
+     "blast -> bacterial_panicle_blight",
+     148
+    ],
+    [
+     "brown_spot -> bacterial_panicle_blight",
+     135
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "symptom_only",
+   "question": "q_lesion_location",
+   "asks": 30280,
+   "gain": 18239.642479999748,
+   "before": 1400,
+   "after": 10782,
+   "photos": 1514,
+   "lost": [
+    [
+     "bacterial_leaf_blight -> bacterial_leaf_streak",
+     742
+    ],
+    [
+     "bacterial_leaf_blight -> tungro",
+     414
+    ],
+    [
+     "bacterial_leaf_blight -> bacterial_panicle_blight",
+     69
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "symptom_only",
+   "question": "q_lesion_shape",
+   "asks": 17718,
+   "gain": 9333.666615000064,
+   "before": 2391,
+   "after": 6700,
+   "photos": 1502,
+   "lost": [
+    [
+     "normal -> bacterial_leaf_streak",
+     81
+    ],
+    [
+     "normal -> blast",
+     71
+    ],
+    [
+     "normal -> brown_spot",
+     69
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "symptom_only",
+   "question": "q_plant_height",
+   "asks": 0,
+   "gain": 0.0,
+   "before": 0,
+   "after": 0,
+   "photos": 0,
+   "lost": []
+  },
+  {
+   "at": "new",
+   "path": "symptom_only",
+   "question": "q_shoot_number",
+   "asks": 2073,
+   "gain": 862.1891149999999,
+   "before": 391,
+   "after": 709,
+   "photos": 622,
+   "lost": [
+    [
+     "tungro -> bacterial_panicle_blight",
+     78
+    ],
+    [
+     "tungro -> downy_mildew",
+     15
+    ],
+    [
+     "downy_mildew -> tungro",
+     9
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "symptom_only",
+   "question": "q_shoot_pull",
+   "asks": 2181,
+   "gain": 1339.0708500000007,
+   "before": 1609,
+   "after": 1584,
+   "photos": 488,
+   "lost": [
+    [
+     "dead_heart -> bacterial_leaf_blight",
+     66
+    ],
+    [
+     "dead_heart -> downy_mildew",
+     5
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "symptom_only",
+   "question": "q_spot_centre",
+   "asks": 1281,
+   "gain": 430.5300090000001,
+   "before": 668,
+   "after": 734,
+   "photos": 423,
+   "lost": [
+    [
+     "brown_spot -> downy_mildew",
+     36
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "symptom_only",
+   "question": "q_spots_or_yellowing",
+   "asks": 5615,
+   "gain": 1799.9244929999957,
+   "before": 4427,
+   "after": 4435,
+   "photos": 1073,
+   "lost": [
+    [
+     "tungro -> bacterial_leaf_blight",
+     14
+    ]
+   ]
+  },
+  {
+   "at": "new",
+   "path": "symptom_only",
+   "question": "q_white_marks",
+   "asks": 0,
+   "gain": 0.0,
+   "before": 0,
+   "after": 0,
+   "photos": 0,
+   "lost": []
+  },
+  {
+   "at": "new",
+   "path": "symptom_only",
+   "question": "q_yellow_start",
+   "asks": 6933,
+   "gain": 2898.509201999999,
+   "before": 4018,
+   "after": 4425,
+   "photos": 1353,
+   "lost": [
+    [
+     "tungro -> downy_mildew",
+     178
+    ],
+    [
+     "dead_heart -> normal",
+     62
+    ],
+    [
+     "bacterial_leaf_blight -> tungro",
+     34
+    ]
+   ]
+  }
+ ],
+ "without": [
+  {
+   "question": "q_grain_head",
+   "path": "clean",
+   "half": "tuning",
+   "runs": 2,
+   "photos": 1,
+   "right_with": 1,
+   "right_without": 2,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_grain_head",
+   "path": "clean",
+   "half": "holdout",
+   "runs": 0,
+   "photos": 0,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_grain_look",
+   "path": "clean",
+   "half": "tuning",
+   "runs": 50,
+   "photos": 6,
+   "right_with": 35,
+   "right_without": 33,
+   "wrong_with": 2,
+   "wrong_without": 2
+  },
+  {
+   "question": "q_grain_look",
+   "path": "clean",
+   "half": "holdout",
+   "runs": 59,
+   "photos": 6,
+   "right_with": 39,
+   "right_without": 35,
+   "wrong_with": 2,
+   "wrong_without": 1
+  },
+  {
+   "question": "q_head_look",
+   "path": "clean",
+   "half": "tuning",
+   "runs": 58,
+   "photos": 8,
+   "right_with": 26,
+   "right_without": 23,
+   "wrong_with": 2,
+   "wrong_without": 2
+  },
+  {
+   "question": "q_head_look",
+   "path": "clean",
+   "half": "holdout",
+   "runs": 99,
+   "photos": 8,
+   "right_with": 40,
+   "right_without": 28,
+   "wrong_with": 4,
+   "wrong_without": 6
+  },
+  {
+   "question": "q_husk_colour",
+   "path": "clean",
+   "half": "tuning",
+   "runs": 56,
+   "photos": 6,
+   "right_with": 41,
+   "right_without": 40,
+   "wrong_with": 0,
+   "wrong_without": 1
+  },
+  {
+   "question": "q_husk_colour",
+   "path": "clean",
+   "half": "holdout",
+   "runs": 21,
+   "photos": 2,
+   "right_with": 18,
+   "right_without": 20,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_insects_seen",
+   "path": "clean",
+   "half": "tuning",
+   "runs": 3,
+   "photos": 2,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 1,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_insects_seen",
+   "path": "clean",
+   "half": "holdout",
+   "runs": 121,
+   "photos": 13,
+   "right_with": 45,
+   "right_without": 43,
+   "wrong_with": 4,
+   "wrong_without": 4
+  },
+  {
+   "question": "q_leaf_colour",
+   "path": "clean",
+   "half": "tuning",
+   "runs": 25,
+   "photos": 8,
+   "right_with": 13,
+   "right_without": 17,
+   "wrong_with": 2,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_leaf_colour",
+   "path": "clean",
+   "half": "holdout",
+   "runs": 67,
+   "photos": 11,
+   "right_with": 26,
+   "right_without": 20,
+   "wrong_with": 1,
+   "wrong_without": 2
+  },
+  {
+   "question": "q_lesion_location",
+   "path": "clean",
+   "half": "tuning",
+   "runs": 209,
+   "photos": 16,
+   "right_with": 160,
+   "right_without": 150,
+   "wrong_with": 2,
+   "wrong_without": 2
+  },
+  {
+   "question": "q_lesion_location",
+   "path": "clean",
+   "half": "holdout",
+   "runs": 49,
+   "photos": 5,
+   "right_with": 45,
+   "right_without": 37,
+   "wrong_with": 1,
+   "wrong_without": 1
+  },
+  {
+   "question": "q_lesion_shape",
+   "path": "clean",
+   "half": "tuning",
+   "runs": 198,
+   "photos": 16,
+   "right_with": 135,
+   "right_without": 123,
+   "wrong_with": 8,
+   "wrong_without": 1
+  },
+  {
+   "question": "q_lesion_shape",
+   "path": "clean",
+   "half": "holdout",
+   "runs": 241,
+   "photos": 15,
+   "right_with": 131,
+   "right_without": 126,
+   "wrong_with": 15,
+   "wrong_without": 11
+  },
+  {
+   "question": "q_plant_height",
+   "path": "clean",
+   "half": "tuning",
+   "runs": 7,
+   "photos": 3,
+   "right_with": 1,
+   "right_without": 0,
+   "wrong_with": 1,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_plant_height",
+   "path": "clean",
+   "half": "holdout",
+   "runs": 1,
+   "photos": 1,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_shoot_number",
+   "path": "clean",
+   "half": "tuning",
+   "runs": 2,
+   "photos": 1,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_shoot_number",
+   "path": "clean",
+   "half": "holdout",
+   "runs": 50,
+   "photos": 6,
+   "right_with": 27,
+   "right_without": 27,
+   "wrong_with": 1,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_shoot_pull",
+   "path": "clean",
+   "half": "tuning",
+   "runs": 21,
+   "photos": 2,
+   "right_with": 21,
+   "right_without": 18,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_shoot_pull",
+   "path": "clean",
+   "half": "holdout",
+   "runs": 0,
+   "photos": 0,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_spot_centre",
+   "path": "clean",
+   "half": "tuning",
+   "runs": 34,
+   "photos": 3,
+   "right_with": 28,
+   "right_without": 21,
+   "wrong_with": 2,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_spot_centre",
+   "path": "clean",
+   "half": "holdout",
+   "runs": 27,
+   "photos": 5,
+   "right_with": 19,
+   "right_without": 18,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_spots_or_yellowing",
+   "path": "clean",
+   "half": "tuning",
+   "runs": 144,
+   "photos": 12,
+   "right_with": 106,
+   "right_without": 105,
+   "wrong_with": 6,
+   "wrong_without": 9
+  },
+  {
+   "question": "q_spots_or_yellowing",
+   "path": "clean",
+   "half": "holdout",
+   "runs": 46,
+   "photos": 8,
+   "right_with": 26,
+   "right_without": 21,
+   "wrong_with": 2,
+   "wrong_without": 1
+  },
+  {
+   "question": "q_white_marks",
+   "path": "clean",
+   "half": "tuning",
+   "runs": 30,
+   "photos": 5,
+   "right_with": 26,
+   "right_without": 25,
+   "wrong_with": 4,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_white_marks",
+   "path": "clean",
+   "half": "holdout",
+   "runs": 58,
+   "photos": 12,
+   "right_with": 34,
+   "right_without": 27,
+   "wrong_with": 0,
+   "wrong_without": 1
+  },
+  {
+   "question": "q_yellow_start",
+   "path": "clean",
+   "half": "tuning",
+   "runs": 24,
+   "photos": 4,
+   "right_with": 2,
+   "right_without": 12,
+   "wrong_with": 4,
+   "wrong_without": 2
+  },
+  {
+   "question": "q_yellow_start",
+   "path": "clean",
+   "half": "holdout",
+   "runs": 24,
+   "photos": 3,
+   "right_with": 10,
+   "right_without": 5,
+   "wrong_with": 1,
+   "wrong_without": 3
+  },
+  {
+   "question": "q_grain_head",
+   "path": "hard",
+   "half": "tuning",
+   "runs": 1,
+   "photos": 1,
+   "right_with": 1,
+   "right_without": 1,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_grain_head",
+   "path": "hard",
+   "half": "holdout",
+   "runs": 1,
+   "photos": 1,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_grain_look",
+   "path": "hard",
+   "half": "tuning",
+   "runs": 214,
+   "photos": 13,
+   "right_with": 144,
+   "right_without": 133,
+   "wrong_with": 12,
+   "wrong_without": 10
+  },
+  {
+   "question": "q_grain_look",
+   "path": "hard",
+   "half": "holdout",
+   "runs": 141,
+   "photos": 11,
+   "right_with": 97,
+   "right_without": 89,
+   "wrong_with": 8,
+   "wrong_without": 5
+  },
+  {
+   "question": "q_head_look",
+   "path": "hard",
+   "half": "tuning",
+   "runs": 218,
+   "photos": 13,
+   "right_with": 106,
+   "right_without": 90,
+   "wrong_with": 3,
+   "wrong_without": 5
+  },
+  {
+   "question": "q_head_look",
+   "path": "hard",
+   "half": "holdout",
+   "runs": 137,
+   "photos": 15,
+   "right_with": 58,
+   "right_without": 47,
+   "wrong_with": 4,
+   "wrong_without": 4
+  },
+  {
+   "question": "q_husk_colour",
+   "path": "hard",
+   "half": "tuning",
+   "runs": 54,
+   "photos": 10,
+   "right_with": 20,
+   "right_without": 21,
+   "wrong_with": 2,
+   "wrong_without": 1
+  },
+  {
+   "question": "q_husk_colour",
+   "path": "hard",
+   "half": "holdout",
+   "runs": 23,
+   "photos": 8,
+   "right_with": 0,
+   "right_without": 2,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_insects_seen",
+   "path": "hard",
+   "half": "tuning",
+   "runs": 329,
+   "photos": 19,
+   "right_with": 186,
+   "right_without": 183,
+   "wrong_with": 15,
+   "wrong_without": 22
+  },
+  {
+   "question": "q_insects_seen",
+   "path": "hard",
+   "half": "holdout",
+   "runs": 224,
+   "photos": 15,
+   "right_with": 115,
+   "right_without": 80,
+   "wrong_with": 15,
+   "wrong_without": 16
+  },
+  {
+   "question": "q_leaf_colour",
+   "path": "hard",
+   "half": "tuning",
+   "runs": 215,
+   "photos": 21,
+   "right_with": 88,
+   "right_without": 87,
+   "wrong_with": 8,
+   "wrong_without": 3
+  },
+  {
+   "question": "q_leaf_colour",
+   "path": "hard",
+   "half": "holdout",
+   "runs": 140,
+   "photos": 18,
+   "right_with": 70,
+   "right_without": 70,
+   "wrong_with": 4,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_lesion_location",
+   "path": "hard",
+   "half": "tuning",
+   "runs": 497,
+   "photos": 22,
+   "right_with": 293,
+   "right_without": 310,
+   "wrong_with": 15,
+   "wrong_without": 24
+  },
+  {
+   "question": "q_lesion_location",
+   "path": "hard",
+   "half": "holdout",
+   "runs": 601,
+   "photos": 19,
+   "right_with": 415,
+   "right_without": 355,
+   "wrong_with": 11,
+   "wrong_without": 9
+  },
+  {
+   "question": "q_lesion_shape",
+   "path": "hard",
+   "half": "tuning",
+   "runs": 494,
+   "photos": 20,
+   "right_with": 203,
+   "right_without": 180,
+   "wrong_with": 27,
+   "wrong_without": 41
+  },
+  {
+   "question": "q_lesion_shape",
+   "path": "hard",
+   "half": "holdout",
+   "runs": 356,
+   "photos": 20,
+   "right_with": 208,
+   "right_without": 203,
+   "wrong_with": 19,
+   "wrong_without": 13
+  },
+  {
+   "question": "q_plant_height",
+   "path": "hard",
+   "half": "tuning",
+   "runs": 7,
+   "photos": 3,
+   "right_with": 1,
+   "right_without": 1,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_plant_height",
+   "path": "hard",
+   "half": "holdout",
+   "runs": 6,
+   "photos": 3,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_shoot_number",
+   "path": "hard",
+   "half": "tuning",
+   "runs": 125,
+   "photos": 10,
+   "right_with": 25,
+   "right_without": 22,
+   "wrong_with": 13,
+   "wrong_without": 13
+  },
+  {
+   "question": "q_shoot_number",
+   "path": "hard",
+   "half": "holdout",
+   "runs": 110,
+   "photos": 7,
+   "right_with": 59,
+   "right_without": 41,
+   "wrong_with": 4,
+   "wrong_without": 5
+  },
+  {
+   "question": "q_shoot_pull",
+   "path": "hard",
+   "half": "tuning",
+   "runs": 23,
+   "photos": 3,
+   "right_with": 21,
+   "right_without": 21,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_shoot_pull",
+   "path": "hard",
+   "half": "holdout",
+   "runs": 3,
+   "photos": 1,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 1,
+   "wrong_without": 1
+  },
+  {
+   "question": "q_spot_centre",
+   "path": "hard",
+   "half": "tuning",
+   "runs": 57,
+   "photos": 8,
+   "right_with": 27,
+   "right_without": 30,
+   "wrong_with": 1,
+   "wrong_without": 1
+  },
+  {
+   "question": "q_spot_centre",
+   "path": "hard",
+   "half": "holdout",
+   "runs": 31,
+   "photos": 6,
+   "right_with": 22,
+   "right_without": 21,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_spots_or_yellowing",
+   "path": "hard",
+   "half": "tuning",
+   "runs": 385,
+   "photos": 26,
+   "right_with": 179,
+   "right_without": 138,
+   "wrong_with": 32,
+   "wrong_without": 31
+  },
+  {
+   "question": "q_spots_or_yellowing",
+   "path": "hard",
+   "half": "holdout",
+   "runs": 233,
+   "photos": 18,
+   "right_with": 138,
+   "right_without": 128,
+   "wrong_with": 13,
+   "wrong_without": 9
+  },
+  {
+   "question": "q_white_marks",
+   "path": "hard",
+   "half": "tuning",
+   "runs": 233,
+   "photos": 25,
+   "right_with": 125,
+   "right_without": 123,
+   "wrong_with": 19,
+   "wrong_without": 15
+  },
+  {
+   "question": "q_white_marks",
+   "path": "hard",
+   "half": "holdout",
+   "runs": 296,
+   "photos": 17,
+   "right_with": 210,
+   "right_without": 209,
+   "wrong_with": 25,
+   "wrong_without": 21
+  },
+  {
+   "question": "q_yellow_start",
+   "path": "hard",
+   "half": "tuning",
+   "runs": 257,
+   "photos": 14,
+   "right_with": 121,
+   "right_without": 119,
+   "wrong_with": 12,
+   "wrong_without": 16
+  },
+  {
+   "question": "q_yellow_start",
+   "path": "hard",
+   "half": "holdout",
+   "runs": 175,
+   "photos": 14,
+   "right_with": 90,
+   "right_without": 94,
+   "wrong_with": 3,
+   "wrong_without": 3
+  },
+  {
+   "question": "q_grain_head",
+   "path": "symptom_only",
+   "half": "tuning",
+   "runs": 0,
+   "photos": 0,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_grain_head",
+   "path": "symptom_only",
+   "half": "holdout",
+   "runs": 0,
+   "photos": 0,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_grain_look",
+   "path": "symptom_only",
+   "half": "tuning",
+   "runs": 1372,
+   "photos": 324,
+   "right_with": 57,
+   "right_without": 156,
+   "wrong_with": 9,
+   "wrong_without": 18
+  },
+  {
+   "question": "q_grain_look",
+   "path": "symptom_only",
+   "half": "holdout",
+   "runs": 1305,
+   "photos": 302,
+   "right_with": 52,
+   "right_without": 140,
+   "wrong_with": 9,
+   "wrong_without": 14
+  },
+  {
+   "question": "q_head_look",
+   "path": "symptom_only",
+   "half": "tuning",
+   "runs": 2595,
+   "photos": 382,
+   "right_with": 342,
+   "right_without": 37,
+   "wrong_with": 28,
+   "wrong_without": 2
+  },
+  {
+   "question": "q_head_look",
+   "path": "symptom_only",
+   "half": "holdout",
+   "runs": 2380,
+   "photos": 370,
+   "right_with": 309,
+   "right_without": 38,
+   "wrong_with": 26,
+   "wrong_without": 4
+  },
+  {
+   "question": "q_husk_colour",
+   "path": "symptom_only",
+   "half": "tuning",
+   "runs": 1169,
+   "photos": 319,
+   "right_with": 252,
+   "right_without": 131,
+   "wrong_with": 72,
+   "wrong_without": 12
+  },
+  {
+   "question": "q_husk_colour",
+   "path": "symptom_only",
+   "half": "holdout",
+   "runs": 1108,
+   "photos": 299,
+   "right_with": 279,
+   "right_without": 150,
+   "wrong_with": 64,
+   "wrong_without": 3
+  },
+  {
+   "question": "q_insects_seen",
+   "path": "symptom_only",
+   "half": "tuning",
+   "runs": 2620,
+   "photos": 422,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_insects_seen",
+   "path": "symptom_only",
+   "half": "holdout",
+   "runs": 2480,
+   "photos": 415,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_leaf_colour",
+   "path": "symptom_only",
+   "half": "tuning",
+   "runs": 3830,
+   "photos": 553,
+   "right_with": 1976,
+   "right_without": 1993,
+   "wrong_with": 86,
+   "wrong_without": 105
+  },
+  {
+   "question": "q_leaf_colour",
+   "path": "symptom_only",
+   "half": "holdout",
+   "runs": 3890,
+   "photos": 561,
+   "right_with": 1814,
+   "right_without": 1797,
+   "wrong_with": 75,
+   "wrong_without": 105
+  },
+  {
+   "question": "q_lesion_location",
+   "path": "symptom_only",
+   "half": "tuning",
+   "runs": 15180,
+   "photos": 759,
+   "right_with": 4008,
+   "right_without": 2811,
+   "wrong_with": 231,
+   "wrong_without": 184
+  },
+  {
+   "question": "q_lesion_location",
+   "path": "symptom_only",
+   "half": "holdout",
+   "runs": 15100,
+   "photos": 755,
+   "right_with": 3816,
+   "right_without": 2921,
+   "wrong_with": 196,
+   "wrong_without": 200
+  },
+  {
+   "question": "q_lesion_shape",
+   "path": "symptom_only",
+   "half": "tuning",
+   "runs": 8737,
+   "photos": 751,
+   "right_with": 435,
+   "right_without": 727,
+   "wrong_with": 19,
+   "wrong_without": 46
+  },
+  {
+   "question": "q_lesion_shape",
+   "path": "symptom_only",
+   "half": "holdout",
+   "runs": 8981,
+   "photos": 751,
+   "right_with": 447,
+   "right_without": 755,
+   "wrong_with": 14,
+   "wrong_without": 43
+  },
+  {
+   "question": "q_plant_height",
+   "path": "symptom_only",
+   "half": "tuning",
+   "runs": 0,
+   "photos": 0,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_plant_height",
+   "path": "symptom_only",
+   "half": "holdout",
+   "runs": 0,
+   "photos": 0,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_shoot_number",
+   "path": "symptom_only",
+   "half": "tuning",
+   "runs": 1005,
+   "photos": 303,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_shoot_number",
+   "path": "symptom_only",
+   "half": "holdout",
+   "runs": 1068,
+   "photos": 319,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_shoot_pull",
+   "path": "symptom_only",
+   "half": "tuning",
+   "runs": 1155,
+   "photos": 245,
+   "right_with": 847,
+   "right_without": 715,
+   "wrong_with": 28,
+   "wrong_without": 22
+  },
+  {
+   "question": "q_shoot_pull",
+   "path": "symptom_only",
+   "half": "holdout",
+   "runs": 1026,
+   "photos": 243,
+   "right_with": 691,
+   "right_without": 584,
+   "wrong_with": 19,
+   "wrong_without": 16
+  },
+  {
+   "question": "q_spot_centre",
+   "path": "symptom_only",
+   "half": "tuning",
+   "runs": 598,
+   "photos": 205,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_spot_centre",
+   "path": "symptom_only",
+   "half": "holdout",
+   "runs": 683,
+   "photos": 218,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_spots_or_yellowing",
+   "path": "symptom_only",
+   "half": "tuning",
+   "runs": 2876,
+   "photos": 535,
+   "right_with": 1749,
+   "right_without": 1698,
+   "wrong_with": 79,
+   "wrong_without": 104
+  },
+  {
+   "question": "q_spots_or_yellowing",
+   "path": "symptom_only",
+   "half": "holdout",
+   "runs": 2739,
+   "photos": 538,
+   "right_with": 1558,
+   "right_without": 1543,
+   "wrong_with": 73,
+   "wrong_without": 107
+  },
+  {
+   "question": "q_white_marks",
+   "path": "symptom_only",
+   "half": "tuning",
+   "runs": 0,
+   "photos": 0,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_white_marks",
+   "path": "symptom_only",
+   "half": "holdout",
+   "runs": 0,
+   "photos": 0,
+   "right_with": 0,
+   "right_without": 0,
+   "wrong_with": 0,
+   "wrong_without": 0
+  },
+  {
+   "question": "q_yellow_start",
+   "path": "symptom_only",
+   "half": "tuning",
+   "runs": 2668,
+   "photos": 672,
+   "right_with": 737,
+   "right_without": 591,
+   "wrong_with": 27,
+   "wrong_without": 58
+  },
+  {
+   "question": "q_yellow_start",
+   "path": "symptom_only",
+   "half": "holdout",
+   "runs": 2802,
+   "photos": 665,
+   "right_with": 835,
+   "right_without": 725,
+   "wrong_with": 21,
+   "wrong_without": 49
+  }
+ ]
+}

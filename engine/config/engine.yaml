@@ -7,3 +7,17 @@
 #           questions in total; the case still ends when no useful question is left.
 # DECISION PENDING: standup.  not_sure never changes the belief either way.
 not_sure_counts_as_question: true
+
+# ---- C5 options.  Both OFF ({}).  Results: engine/reports/c5_report.md. ----
+
+# (a) A higher confirm threshold for single diseases.  It can only raise the global
+# confirm_threshold (backend/app/engine_config.yaml), never lower it.  Example:
+#   confirm_threshold_by_class:
+#     blast: 0.95
+confirm_threshold_by_class: {}
+
+# (b) When the two most likely diseases are one of these pairs, always ask one question
+# before confirming (photo path only; max_questions still holds).  Example:
+#   ask_first_pairs:
+#     blast+tungro: true
+ask_first_pairs: {}

@@ -13,7 +13,9 @@ Stop rules, in this order, at the start and after every answer:
                                               -> Escalate(no_separating_question)
     d) otherwise                              -> Ask(question with the best EIG)
 
-So the CNN alone may confirm with zero questions.
+So the CNN alone may confirm with zero questions.  Two C5 options in engine.yaml, both
+off by default, change rule a (``KrishimitraEngine``: ``confirm_threshold_by_class``,
+``ask_first_pairs``).
 
 ``not_sure`` is not evidence: the update is skipped by option id and its stored
 likelihood is never read (member B keeps a p = 0.5 placeholder for it in the
@@ -33,8 +35,10 @@ applied here.  Follow-up (C6) is not written yet: ``followup`` uses the stub's r
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from engine_interface import (
@@ -77,13 +81,26 @@ ENGINE_VERSION = "krishimitra-engine-0.2"
 _DEFAULT_CFG = EngineConfig()
 
 
-def load_engine_config(path: Path | None = None) -> dict[str, bool]:
-    """Read engine.yaml.  ``not_sure_counts_as_question`` must be true or false."""
+def load_engine_config(path: Path | None = None) -> dict[str, Any]:
+    """Read engine.yaml.  ``not_sure_counts_as_question`` must be true or false.
+
+    The two C5 options are empty when off: ``confirm_threshold_by_class`` maps a
+    disease to its own confirm threshold, ``ask_first_pairs`` lists ``a+b: true``."""
     raw = parse_simple_yaml((path or CONFIG_DIR / "engine.yaml").read_text("utf-8"))
     flag = str(raw.get("not_sure_counts_as_question", "true")).lower()
     if flag not in ("true", "false"):
         raise ValueError(f"not_sure_counts_as_question must be true/false, got {flag!r}")
-    return {"not_sure_counts_as_question": flag == "true"}
+    pairs = []
+    for key, on in (raw.get("ask_first_pairs") or {}).items():
+        if str(on).lower() not in ("true", "false"):
+            raise ValueError(f"ask_first_pairs: {key} must be true/false, got {on!r}")
+        if str(on).lower() == "true":
+            pairs.append(tuple(key.split("+")))
+    return {
+        "not_sure_counts_as_question": flag == "true",
+        "confirm_threshold_by_class": dict(raw.get("confirm_threshold_by_class") or {}),
+        "ask_first_pairs": pairs,
+    }
 
 
 def field_stage(ctx: Context) -> Stage:
@@ -133,21 +150,48 @@ def update(
 class KrishimitraEngine:
     """Pure and stateless; every call returns a new state.
 
-    ``not_sure_counts_as_question``: None reads engine/config/engine.yaml.
+    Every argument left at None is read from engine/config/engine.yaml.
+
+    ``confirm_threshold_by_class`` (C5, off by default): a disease listed here is
+    confirmed only at its own threshold.  It can raise ``cfg.confirm_threshold``, never
+    lower it.
+    ``ask_first_pairs`` (C5, off by default): on the photo path, when the two most
+    likely diseases are one of these pairs and nothing was asked yet, ask the best
+    question first, whatever the confirm threshold and the minimum gain say.  If the
+    crop stage allows no question, the normal rules apply.  ``max_questions`` holds.
     """
 
     engine_version: str = ENGINE_VERSION
 
-    def __init__(self, not_sure_counts_as_question: bool | None = None) -> None:
+    def __init__(
+        self,
+        not_sure_counts_as_question: bool | None = None,
+        *,
+        confirm_threshold_by_class: Mapping[DiseaseId, float] | None = None,
+        ask_first_pairs: Iterable[tuple[DiseaseId, DiseaseId]] | None = None,
+    ) -> None:
+        file = load_engine_config()
         if not_sure_counts_as_question is None:
-            not_sure_counts_as_question = load_engine_config()["not_sure_counts_as_question"]
+            not_sure_counts_as_question = file["not_sure_counts_as_question"]
+        if confirm_threshold_by_class is None:
+            confirm_threshold_by_class = file["confirm_threshold_by_class"]
+        if ask_first_pairs is None:
+            ask_first_pairs = file["ask_first_pairs"]
         self.not_sure_counts_as_question = not_sure_counts_as_question
+        self.confirm_threshold_by_class = dict(confirm_threshold_by_class)
+        for d, t in self.confirm_threshold_by_class.items():
+            if not isinstance(t, (int, float)) or not 0 < t <= 1:
+                raise ValueError(f"confirm_threshold_by_class: {d} must be in (0, 1], got {t!r}")
+        self.ask_first_pairs = frozenset(frozenset(p) for p in ask_first_pairs)
+        if any(len(p) != 2 for p in self.ask_first_pairs):
+            raise ValueError("ask_first_pairs: every pair needs two different diseases")
 
     # ------------------------------------------------------------------
     def start(
         self, cnn: CnnOutput, ctx: Context, repo: KnowledgeRepo, cfg: EngineConfig
     ) -> NextStep:
         ids = sorted(repo.diseases())
+        self._check_option_ids(ids)
         stage = field_stage(ctx)
         pi_ctx = repo.context_prior(stage, ctx.season, ctx.variety)
         first = initial_posterior(
@@ -163,6 +207,7 @@ class KrishimitraEngine:
         self, ctx: Context, repo: KnowledgeRepo, cfg: EngineConfig
     ) -> NextStep:
         ids = sorted(repo.diseases())
+        self._check_option_ids(ids)
         stage = field_stage(ctx)
         pi_ctx = repo.context_prior(stage, ctx.season, ctx.variety)
         return self._symptom_only(pi_ctx, ids, stage, repo, cfg)
@@ -205,6 +250,19 @@ class KrishimitraEngine:
         return StubEngine().followup(inp, cfg)
 
     # ------------------------------------------------------------------
+    def _check_option_ids(self, ids: list[DiseaseId]) -> None:
+        """A mistyped disease id would silently switch a C5 option off."""
+        named = set(self.confirm_threshold_by_class).union(*self.ask_first_pairs)
+        if not named <= set(ids):
+            raise ValueError(f"engine options name unknown diseases: {sorted(named - set(ids))}")
+
+    def _must_ask_first(self, state: EngineState, cfg: EngineConfig) -> bool:
+        """C5 option ``ask_first_pairs``: is a question due before any decision?"""
+        if not self.ask_first_pairs or state.mode != "image" or state.asked or cfg.max_questions < 1:
+            return False
+        post = state.posterior
+        return frozenset(sorted(post, key=lambda d: (-post[d], d))[:2]) in self.ask_first_pairs
+
     def questions_counted(self, state: EngineState) -> int:
         """Answers that count toward ``max_questions`` (see the not_sure flag)."""
         if self.not_sure_counts_as_question:
@@ -226,8 +284,13 @@ class KrishimitraEngine:
         self, state: EngineState, repo: KnowledgeRepo, cfg: EngineConfig, stage: Stage | None
     ) -> NextStep:
         post = state.posterior
+        if self._must_ask_first(state, cfg):  # C5 option, off by default
+            first = next_question(state, repo, cfg, stage)
+            if first is not None:
+                return Ask(first[0], 1, replace(state, asked=(first[0],)))
         top = argmax(post)
-        if post[top] >= cfg.confirm_threshold:  # a
+        threshold = max(cfg.confirm_threshold, self.confirm_threshold_by_class.get(top, 0.0))
+        if post[top] >= threshold:  # a
             return Confirm(top, post[top], replace(state, status="confirmed"))
         if self.questions_counted(state) >= cfg.max_questions:  # b
             return Escalate("low_confidence", replace(state, status="escalated"))
