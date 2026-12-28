@@ -842,3 +842,37 @@ disclaimer.draft_pop_2016:
   params: {}
   voice_ok: true
   notes: "Shown on every plan while treatments.csv has no reviewed_by (docs/design/plan_generator.md, D5). Text decided by Member B on 2026-12-21. Malayalam: to be written and checked."
+
+# ==============================================================================
+# PLAN STEPS WITHOUT A TREATMENT (Owner: B) - plan generator part 1, 2026-12-28
+# ==============================================================================
+plan.step.contact_kvk:
+  owner: B
+  en: "No treatment from the KAU Package of Practices can be given for this problem. Contact your Krishi Vigyan Kendra or Krishi Bhavan for advice."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Cultural step when no treatment row is usable (no rows, no dose, or every row excluded): docs/design/plan_generator.md section 6. No pop_ref: this step is a project rule, not a POP value. Malayalam: to be written and checked."
+
+plan.step.no_organic_option:
+  owner: B
+  en: "The KAU Package of Practices gives no organic treatment for this problem. Contact your Krishi Vigyan Kendra or Krishi Bhavan before choosing another treatment."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Cultural step when preference = organic and no row has organic = true for the disease (docs/design/plan_generator.md, D1, R6). Replaces plan.step.contact_kvk in that case. No pop_ref. Malayalam: to be written and checked."
+
+plan.step.spray_vector_no_water:
+  owner: B
+  en: "Day {day}: spray {product} - {qty} {unit} for your whole field. Mix as the product label says. This spray is against the green leafhopper that carries the virus. It does not act against the virus itself."
+  ml: ""
+  ml_status: empty
+  params:
+    day: int
+    product: product_name
+    qty: decimal(2)
+    unit: unit_key
+  voice_ok: true
+  notes: "Tungro only: vector control, not a cure (GAPS G30, an inference, EXPERT REVIEW REQUIRED). No water parameter: KAU-POP gives no verified water volume. Never translate product_name. Malayalam: to be written and checked."
