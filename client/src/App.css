@@ -1,184 +1,264 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
+/* Layout and parts shared by every screen. All values come from theme.css.
+   A screen is <section className="stack">: its content, then one .button-row with the main button first. */
 
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+/* ---- Page: the photo at the back, then one centred column with a plain panel for all text ---- */
+/* A fixed layer, not background-attachment: fixed, which scrolls badly on phones. The plain page colour
+   shows until the photo has loaded, and each screen size downloads only its own file. */
+body::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  height: 100lvh;
+  background:
+    linear-gradient(var(--veil), var(--veil)),
+    url('./assets/paddy-field-480.jpg') center bottom / cover;
+}
+
+@media (min-width: 40rem) {
+  body::before {
+    background:
+      linear-gradient(var(--veil), var(--veil)),
+      url('./assets/paddy-field-1280.jpg') center / cover;
   }
 }
 
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
-}
-
-#center {
+#root {
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+  min-height: 100svh;
 }
 
-#next-steps {
-  display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
-}
-
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-#next-steps ul {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
-}
-
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
-}
-
-.ticks {
-  position: relative;
+.page {
+  box-sizing: border-box;
   width: 100%;
+  max-width: calc(var(--column) + 2 * var(--space-m) + var(--edge-left) + var(--edge-right));
+  margin-inline: auto;
+  padding-inline: var(--edge-left) var(--edge-right);
+}
 
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
-  }
+#root > .page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-block: var(--space-s) max(var(--space-s), env(safe-area-inset-bottom));
+}
 
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
+.panel {
+  flex: 1;
+  padding: var(--space-l) var(--space-m);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+/* The screen fills the panel, so its buttons are at the bottom also when there is little text. */
+.panel > section {
+  flex: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel > section {
+    animation: fade-in var(--fade) ease-out;
   }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
-  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+/* ---- Layout ---- */
+.stack,
+.stack-tight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+
+.stack-tight {
+  gap: var(--space-s);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.card {
+  padding: var(--space-l);
+  border: var(--line) solid var(--divider);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.list {
+  margin: 0;
+  padding-inline-start: var(--space-xl);
+  text-align: start;
+}
+
+/* The last thing on every screen. Equal rows: all buttons are as tall as the one with the longest label. */
+.button-row {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: var(--space-m);
+  margin-top: auto;
+  padding-top: var(--space-s);
+}
+
+.button-row:empty {
+  display: none;
+}
+
+/* ---- Header ---- */
+.app-header {
+  padding-block: max(var(--space-m), env(safe-area-inset-top)) var(--space-m);
+  background: var(--brand);
+  color: var(--on-brand);
+  text-align: start;
+}
+
+.app-header .page {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-inline: calc(var(--edge-left) + var(--space-m)) calc(var(--edge-right) + var(--space-m)); /* in line with the panel's text */
+}
+
+.app-brand {
+  font-size: var(--text-app-name);
+  font-weight: var(--bold);
+  line-height: var(--line-height-heading);
+}
+
+.app-leaf {
+  flex: none;
+  width: var(--logo);
+  height: var(--logo);
+  fill: var(--leaf);
+  stroke: var(--brand);
+}
+
+.app-header h1 {
+  flex-basis: 100%;
+  font-size: var(--text-body);
+  font-weight: inherit;
+}
+
+.app-header button {
+  width: auto;
+  min-height: var(--tap);
+  padding: var(--space-xs) var(--space-l);
+  border-color: var(--on-brand);
+  background: transparent;
+  color: var(--on-brand);
+}
+
+.app-header :focus-visible {
+  outline-color: var(--on-brand);
+}
+
+/* ---- Buttons ---- */
+button,
+.button {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: var(--tap-main);
+  padding: var(--space-m);
+  border: var(--line-strong) solid var(--green);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--green);
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.button-main {
+  border-color: var(--button);
+  background: var(--button);
+  color: var(--on-brand);
+  font-weight: var(--bold);
+}
+
+.button-main:disabled,
+input:disabled + .button {
+  border-color: var(--disabled);
+  background: var(--disabled);
+  color: var(--on-disabled);
+  cursor: default;
+}
+
+/* An answer to pick. The tick is there so the choice does not depend on colour alone. */
+.choice {
+  position: relative;
+  border: var(--line-chosen) solid var(--outline);
+  color: var(--text);
+}
+
+.choice[aria-pressed='true'] {
+  border-color: var(--green);
+  background: var(--selected);
+}
+
+.choice[aria-pressed='true']::after {
+  content: '\2713';
+  content: '\2713' / '';
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  width: var(--badge);
+  line-height: var(--badge);
+  border-radius: var(--round);
+  background: var(--green);
+  color: var(--on-green);
+}
+
+/* ---- Small parts ---- */
+.thumb {
+  align-self: center;
+  width: 100%;
+  max-width: var(--thumb);
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+.spinner {
+  box-sizing: border-box;
+  width: var(--spinner);
+  height: var(--spinner);
+  margin-inline: auto;
+  border: var(--line-chosen) solid var(--divider);
+  border-top-color: var(--green);
+  border-radius: var(--round);
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---- Warnings: a box, a thick edge and a sign, so they do not depend on colour alone ---- */
+.warning,
+[role='alert']:not(.notice) {
+  padding: var(--space-m);
+  border: var(--line-strong) solid var(--warning-border);
+  border-radius: var(--radius-s);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-weight: var(--bold);
+  overflow-wrap: anywhere;
+}
+
+.warning::before,
+[role='alert']:not(.notice)::before {
+  content: '\26A0\FE0F\00a0';
+  content: '\26A0\FE0F\00a0' / '';
 }

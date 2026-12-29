@@ -1,25 +1,19 @@
-/* Photo tips, capture, sending and failed. Buttons, warnings and the column come from index.css. */
 .photo-tips {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-m);
   margin: 0;
-  padding: var(--space-l);
-  border: var(--line) solid var(--divider);
-  border-radius: var(--radius);
-  background: var(--surface);
   list-style: none;
-  text-align: start;
 }
 
 .photo-tips li {
-  display: flex;
-  gap: var(--space-s);
+  align-items: start;
 }
 
+/* Two photos in a row on a phone, three on a wider screen; a last one alone is centred.
+   With a large phone font there are fewer in a row, so that the button text is not broken inside a word. */
 .photo-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--photo-width), 1fr));
+  --per-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-m);
 }
 
@@ -28,32 +22,23 @@
 }
 
 .photo-list figure {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-s);
+  flex: 0 0 max(var(--photo-min), calc((100% - (var(--per-row) - 1) * var(--space-m)) / var(--per-row)));
   margin: 0;
+}
+
+.photo-list button {
+  padding-inline: var(--space-xs);
 }
 
 .photo-list img {
   width: 100%;
-  height: var(--photo-width);
+  aspect-ratio: 4 / 3;
   border-radius: var(--radius);
   object-fit: cover;
 }
 
-.photo progress {
-  width: 100%;
-  height: var(--space-l);
-  accent-color: var(--green);
-}
-
-/* "Is this the same problem?": the earlier photo, the question and two big buttons. */
-.same-problem {
-  align-items: stretch;
-}
-
-.same-problem img {
-  align-self: center;
-  border-radius: var(--radius);
-  object-fit: cover;
+@media (min-width: 30rem) {
+  .photo-list {
+    --per-row: 3;
+  }
 }

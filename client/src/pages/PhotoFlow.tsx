@@ -61,6 +61,9 @@ export default function PhotoFlow({ lang, fieldId, district, prefer }: { lang: L
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- only on start and on "Try again"
   }, [resumeTry])
 
+  // A new page opens at the top. `next` is there for one question after another.
+  useEffect(() => { document.documentElement.scrollTop = 0 }, [step, next])
+
   function startOver(reason: MessageRef | null) {
     clearCase()
     setCaseId(undefined)
@@ -165,63 +168,71 @@ export default function PhotoFlow({ lang, fieldId, district, prefer }: { lang: L
 
   const msg = show(message)
 
+  // The keys below make each step a new page, so that it fades in (App.css).
+
   if (step === 'resuming') return (
-    <section className="photo" aria-busy={!msg}>
+    <section key="resuming" className="stack" aria-busy={!msg}>
       {msg
         ? <>
             <p role="alert">{msg}</p>
-            <button className="button-main" onClick={() => { setMessage(null); setResumeTry((n) => n + 1) }}>{t('common.retry')}</button>
+            <div className="button-row">
+              <button className="button-main" onClick={() => { setMessage(null); setResumeTry((n) => n + 1) }}>{t('common.retry')}</button>
+            </div>
           </>
         : <div className="spinner" role="status" />}
     </section>
   )
 
   if (step === 'tips') return (
-    <section className="photo">
+    <section key="tips" className="stack">
       {msg && <p role="alert">{msg}</p>}
       <h2>{t('ui.capture.title')}</h2>
-      <ul className="photo-tips">
-        <li><span aria-hidden="true">🍃 </span>{t('ui.capture.tip_single_leaf')}</li>
-        <li><span aria-hidden="true">☀️ </span>{t('ui.capture.tip_good_light')}</li>
-        <li><span aria-hidden="true">✋ </span>{t('ui.capture.tip_steady_focus')}</li>
+      <ul className="photo-tips card stack">
+        <li className="row"><span aria-hidden="true">🍃 </span>{t('ui.capture.tip_single_leaf')}</li>
+        <li className="row"><span aria-hidden="true">☀️ </span>{t('ui.capture.tip_good_light')}</li>
+        <li className="row"><span aria-hidden="true">✋ </span>{t('ui.capture.tip_steady_focus')}</li>
       </ul>
       <p>{t('ui.capture.camera_why')}</p>
-      <button className="button-main" onClick={() => { setMessage(null); setStep('capture') }}>{t('common.next')}</button>
+      <div className="button-row">
+        <button className="button-main" onClick={() => { setMessage(null); setStep('capture') }}>{t('common.next')}</button>
+      </div>
     </section>
   )
 
   if (step === 'capture' || step === 'retake') return (
-    <section className="photo">
+    <section key="capture" className="stack">
       <h2>{t('ui.capture.title')}</h2>
       {step === 'retake' && msg && <p role="alert">{msg}</p>}
       <p>{t('ui.capture.photo_count', { n: photos.length, max: MAX_PHOTOS })}</p>
       <div className="photo-list">
         {photos.map((p) => (
-          <figure key={p.id}>
-            <img src={p.url} alt="" width={96} height={96} />
+          <figure key={p.id} className="stack-tight">
+            <img src={p.url} alt="" />
             <button onClick={() => remove(p.id)}>{t('ui.capture.remove_photo')}</button>
           </figure>
         ))}
       </div>
-      <label>
-        <input type="file" accept="image/*" capture="environment" hidden disabled={busy}
-          onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} />
-        <span role="button" className="button">{t('ui.capture.take_photo_btn')}</span>
-      </label>{' '}
-      <label>
-        <input type="file" accept="image/*" multiple hidden disabled={busy}
-          onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} />
-        <span role="button" className="button">{t('ui.capture.gallery_btn')}</span>
-      </label>
+      <div className="stack-tight">
+        <label>
+          <input type="file" accept="image/*" capture="environment" hidden disabled={busy}
+            onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} />
+          <span role="button" className="button">{t('ui.capture.take_photo_btn')}</span>
+        </label>
+        <label>
+          <input type="file" accept="image/*" multiple hidden disabled={busy}
+            onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} />
+          <span role="button" className="button">{t('ui.capture.gallery_btn')}</span>
+        </label>
+      </div>
       {step === 'capture' && msg && <p role="alert" className={busy ? 'notice' : undefined}>{msg}</p>}
-      <p>
+      <div className="button-row">
         <button className="button-main" disabled={busy || photos.length === 0} onClick={() => send()}>{t('ui.capture.analyze_btn')}</button>
-      </p>
+      </div>
     </section>
   )
 
   if (step === 'sending') return (
-    <section className="photo">
+    <section key="sending" className="stack">
       {/* Upload done, the server is still checking the photo (the real server can take several seconds). */}
       <p role="status">{pct >= 100 ? t('ui.uploading.title') : t('ui.uploading.progress', { pct })}</p>
       {pct >= 100 ? <div className="spinner" /> : <progress value={pct} max={100} />}
@@ -229,20 +240,24 @@ export default function PhotoFlow({ lang, fieldId, district, prefer }: { lang: L
   )
 
   if (step === 'failed') return (
-    <section className="photo">
+    <section key="failed" className="stack">
       <p role="alert">{msg}</p>
-      <button className="button-main" onClick={() => send()}>{t('common.retry')}</button>{' '}
-      <button onClick={() => { sameAnswer.current = undefined; setOpenCase(null); setStep('capture') }}>{t('common.back')}</button>
+      <div className="button-row">
+        <button className="button-main" onClick={() => send()}>{t('common.retry')}</button>
+        <button onClick={() => { sameAnswer.current = undefined; setOpenCase(null); setStep('capture') }}>{t('common.back')}</button>
+      </div>
     </section>
   )
 
   if (step === 'same_problem' && openCase) return (
-    <section className="photo same-problem">
-      {openCase.thumb && <img src={openCase.thumb} alt="" width={96} height={96} />}
+    <section key="same_problem" className="stack same-problem">
+      {openCase.thumb && <img className="thumb" src={openCase.thumb} alt="" />}
       <h2>{t('ui.same_problem.title')}</h2>
-      <button className="button-main" onClick={() => answerSame(true)}>{t('ui.same_problem.yes_btn')}</button>
-      <button className="button-main" onClick={() => answerSame(false)}>{t('ui.same_problem.no_btn')}</button>
-      <button onClick={() => { setOpenCase(null); setStep('capture') }}>{t('common.back')}</button>
+      <div className="button-row">
+        <button className="button-main" onClick={() => answerSame(true)}>{t('ui.same_problem.yes_btn')}</button>
+        <button className="button-main" onClick={() => answerSame(false)}>{t('ui.same_problem.no_btn')}</button>
+        <button onClick={() => { setOpenCase(null); setStep('capture') }}>{t('common.back')}</button>
+      </div>
     </section>
   )
 

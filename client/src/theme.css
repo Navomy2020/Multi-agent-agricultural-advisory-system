@@ -1,4 +1,5 @@
 /* The look of the app: every colour, font, size and space is set here and only here.
+   Sizes are in rem, so they follow the font size chosen on the phone; only thin lines are in px.
    Text and background pairs meet WCAG AA (4.5:1). Check the contrast again after changing a colour. */
 :root {
   /* Surfaces and text */
@@ -7,6 +8,8 @@
   --text: #1f2a1c;
   --divider: #c9d8c0;
   --outline: #6b7f66;           /* edge of buttons and fields */
+
+  --veil: rgb(246 250 242 / 0.4);   /* over the paddy photo; text never sits here, only on --bg and lighter */
 
   /* Brand green */
   --brand: #1b5e20;             /* header */
@@ -29,46 +32,53 @@
   /* The phone's own font first. The bundled Noto Sans Malayalam is for phones without Malayalam letters. */
   --font: system-ui, 'Segoe UI', Roboto, 'Noto Sans Malayalam', sans-serif;
   --bold: 700;
-  --line-height: 1.5;           /* Malayalam letters are tall */
-  --line-height-heading: 1.4;
+  --line-height: 1.6;           /* Malayalam letters are tall: never lower */
+  --line-height-heading: 1.5;
 
-  --text-body: 16px;            /* never smaller, also for small print */
-  --text-app-name: 20px;
-  --text-h2: 20px;              /* the longest Malayalam word must fit a 320px phone */
-  --text-h3: 18px;
-  --text-product: 22px;
-  --text-number: 24px;
-  --text-quantity: 36px;
+  --text-body: 1rem;            /* never smaller, also for small print */
+  --text-app-name: 1.25rem;
+  --text-h2: 1.25rem;           /* the longest Malayalam word must fit a 320px wide phone */
+  --text-h3: 1.125rem;
+  --text-product: 1.375rem;
+  --text-number: 1.5rem;
+  --text-quantity: 2.25rem;
 
-  --space-xs: 4px;
-  --space-s: 8px;
-  --space-m: 12px;
-  --space-l: 16px;
-  --space-xl: 24px;
+  --space-xs: 0.25rem;
+  --space-s: 0.5rem;
+  --space-m: 0.75rem;
+  --space-l: 1rem;
+  --space-xl: 1.5rem;
 
-  --tap: 48px;                  /* smallest tap target */
-  --tap-main: 56px;
-  --column: 480px;
-  --picture-height: 150px;
-  --photo-width: 128px;
-  --logo: 36px;
-  --badge: 28px;
-  --spinner: 40px;
+  /* Edge of the page: thin, but clear of the notch. */
+  --edge-left: max(var(--space-s), env(safe-area-inset-left));
+  --edge-right: max(var(--space-s), env(safe-area-inset-right));
+
+  --tap: 3rem;                  /* smallest tap target */
+  --tap-main: 3.5rem;
+  --column: 30rem;              /* widest the content gets on a large screen */
+  --picture-height: 9.375rem;
+  --thumb: 6rem;                /* small square photo */
+  --photo-min: 7.5rem;          /* narrowest photo with a button under it */
+  --logo: 2.25rem;
+  --badge: 1.75rem;
+  --spinner: 2.5rem;
 
   --line: 1px;
   --line-strong: 2px;
   --line-chosen: 4px;
-  --radius-s: 8px;
-  --radius: 12px;
+  --radius-s: 0.5rem;
+  --radius: 0.75rem;
   --round: 50%;
+
+  --fade: 0.15s;
 }
 
 @media (min-width: 1025px) {
   :root {
-    --text-body: 18px;
-    --text-app-name: 24px;
-    --text-h2: 24px;
-    --text-h3: 20px;
+    --text-body: 1.125rem;
+    --text-app-name: 1.5rem;
+    --text-h2: 1.5rem;
+    --text-h3: 1.25rem;
   }
 }
 
@@ -76,6 +86,7 @@
   :root {
     --bg: #10170f;
     --surface: #1a241a;
+    --veil: rgb(16 23 15 / 0.65);
     --text: #dce6d6;
     --divider: #34452f;
     --outline: #7f947a;

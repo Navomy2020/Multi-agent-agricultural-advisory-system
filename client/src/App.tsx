@@ -35,19 +35,21 @@ export default function App() {
   return (
     <>
       <header className="app-header">
-        <div className="app-header-inner">
-          <div className="app-brand"><Leaf />{safeRender('ui.app.name', {}, lang)}</div>
+        <div className="page row">
+          <div className="app-brand row"><Leaf />{safeRender('ui.app.name', {}, lang)}</div>
           <button onClick={() => setLang(lang === 'ml' ? 'en' : 'ml')}>
             {safeRender(lang === 'ml' ? 'ui.language.option_en' : 'ui.language.option_ml', {}, lang)}
           </button>
           <h1>{safeRender('ui.language.title', {}, lang)}</h1>
         </div>
       </header>
-      <main className="app-main">
-        {!online && <div className="warning">{safeRender('err.offline.banner', {}, lang)}</div>}
-        <ServerStatus lang={lang} />
-        <PhotoFlow lang={lang} fieldId={FIELD} district={district} prefer={prefer} />
-      </main>
+      <div className="page">
+        <main className="panel stack">
+          {!online && <div className="warning">{safeRender('err.offline.banner', {}, lang)}</div>}
+          <ServerStatus lang={lang} />
+          <PhotoFlow lang={lang} fieldId={FIELD} district={district} prefer={prefer} />
+        </main>
+      </div>
     </>
   )
 }

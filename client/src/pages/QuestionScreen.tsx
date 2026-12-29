@@ -62,24 +62,26 @@ export default function QuestionScreen({ lang, caseId, question, prefer, onNext,
   )
 
   return (
-    <section className="question" aria-busy={status === 'sending'}>
+    <section className="stack" aria-busy={status === 'sending'}>
       <p>{safeRender('ui.question.frame', { n: question.question_number, total: TOTAL_QUESTIONS }, lang)}</p>
       <h2>{show(question.text)}</h2>
       {/* Grey placeholder boxes until the team has its own photos. */}
-      <div className="question-grid">{pictures.map((o) => optionButton(o, 'question-option question-picture'))}</div>
+      <div className="question-grid">{pictures.map((o) => optionButton(o, 'choice question-picture'))}</div>
       {notSure && (
         <>
           <p>{safeRender('ui.question.not_sure_hint', {}, lang)}</p>
-          {optionButton(notSure, 'question-option question-not-sure')}
+          {optionButton(notSure, 'choice')}
         </>
       )}
       {error && <p role="alert">{show(error)}</p>}
       {status === 'sending' && <div className="spinner" role="status" />}
-      {status === 'failed'
-        ? <button type="button" className="question-next" onClick={send}>{safeRender('common.retry', {}, lang)}</button>
-        : <button type="button" className="question-next" onClick={send} disabled={!chosen || status === 'sending'}>
-            {safeRender('common.next', {}, lang)}
-          </button>}
+      <div className="button-row">
+        {status === 'failed'
+          ? <button type="button" className="button-main" onClick={send}>{safeRender('common.retry', {}, lang)}</button>
+          : <button type="button" className="button-main" onClick={send} disabled={!chosen || status === 'sending'}>
+              {safeRender('common.next', {}, lang)}
+            </button>}
+      </div>
     </section>
   )
 }

@@ -1,27 +1,9 @@
-/* Buttons and the column come from index.css; .spinner from QuestionScreen.css. */
-.plan-choice {
-  border-color: var(--outline);
-  color: var(--text);
-}
-
-.plan-choice[aria-pressed='true'] {
-  border-width: var(--line-chosen);
-  border-color: var(--green);
-  background: var(--selected);
-}
-
-/* A tick as well as colour, so the choice does not depend on colour alone. */
-.plan-choice[aria-pressed='true']::before {
-  content: '\2713\00a0';
-  content: '\2713\00a0' / '';
-}
-
 .plan-days {
   box-sizing: border-box;
   width: 100%;
   min-height: var(--tap-main);
   padding: var(--space-m);
-  border: var(--line-strong) solid var(--outline);
+  border: var(--line-chosen) solid var(--outline);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
@@ -30,39 +12,24 @@
   text-align: center;
 }
 
-.plan-saved {
+.plan-saved,
+.plan-disclaimer,
+.plan-sample {
   font-weight: var(--bold);
 }
 
-.plan-timeline,
-.plan-tips {
-  margin: 0;
-  text-align: start;
+/* Shown unless the plan came from the generator. */
+.plan-sample {
+  align-self: center;
+  padding-block: var(--space-s);
 }
 
 .plan-timeline {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-m);
-  padding: 0 0 0 var(--space-m);
+  margin: 0;
+  padding: 0;
+  padding-inline-start: var(--space-m);
   border-inline-start: var(--line-chosen) solid var(--green);
   list-style: none;
-}
-
-.plan-step {
-  padding: var(--space-m);
-  border: var(--line) solid var(--divider);
-  border-radius: var(--radius);
-  background: var(--surface);
-  overflow-wrap: anywhere;
-}
-
-.plan-step h3 {
-  margin-bottom: var(--space-s);
-}
-
-.plan-step p + p {
-  margin-top: var(--space-s);
 }
 
 .plan-product {
@@ -88,25 +55,5 @@
   border-radius: var(--radius-s);
   background: var(--warning-bg);
   color: var(--warning-text);
-  font-weight: var(--bold);
-}
-
-.plan-tips {
-  margin-top: var(--space-s);
-  padding-inline-start: var(--space-xl);
-}
-
-.plan-disclaimer {
-  font-weight: var(--bold);
-}
-
-/* Shown unless the plan came from the generator. */
-.plan-sample {
-  align-self: flex-start;
-  margin: 0;
-  padding: var(--space-s) var(--space-m);
-  border: var(--line) solid var(--divider);
-  border-radius: var(--radius);
-  background: var(--surface);
   font-weight: var(--bold);
 }
