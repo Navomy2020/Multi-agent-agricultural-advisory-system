@@ -1,6 +1,5 @@
-/* Shared by every screen. All values come from theme.css. */
+/* Reset and plain elements only. Shared classes are in App.css, all values in theme.css. */
 :root {
-  font: var(--text-body)/var(--line-height) var(--font);
   color-scheme: light dark;
   color: var(--text);
   background: var(--bg);
@@ -9,22 +8,23 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* On body, not on :root, so that 1rem stays the size chosen on the phone. */
 body {
   margin: 0;
-}
-
-#root {
-  min-height: 100svh;
+  font: var(--text-body)/var(--line-height) var(--font);
   text-align: center;
+  overflow-wrap: break-word;
 }
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   margin: 0;
   font-weight: var(--bold);
   line-height: var(--line-height-heading);
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 h2 {
@@ -37,145 +37,20 @@ h3 {
 
 p {
   margin: 0;
+  text-wrap: pretty;
 }
 
 small {
   font-size: inherit; /* small print is also read outdoors */
 }
 
-/* ---- Header ---- */
-.app-header {
-  background: var(--brand);
-  color: var(--on-brand);
-}
-
-.app-header-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-s);
-  box-sizing: border-box;
-  max-width: calc(var(--column) + 2 * var(--space-l));
-  margin: 0 auto;
-  padding: var(--space-m) var(--space-l);
-  text-align: start;
-}
-
-.app-brand {
-  display: flex;
-  align-items: center;
-  gap: var(--space-s);
-  font-size: var(--text-app-name);
-  font-weight: var(--bold);
-  line-height: var(--line-height-heading);
-}
-
-.app-leaf {
-  flex: none;
-  width: var(--logo);
-  height: var(--logo);
-  fill: var(--leaf);
-  stroke: var(--brand);
-}
-
-.app-header h1 {
-  flex-basis: 100%;
-  font-size: var(--text-body);
-  font-weight: inherit;
-}
-
-.app-header button {
-  width: auto;
-  min-height: var(--tap);
-  padding: var(--space-xs) var(--space-l);
-  border-color: var(--on-brand);
-  background: transparent;
-  color: var(--on-brand);
-}
-
-.app-main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-l);
-  max-width: var(--column);
-  margin: 0 auto;
-  padding: var(--space-l);
-}
-
-/* ---- One column for every screen ---- */
-.photo,
-.question,
-.result {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-l);
-}
-
-/* ---- Buttons ---- */
-button,
-.button,
-.result-call {
-  box-sizing: border-box;
-  display: block;
+progress {
   width: 100%;
-  min-height: var(--tap-main);
-  padding: var(--space-m);
-  border: var(--line-strong) solid var(--green);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--green);
-  font: inherit;
-  text-align: center;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.button-main,
-.question-next,
-.result-main,
-.result-call {
-  border-color: var(--button);
-  background: var(--button);
-  color: var(--on-brand);
-  font-weight: var(--bold);
-}
-
-.button-main:disabled,
-.question-next:disabled,
-.result-main:disabled,
-input:disabled + .button {
-  border-color: var(--disabled);
-  background: var(--disabled);
-  color: var(--on-disabled);
-  cursor: default;
+  height: var(--space-l);
+  accent-color: var(--green);
 }
 
 :focus-visible {
   outline: var(--line-chosen) solid var(--green);
   outline-offset: var(--line-strong);
-}
-
-.app-header :focus-visible {
-  outline-color: var(--on-brand);
-}
-
-/* ---- Warnings: a box, a thick edge and a sign, so they do not depend on colour alone ---- */
-.warning,
-[role='alert']:not(.notice) {
-  padding: var(--space-m);
-  border: var(--line-strong) solid var(--warning-border);
-  border-radius: var(--radius-s);
-  background: var(--warning-bg);
-  color: var(--warning-text);
-  font-weight: var(--bold);
-  overflow-wrap: anywhere;
-}
-
-.warning::before,
-[role='alert']:not(.notice)::before {
-  content: '\26A0\FE0F\00a0';
-  content: '\26A0\FE0F\00a0' / '';
 }

@@ -45,6 +45,10 @@ export default function PlanScreen({ lang, caseId, prefer, onCheckin, onBack, on
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- only on start and on "Try again"
   }, [attempt])
 
+  // The plan opens at the top after the two questions. A later copy from the server does not move the page.
+  const hasPlan = shown !== null
+  useEffect(() => { document.documentElement.scrollTop = 0 }, [hasPlan])
+
   const back = (onBack || onNewScan) && (
     <>
       {onBack && <button type="button" onClick={onBack}>{t('common.back')}</button>}
@@ -55,22 +59,24 @@ export default function PlanScreen({ lang, caseId, prefer, onCheckin, onBack, on
   if (shown) return (
     <PlanView lang={lang} plan={shown.plan} fromGenerator={shown.fromGenerator} savedOn={shown.savedOn}>
       {/* Always there, also before the check date (whether to wait for that date is still an open question). */}
-      {onCheckin && <button type="button" className="result-main" onClick={onCheckin}>{t('ui.checkin.title', { day: 7 })}</button>}
+      {onCheckin && <button type="button" className="button-main" onClick={onCheckin}>{t('ui.checkin.title', { day: 7 })}</button>}
       {back}
     </PlanView>
   )
   if (asking) return <PlanQuestions lang={lang} caseId={caseId} prefer={prefer} onPlan={accept}>{back}</PlanQuestions>
   return (
-    <section className="result" aria-busy={!error}>
+    <section className="stack" aria-busy={!error}>
       {error
-        ? <>
-            <p role="alert">{t(error.key, error.params)}</p>
-            <button type="button" className="result-main" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>
-              {t('common.retry')}
-            </button>
-          </>
+        ? <p role="alert">{t(error.key, error.params)}</p>
         : <div className="spinner" role="status" />}
-      {back}
+      <div className="button-row">
+        {error && (
+          <button type="button" className="button-main" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>
+            {t('common.retry')}
+          </button>
+        )}
+        {back}
+      </div>
     </section>
   )
 }
@@ -112,30 +118,36 @@ function PlanQuestions({ lang, caseId, prefer, onPlan, children }: QuestionProps
   }
 
   return (
-    <section className="result" aria-busy={busy}>
-      <h2>{t('ui.plan.preference_title')}</h2>
-      {PREFERENCES.map((p) => (
-        <button key={p} type="button" className="plan-choice" disabled={busy} aria-pressed={preference === p}
-          onClick={() => setPreference(p)}>{t(`ui.plan.preference_${p}`)}</button>
-      ))}
-      <h2><label htmlFor="plan-days">{t('ui.plan.days_to_harvest_label')}</label></h2>
-      <input id="plan-days" className="plan-days" inputMode="numeric" maxLength={3} autoComplete="off" disabled={busy}
-        value={days} onChange={(e) => { setDays(e.target.value.trim()); setUnknown(false) }} />
-      <button type="button" className="plan-choice" disabled={busy} aria-pressed={unknown}
-        onClick={() => { setUnknown(true); setDays('') }}>{t('ui.plan.harvest_unknown')}</button>
+    <section className="stack" aria-busy={busy}>
+      <div className="stack-tight">
+        <h2>{t('ui.plan.preference_title')}</h2>
+        {PREFERENCES.map((p) => (
+          <button key={p} type="button" className="choice" disabled={busy} aria-pressed={preference === p}
+            onClick={() => setPreference(p)}>{t(`ui.plan.preference_${p}`)}</button>
+        ))}
+      </div>
+      <div className="stack-tight">
+        <h2><label htmlFor="plan-days">{t('ui.plan.days_to_harvest_label')}</label></h2>
+        <input id="plan-days" className="plan-days" inputMode="numeric" maxLength={3} autoComplete="off" disabled={busy}
+          value={days} onChange={(e) => { setDays(e.target.value.trim()); setUnknown(false) }} />
+        <button type="button" className="choice" disabled={busy} aria-pressed={unknown}
+          onClick={() => { setUnknown(true); setDays('') }}>{t('ui.plan.harvest_unknown')}</button>
+      </div>
       {error && <p role="alert">{t(error.key, error.params)}</p>}
       {busy && <div className="spinner" role="status" />}
-      <button type="button" className="result-main" disabled={!ready || busy} onClick={send}>
-        {t('ui.diagnosis.view_plan_btn')}
-      </button>
-      {children}
+      <div className="button-row">
+        <button type="button" className="button-main" disabled={!ready || busy} onClick={send}>
+          {t('ui.diagnosis.view_plan_btn')}
+        </button>
+        {children}
+      </div>
     </section>
   )
 }
 
 function StepCard({ step, date, t }: { step: PlanStep; date: string | null; t: Translate }) {
   return (
-    <li className="plan-step">
+    <li className="plan-step card stack-tight">
       {date && <h3>{t('plan.step.date', { day: step.day_offset, date })}</h3>}
       {step.product && <p className="plan-product" translate="no">{step.product}</p>}
       {step.quantity != null && step.unit && (
@@ -167,10 +179,10 @@ export function PlanView({ lang, plan, fromGenerator = false, savedOn, children 
   const disclaimers = Array.isArray(plan.disclaimer) ? plan.disclaimer : [plan.disclaimer]
   const { area_ha, stage_das, days_to_harvest } = plan.field
   return (
-    <section className="result plan">
+    <section className="stack">
       {/* Disease names stay in English, also in the Malayalam view (the contract has some in Malayalam). */}
       <h2>{t('plan.header', { disease: safeRender(`dx.${plan.disease_id}`, {}, 'en') })}</h2>
-      {!fromGenerator && <p className="plan-sample" role="note">{t('ui.plan.sample_label')}</p>}
+      {!fromGenerator && <p className="plan-sample card" role="note">{t('ui.plan.sample_label')}</p>}
       {savedOn && <p className="plan-saved">{t('plan.saved_on', { date: savedOn })}</p>}
       <div>
         <p>{t('plan.area', { area_ha })}</p>
@@ -178,14 +190,14 @@ export function PlanView({ lang, plan, fromGenerator = false, savedOn, children 
         {days_to_harvest !== null && <p>{t('plan.harvest', { days: days_to_harvest })}</p>}
         <p>{t('plan.preference', { preference: `ui.plan.preference_${plan.preference}` })}</p>
       </div>
-      <ol className="plan-timeline">
+      <ol className="plan-timeline stack">
         {timeline.map(({ step, date }, i) => <StepCard key={i} step={step} date={date} t={t} />)}
-        {canRepeat && <li className="plan-step"><p>{t('plan.repeat.ask')}</p></li>}
+        {canRepeat && <li className="plan-step card"><p>{t('plan.repeat.ask')}</p></li>}
       </ol>
       {plan.preventive.length > 0 && (
-        <div>
+        <div className="stack-tight">
           <h3>{t('plan.prevention.title')}</h3>
-          <ul className="plan-tips">
+          <ul className="list">
             {plan.preventive.map((m, i) => <li key={i}>{t(m.key, m.params)}</li>)}
           </ul>
         </div>
@@ -194,7 +206,7 @@ export function PlanView({ lang, plan, fromGenerator = false, savedOn, children 
       <p>{t('disclaimer.kcc', { phone: plan.kcc_number })}</p>
       <CallCentre lang={lang} phone={plan.kcc_number} />
       <p><small>{t('disclaimer.advisory_notice')}</small></p>
-      {children}
+      {children && <div className="button-row">{children}</div>}
     </section>
   )
 }

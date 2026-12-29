@@ -1,50 +1,21 @@
-/* The column and the Next button come from index.css. */
+/* Answers in two columns. Also used by the check-in. */
 .question-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-m);
 }
 
-.question-option {
-  position: relative;
-  border: var(--line-chosen) solid var(--outline);
-  color: var(--text);
+/* An odd last answer keeps its size and is centred, instead of leaving a hole beside it. */
+.question-grid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc((100% - var(--space-m)) / 2);
 }
 
 .question-picture {
   min-height: var(--picture-height);
+}
+
+.question-picture:not([aria-pressed='true']) {
   background: var(--picture);
-}
-
-.question-option[aria-pressed='true'] {
-  border-color: var(--green);
-  background: var(--selected);
-}
-
-/* A tick as well as colour, so the choice does not depend on colour alone. */
-.question-option[aria-pressed='true']::after {
-  content: '\2713';
-  content: '\2713' / '';
-  position: absolute;
-  top: var(--space-xs);
-  right: var(--space-xs);
-  width: var(--badge);
-  line-height: var(--badge);
-  border-radius: var(--round);
-  background: var(--green);
-  color: var(--on-green);
-}
-
-.spinner {
-  width: var(--spinner);
-  height: var(--spinner);
-  margin: 0 auto;
-  border: var(--line-chosen) solid var(--divider);
-  border-top-color: var(--green);
-  border-radius: var(--round);
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
 }

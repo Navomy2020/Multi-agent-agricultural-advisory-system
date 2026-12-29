@@ -92,29 +92,31 @@ export default function CheckinScreen({ lang, caseId, prefer, onBack, onEscalate
   }
 
   if (reply) return (
-    <section className="result">
+    <section key="result" className="stack">
       <h2>{t('ui.followup_result.title')}</h2>
       <p className="checkin-status" role="status">{t(`fu.status.${reply.status}`)}</p>
       <p>{t(reply.next_action.key, reply.next_action.params)}</p>
-      {/* The action decides, not the status: an unchanged crop can need the expert too (engine/docs/followup_rules.md). */}
-      {reply.next_action.key === ASK_EXPERT && (
-        <button type="button" className="result-main" onClick={() => onEscalate(reply.status === 'worsening' ? { key: 'esc.reason.worsening' } : reply.next_action)}>{t('ui.followup_result.escalate_btn')}</button>
-      )}
-      <button type="button" onClick={onBack}>{t('ui.diagnosis.view_plan_btn')}</button>
       <p><small>{t('disclaimer.advisory_notice')}</small></p>
+      <div className="button-row">
+        {/* The action decides, not the status: an unchanged crop can need the expert too (engine/docs/followup_rules.md). */}
+        {reply.next_action.key === ASK_EXPERT && (
+          <button type="button" className="button-main" onClick={() => onEscalate(reply.status === 'worsening' ? { key: 'esc.reason.worsening' } : reply.next_action)}>{t('ui.followup_result.escalate_btn')}</button>
+        )}
+        <button type="button" onClick={onBack}>{t('ui.diagnosis.view_plan_btn')}</button>
+      </div>
     </section>
   )
 
   return (
-    <section className="question" aria-busy={busy}>
+    <section className="stack" aria-busy={busy}>
       <h2>{t('ui.checkin.title', { day: DAY })}</h2>
       <p>{t('ui.checkin.subtitle')}</p>
       {YES_NO.map(({ field, text }) => (
-        <div key={field} className="checkin-group" role="group" aria-labelledby={`checkin-${field}`}>
+        <div key={field} className="stack-tight" role="group" aria-labelledby={`checkin-${field}`}>
           <h3 id={`checkin-${field}`}>{t(text)}</h3>
           <div className="question-grid">
             {[true, false].map((value) => (
-              <button key={String(value)} type="button" className="question-option" disabled={busy}
+              <button key={String(value)} type="button" className="choice" disabled={busy}
                 aria-pressed={yesNo[field] === value} onClick={() => setYesNo((a) => ({ ...a, [field]: value }))}>
                 {t(value ? 'common.yes' : 'common.no')}
               </button>
@@ -122,11 +124,11 @@ export default function CheckinScreen({ lang, caseId, prefer, onBack, onEscalate
           </div>
         </div>
       ))}
-      <div className="checkin-group" role="group" aria-labelledby="checkin-hills">
+      <div className="stack-tight" role="group" aria-labelledby="checkin-hills">
         <h3 id="checkin-hills">{t('ui.checkin.q_hills_picture')}</h3>
         <div className="question-grid">
           {HILL_CHOICES.map((choice) => (
-            <button key={choice.id} type="button" className="question-option question-picture" disabled={busy}
+            <button key={choice.id} type="button" className="choice question-picture" disabled={busy}
               aria-pressed={hills === choice} onClick={() => setHills(choice)}>
               <Hills affected={choice.drawn} />
               {t(`ui.checkin.hills.${choice.id}`)}
@@ -134,11 +136,11 @@ export default function CheckinScreen({ lang, caseId, prefer, onBack, onEscalate
           ))}
         </div>
       </div>
-      <div className="checkin-group" role="group" aria-labelledby="checkin-photo">
+      <div className="stack-tight" role="group" aria-labelledby="checkin-photo">
         <h3 id="checkin-photo">{t('ui.checkin.photo_optional_label')}</h3>
         {photo
           ? <>
-              <img className="checkin-photo" src={photo.url} alt="" width={96} height={96} />
+              <img className="thumb" src={photo.url} alt="" />
               <button type="button" disabled={busy} onClick={() => setPhoto(null)}>{t('ui.capture.remove_photo')}</button>
             </>
           : (['take_photo_btn', 'gallery_btn'] as const).map((source) => (
@@ -151,10 +153,12 @@ export default function CheckinScreen({ lang, caseId, prefer, onBack, onEscalate
       </div>
       {error && <p role="alert">{t(error.key, error.params)}</p>}
       {busy && <div className="spinner" role="status" />}
-      <button type="button" className="question-next" disabled={!answers || busy} onClick={send}>
-        {t(status === 'failed' ? 'common.retry' : 'common.done')}
-      </button>
-      <button type="button" disabled={busy} onClick={onBack}>{t('common.back')}</button>
+      <div className="button-row">
+        <button type="button" className="button-main" disabled={!answers || busy} onClick={send}>
+          {t(status === 'failed' ? 'common.retry' : 'common.done')}
+        </button>
+        <button type="button" disabled={busy} onClick={onBack}>{t('common.back')}</button>
+      </div>
     </section>
   )
 }

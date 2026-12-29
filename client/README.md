@@ -89,6 +89,8 @@ What the app does with the real server's answers:
 | server down, or 5xx / proxy error | "Service is temporarily busy. Please try again shortly." with Retry; the photos stay |
 | no answer for 60 seconds (upload) or 20 seconds (other calls) | "The connection took too long." with Retry |
 
+Background photo (paddy field, `src/assets/paddy-field-1280.jpg` and `paddy-field-480.jpg`): own photo.
+
 KVK phone numbers: `data/kvk_contacts.json` is empty on purpose ("TODO: verify from official KVK page"). Fill a name and phone only from the KVK's official page and put that page in `source`.
 
 ---

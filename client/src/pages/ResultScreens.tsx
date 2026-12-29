@@ -12,8 +12,8 @@ const MAX_POSSIBLE = 3
 
 export function CallCentre({ lang, phone = KCC_NUMBER }: { lang: Lang; phone?: string }) {
   return (
-    <div>
-      <a className="result-call" href={telHref(phone)}>{safeRender('esc.kcc_call_btn', { phone }, lang)}</a>
+    <div className="stack-tight">
+      <a className="button button-main" href={telHref(phone)}>{safeRender('esc.kcc_call_btn', { phone }, lang)}</a>
       <p>{safeRender('esc.kcc_hours', {}, lang)}</p>
     </div>
   )
@@ -33,21 +33,23 @@ export function DiagnosisScreen({ lang, diagnosis, onSeePlan, onNewScan }: Diagn
   const name = diagnosis.name.key.startsWith('dx.') ? diagnosis.name : { key: `dx.${diagnosis.disease_id}`, params: {} }
   const hasPlan = diagnosis.confirmed && diagnosis.disease_id !== 'normal'
   return (
-    <section className="result">
+    <section className="stack">
       <p>{safeRender('dx.result.title', {}, lang)}</p>
       <h2>{safeRender(name.key, name.params, lang)}</h2>
       {confidence && <p className="result-confidence">{safeRender(confidence, {}, lang)}</p>}
       <p>{safeRender('dx.details_unavailable', {}, lang)}</p>
-      {hasPlan && (
-        <button type="button" className="result-main" onClick={onSeePlan}>
-          {safeRender('ui.diagnosis.view_plan_btn', {}, lang)}
-        </button>
-      )}
-      {onNewScan && (
-        <button type="button" onClick={onNewScan}>{safeRender('ui.diagnosis.new_scan_btn', {}, lang)}</button>
-      )}
       <CallCentre lang={lang} />
       <p><small>{safeRender('disclaimer.advisory_notice', {}, lang)}</small></p>
+      <div className="button-row">
+        {hasPlan && (
+          <button type="button" className="button-main" onClick={onSeePlan}>
+            {safeRender('ui.diagnosis.view_plan_btn', {}, lang)}
+          </button>
+        )}
+        {onNewScan && (
+          <button type="button" onClick={onNewScan}>{safeRender('ui.diagnosis.new_scan_btn', {}, lang)}</button>
+        )}
+      </div>
     </section>
   )
 }
@@ -73,25 +75,29 @@ export function EscalationScreen({ lang, escalation, summary = NO_SUMMARY, kvk =
   const t = (key: string, params: Params = {}) => safeRender(key, params, lang)
   const possible = summary.possible.filter((id) => id !== 'normal').slice(0, MAX_POSSIBLE)
   return (
-    <section className="result">
+    <section className="stack">
       <h2>{t('esc.could_not_be_sure')}</h2>
       <p>{t(escalation.reason.key, escalation.reason.params)}</p>
 
-      <h3>{t('esc.kcc_heading')}</h3>
-      <CallCentre lang={lang} phone={escalation.kcc_number} />
+      <div className="stack-tight">
+        <h3>{t('esc.kcc_heading')}</h3>
+        <CallCentre lang={lang} phone={escalation.kcc_number} />
+      </div>
 
-      <h3>{t('esc.kvk_heading')}</h3>
-      {kvk
-        ? <a className="result-call" href={telHref(kvk.phone)}>{t('esc.kvk_call_btn', { kvk_name: kvk.name, phone: kvk.phone })}</a>
-        : <p>{t('esc.kvk_unavailable')}</p>}
+      <div className="stack-tight">
+        <h3>{t('esc.kvk_heading')}</h3>
+        {kvk
+          ? <a className="button button-main" href={telHref(kvk.phone)}>{t('esc.kvk_call_btn', { kvk_name: kvk.name, phone: kvk.phone })}</a>
+          : <p>{t('esc.kvk_unavailable')}</p>}
+      </div>
 
-      <section className="result-summary">
+      <section className="result-summary card stack-tight">
         <h3>{t('esc.summary_heading')}</h3>
         {summary.photos.length > 0 && (
           <>
             <h4>{t('esc.summary_photos')}</h4>
             <div className="result-photos">
-              {summary.photos.map((url) => <img key={url} src={url} alt="" width={96} height={96} />)}
+              {summary.photos.map((url) => <img key={url} className="thumb" src={url} alt="" />)}
             </div>
           </>
         )}
@@ -100,7 +106,7 @@ export function EscalationScreen({ lang, escalation, summary = NO_SUMMARY, kvk =
             <h4>{t('esc.summary_answers')}</h4>
             {summary.answers.length === 0
               ? <p>{t('esc.summary_no_answers')}</p>
-              : <ul>
+              : <ul className="list">
                   {summary.answers.map((a) => (
                     <li key={a.question.key}>
                       {t('esc.summary_answer_line', { question: t(a.question.key, a.question.params), answer: t(a.answer.key, a.answer.params) })}
@@ -112,12 +118,14 @@ export function EscalationScreen({ lang, escalation, summary = NO_SUMMARY, kvk =
         {possible.length > 0 && (
           <>
             <h4>{t('esc.summary_possible')}</h4>
-            <ul>{possible.map((id) => <li key={id}>{t(`dx.${id}`)}</li>)}</ul>
+            <ul className="list">{possible.map((id) => <li key={id}>{t(`dx.${id}`)}</li>)}</ul>
           </>
         )}
       </section>
 
-      <button type="button" onClick={onNewScan}>{t('ui.diagnosis.new_scan_btn')}</button>
+      <div className="button-row">
+        <button type="button" onClick={onNewScan}>{t('ui.diagnosis.new_scan_btn')}</button>
+      </div>
     </section>
   )
 }
