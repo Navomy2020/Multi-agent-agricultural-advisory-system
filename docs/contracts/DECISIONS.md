@@ -15,6 +15,14 @@ Status: DRAFT for the contracts meeting. Author: Navya (A, Backend & integrator)
 - Follow-up `answers` use the field names of the engine's `FollowupInput`. The engine returns status in upper case (`IMPROVING`); the gateway lower-cases it for the API and the database.
 - **G45: questions carry allowed stages** (2026-12-17, agreed with B and C). New enum `crop_stage` (`seedling`, `vegetative`, `reproductive`, `ripening`: the same names as `Stage` in `engine_interface.py`) and column `symptom_questions.stages crop_stage[] NOT NULL`, default all four stages. The engine may ask a question only when the field's current stage is in `stages`; e.g. `q_head_look` and `q_grain_look` should be `{reproductive, ripening}`. The default keeps `seed.py` working until B adds a `stages` column to the questions CSV. The column is the last one in the table because migration `0002` adds it with `ADD COLUMN`.
 - `GET /health/plan/{case_id}` returns `{plan_id, plan}`. `plan` is member B's JSON, unchanged, as defined by `plan.schema.json`.
+- **Plan contract v1.1** (2026-12-29; needs B's and D's approval). `plan_schema_version` goes from `"1"` to `"1.1"`. It closes the gaps B found when building the generator:
+  1. Every step has a `date`, so no reader has to work dates out from `next_check_date`.
+  2. New optional `excluded` list (`treatment_id`, `product`, `reason` as `{key, params}`, `pop_ref`), so the farmer can be told why a treatment is missing. Reasons: `phi_too_long`, `not_at_this_stage`, `water_volume_missing`, `not_organic`.
+  3. New `harvest` object (`date`, `days_to_harvest`, `source`, `pop_ref`), because the pre-harvest interval rule depends on the harvest date and the plan did not say where it came from. `source` is `farmer`, `variety_duration` or `unknown`; with `unknown` the plan must contain a `plan.step.check_harvest_date` step.
+  4. `disclaimer` is a list (at least one), because a plan needs both the draft notice and the chemical safety text.
+  5. `water_l` is required on a spray step and may be `null` only with a `water_note`, so a missing volume is explained and never silently absent.
+
+  Plans already saved as `"1"` stay as they are in the database; `GET` converts them when it returns them.
 
 ## 2. Open for the contracts meeting (my suggestion in bold)
 

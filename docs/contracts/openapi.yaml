@@ -327,7 +327,7 @@ paths:
                     {
                       "plan_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a",
                       "plan": {
-                        "plan_schema_version": "1",
+                        "plan_schema_version": "1.1",
                         "case_id": "c0a8b7d6-5e4f-4321-9abc-def012345678",
                         "disease_id": "blast",
                         "field": {
@@ -335,16 +335,24 @@ paths:
                           "stage_das": 45,
                           "days_to_harvest": 70
                         },
+                        "harvest": {
+                          "date": "2027-02-12",
+                          "days_to_harvest": 70,
+                          "source": "farmer",
+                          "pop_ref": null
+                        },
                         "preference": "chemical",
                         "steps": [
                           {
                             "day_offset": 0,
+                            "date": "2026-12-04",
                             "action": "spray",
                             "treatment_id": "tr_blast_01",
                             "product": "Isoprothiolane 40 EC",
                             "quantity": 1500,
                             "unit": "unit.ml",
                             "water_l": null,
+                            "water_note": { "key": "plan.water.no_verified_volume", "params": {} },
                             "phi_warning": null,
                             "pop_ref": "KAU-POP p.35",
                             "text": {
@@ -359,6 +367,7 @@ paths:
                           },
                           {
                             "day_offset": 7,
+                            "date": "2026-12-11",
                             "action": "check",
                             "text": {
                               "key": "plan.recheck.notice",
@@ -369,21 +378,16 @@ paths:
                             }
                           }
                         ],
+                        "excluded": [],
                         "preventive": [
-                          {
-                            "key": "plan.prev.blast.solarised_nursery",
-                            "params": {}
-                          },
-                          {
-                            "key": "plan.prev.blast.seed_treatment",
-                            "params": {}
-                          }
+                          { "key": "plan.prev.blast.solarised_nursery", "params": {} },
+                          { "key": "plan.prev.blast.seed_treatment", "params": {} }
                         ],
                         "next_check_date": "2026-12-11",
-                        "disclaimer": {
-                          "key": "disclaimer.chemical_safety",
-                          "params": {}
-                        },
+                        "disclaimer": [
+                          { "key": "disclaimer.draft_pop_2016", "params": {} },
+                          { "key": "disclaimer.chemical_safety", "params": {} }
+                        ],
                         "kcc_number": "1800-180-1551"
                       }
                     }

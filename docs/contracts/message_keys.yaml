@@ -1867,3 +1867,103 @@ date.month.dec:
   params: {}
   voice_ok: true
   notes: "Month in date.short"
+
+# ==============================================================================
+# PLAN CONTRACT v1.1
+# The first five are Member B's, copied from message_keys_b.yaml. The rest are new.
+# ==============================================================================
+disclaimer.draft_pop_2016:
+  owner: B
+  en: "Draft based on KAU Package of Practices 2016, not expert-reviewed. Confirm with your Krishi Bhavan before spraying."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Shown on every plan while treatments.csv has no reviewed_by (docs/design/plan_generator.md, D5). Text decided by Member B on 2026-12-21. Malayalam: to be written and checked."
+
+plan.step.contact_kvk:
+  owner: B
+  en: "No treatment from the KAU Package of Practices can be given for this problem. Contact your Krishi Vigyan Kendra or Krishi Bhavan for advice."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Cultural step when no treatment row is usable (no rows, no dose, or every row excluded): docs/design/plan_generator.md section 6. No pop_ref: this step is a project rule, not a POP value. Malayalam: to be written and checked."
+
+plan.step.no_organic_option:
+  owner: B
+  en: "The KAU Package of Practices gives no organic treatment for this problem. Contact your Krishi Vigyan Kendra or Krishi Bhavan before choosing another treatment."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Cultural step when preference = organic and no row has organic = true for the disease (docs/design/plan_generator.md, D1, R6). Replaces plan.step.contact_kvk in that case. No pop_ref. Malayalam: to be written and checked."
+
+plan.step.spray_vector_no_water:
+  owner: B
+  en: "Day {day}: spray {product} - {qty} {unit} for your whole field. Mix as the product label says. This spray is against the green leafhopper that carries the virus. It does not act against the virus itself."
+  ml: ""
+  ml_status: empty
+  params:
+    day: int
+    product: product_name
+    qty: decimal(2)
+    unit: unit_key
+  voice_ok: true
+  notes: "Tungro only: vector control, not a cure (GAPS G30, an inference, EXPERT REVIEW REQUIRED). No water parameter: KAU-POP gives no verified water volume. Never translate product_name. Malayalam: to be written and checked."
+
+plan.step.check_harvest_date:
+  owner: B
+  en: "Check your harvest date before you spray. We could not work out for certain how many days are left until harvest. If harvest may be near, ask your Krishi Bhavan first."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Cultural step on Day 0 when days to harvest are unknown and a spray is planned, or when the crop is older than its variety's duration (KAU-POP Table 3, p.5-12). Day 13. No pop_ref: this step is a project rule, not a POP value. Malayalam: to be written and checked."
+
+plan.excluded.phi_too_long:
+  owner: B
+  en: "Left out: it needs {phi_days} days between spraying and harvest, and your harvest is in {days_to_harvest} days."
+  ml: ""
+  ml_status: empty
+  params:
+    phi_days: int
+    days_to_harvest: int
+  voice_ok: true
+  notes: "Contract v1.1. English drafted by A; B to confirm the wording. excluded[].reason"
+
+plan.excluded.not_at_this_stage:
+  owner: B
+  en: "Left out: it is not used at this stage of the crop."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Contract v1.1. English drafted by A; B to confirm the wording. excluded[].reason"
+
+plan.excluded.water_volume_missing:
+  owner: B
+  en: "Left out: there is no verified water volume, so the amount cannot be worked out."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Contract v1.1. English drafted by A; B to confirm the wording. excluded[].reason"
+
+plan.excluded.not_organic:
+  owner: B
+  en: "Left out: it is not listed as an organic treatment."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Contract v1.1. English drafted by A; B to confirm the wording. excluded[].reason"
+
+plan.water.no_verified_volume:
+  owner: B
+  en: "No verified water volume is available. Mix as the product label says."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Contract v1.1. English drafted by A; B to confirm the wording. steps[].water_note, shown when water_l is null"

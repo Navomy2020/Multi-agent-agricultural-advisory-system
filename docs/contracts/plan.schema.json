@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://krishimitra.local/contracts/plan.schema.json",
-  "title": "Krishimitra treatment plan (DRAFT for Day 0 contracts meeting, Member B)",
+  "title": "Krishimitra treatment plan v1.1",
   "description": "Structure of the plan JSON produced by the treatment generator (B6). Only message keys, never sentences. This schema checks STRUCTURE only. Business rules (quantity = rate_per_ha x area_ha, stage/PHI filtering, organic/chemical preference, ids existing in the database, keys existing in the message keys file) are enforced by the generator and by check_samples.py, not by this schema.",
   "type": "object",
   "additionalProperties": false,
@@ -15,11 +15,12 @@
     "preventive",
     "next_check_date",
     "disclaimer",
-    "kcc_number"
+    "kcc_number",
+    "harvest"
   ],
   "properties": {
     "plan_schema_version": {
-      "const": "1"
+      "const": "1.1"
     },
     "case_id": {
       "type": "string",
@@ -54,9 +55,39 @@
           "minimum": 0
         },
         "days_to_harvest": {
-          "description": "Days until expected harvest. null if unknown. PROPOSED nullable, to be confirmed with Member C.",
+          "description": "Days until expected harvest. null if unknown. Always equal to harvest.days_to_harvest.",
           "type": ["integer", "null"],
           "minimum": 0
+        }
+      }
+    },
+    "harvest": {
+      "description": "Where the harvest date used for the pre-harvest interval rule came from. When source is \"unknown\", the plan MUST contain a step whose text.key is plan.step.check_harvest_date (the schema does not enforce this; the generator and its tests do).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "days_to_harvest", "source", "pop_ref"],
+      "properties": {
+        "date": {
+          "description": "Expected harvest date (YYYY-MM-DD). null if unknown.",
+          "type": ["string", "null"],
+          "format": "date",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+        },
+        "days_to_harvest": {
+          "description": "Days from Day 0 to harvest. null if unknown.",
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "source": {
+          "description": "farmer: the farmer's answer to POST /health/plan. variety_duration: computed from the variety's duration (also when the crop is already older than it; the plan then has the check_harvest_date step too). unknown: neither.",
+          "enum": ["farmer", "variety_duration", "unknown"]
+        },
+        "pop_ref": {
+          "description": "Page of the variety duration table. null unless source is variety_duration.",
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/pop_ref" }
+          ]
         }
       }
     },
@@ -68,6 +99,11 @@
       "minItems": 1,
       "items": { "$ref": "#/$defs/step" }
     },
+    "excluded": {
+      "description": "Treatments of this disease that were left out, so the app can say why. Optional; may be empty.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/excluded" }
+    },
     "preventive": {
       "type": "array",
       "items": { "$ref": "#/$defs/message" }
@@ -78,7 +114,10 @@
       "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
     },
     "disclaimer": {
-      "$ref": "#/$defs/message"
+      "description": "Every entry is shown, in order: the draft notice, then chemical safety when a chemical is sprayed.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/message" }
     },
     "kcc_number": {
       "const": "1800-180-1551"
@@ -103,15 +142,56 @@
         }
       }
     },
+    "pop_ref": {
+      "description": "Citation in the form '<source_id> p.<page>' or a page range.",
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9-]* p\\.[0-9]+(-[0-9]+)?$"
+    },
+    "excluded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["treatment_id", "product", "reason", "pop_ref"],
+      "properties": {
+        "treatment_id": {
+          "type": "string",
+          "pattern": "^tr_[a-z0-9_]+_[0-9]{2}$"
+        },
+        "product": {
+          "description": "Product name exactly as in treatments.csv. Never translated.",
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "allOf": [{ "$ref": "#/$defs/message" }],
+          "properties": {
+            "key": {
+              "enum": [
+                "plan.excluded.phi_too_long",
+                "plan.excluded.not_at_this_stage",
+                "plan.excluded.water_volume_missing",
+                "plan.excluded.not_organic"
+              ]
+            }
+          }
+        },
+        "pop_ref": { "$ref": "#/$defs/pop_ref" }
+      }
+    },
     "step": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["day_offset", "action", "text"],
+      "required": ["day_offset", "date", "action", "text"],
       "properties": {
         "day_offset": {
           "description": "Days from plan start (Day 0).",
           "type": "integer",
           "minimum": 0
+        },
+        "date": {
+          "description": "Calendar date of the step (YYYY-MM-DD): Day 0 + day_offset.",
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
         },
         "action": {
           "enum": ["spray", "cultural", "check"]
@@ -134,9 +214,13 @@
           "enum": ["unit.ml", "unit.g", "unit.kg", "unit.litre"]
         },
         "water_l": {
-          "description": "Water volume in litres. null when KAU-POP gives no verified volume (see GAPS.md). Member D's plan.step.spray key requires water_l, so a variant key without water is an OPEN question for Member D.",
+          "description": "Water volume in litres. Required on a spray step. null when no verified volume can be given (see GAPS.md); the step then MUST have water_note.",
           "type": ["number", "null"],
           "exclusiveMinimum": 0
+        },
+        "water_note": {
+          "description": "Why there is no water volume. Present exactly when water_l is null.",
+          "$ref": "#/$defs/message"
         },
         "phi_warning": {
           "description": "null when POP gives no pre-harvest interval for the product (see GAPS.md G7).",
@@ -145,11 +229,7 @@
             { "$ref": "#/$defs/message" }
           ]
         },
-        "pop_ref": {
-          "description": "Citation in the form '<source_id> p.<page>' or a page range.",
-          "type": "string",
-          "pattern": "^[A-Z0-9][A-Z0-9-]* p\\.[0-9]+(-[0-9]+)?$"
-        },
+        "pop_ref": { "$ref": "#/$defs/pop_ref" },
         "text": {
           "$ref": "#/$defs/message"
         }
@@ -161,7 +241,7 @@
             "required": ["action"]
           },
           "then": {
-            "required": ["treatment_id", "product", "quantity", "unit", "pop_ref"]
+            "required": ["treatment_id", "product", "quantity", "unit", "water_l", "pop_ref"]
           },
           "else": {
             "properties": {
@@ -173,6 +253,14 @@
               "phi_warning": false
             }
           }
+        },
+        {
+          "if": {
+            "properties": { "water_l": { "type": "null" } },
+            "required": ["water_l"]
+          },
+          "then": { "required": ["water_note"] },
+          "else": { "not": { "required": ["water_note"] } }
         }
       ]
     }
