@@ -1,10 +1,11 @@
 """B6: builds the treatment plan JSON.  Design: docs/design/plan_generator.md.
 
 A pure function: no clock, no database, no randomness.  Every number in a plan comes
-from treatments.csv or from arithmetic on it; a missing value stays missing.
+from treatments.csv or water_by_crop_age.csv, or from arithmetic on them; a missing value stays missing.
 
-``disclaimer`` is a LIST (D7/S3, accepted 2026-12-28).  docs/contracts/plan.schema.json
-still has one object there, so do not connect this to the backend before that change merges.
+The plan is written in contract v1.1 (docs/contracts/plan.schema.json).
+OPEN, for A: spray steps have no ``phi_days`` field, because the schema does not allow one yet.
+Until then the number is only in ``phi_warning.params``.
 """
 
 from __future__ import annotations
@@ -28,11 +29,13 @@ from engine.context import (
 )
 
 KNOWLEDGE_DIR = Path(__file__).resolve().parents[1]
+PLAN_SCHEMA_VERSION = "1.1"
 KCC_NUMBER = "1800-180-1551"
 PREFERENCES = ("organic", "chemical", "any")
 RECHECK_DAY = 7  # always: the follow-up accepts only day 7 or 14 (ENGINE.md section 10)
 MAX_FARMER_DAYS = 200  # a larger answer is treated as unknown (Member B, 2026-12-28)
 LAST_REPEAT_DAY = 14
+AGE_WATER_DISEASES = {"dead_heart", "tungro"}  # their chemical sprays are insecticides (KAU-POP Table 10)
 VECTOR_CONTROL = {"tungro"}  # the spray is against the insect that carries the virus (GAPS G30)
 
 Row = Mapping[str, Any]
@@ -53,9 +56,9 @@ class Excluded:
 @dataclass(frozen=True)
 class PlanResult:
     plan: dict[str, Any]
-    # For logs and tests.  plan.schema.json has no field for these, so they are not in the plan JSON.
+    # For logs and tests.  plan["excluded"] has only the reasons the contract has a key for; this has all.
     excluded: list[Excluded]
-    step_dates: list[str]  # ISO date of each entry of plan["steps"], in the same order
+    step_dates: list[str]  # the date of each entry of plan["steps"], in the same order
     harvest_source: str  # "farmer", "variety", "overdue" (variety, but past its duration) or "unknown"
 
 
@@ -87,14 +90,34 @@ def round_friendly(value: Decimal) -> Decimal:
     return value.quantize(Decimal(1).scaleb(value.adjusted() - 1), rounding=ROUND_HALF_UP)
 
 
-def dose(row: Row, area_ha: Decimal) -> tuple[Decimal, Decimal | None]:
+def _water_by_age(row: Row) -> bool:
+    """An insecticide spray without its own volume: its water depends on the crop age."""
+    insecticide = row["disease_id"] in AGE_WATER_DISEASES and row["type"] == "chemical"
+    return insecticide and row["application"] == "spray" and _number(row, "water_l_per_ha") is None
+
+
+def water_per_ha(row: Row, das: int | None, water_ages: Sequence[Row]) -> Decimal | None:
+    """Litres per ha: the row's own volume, or for an insecticide spray the volume for the crop age.
+
+    KAU-POP p.32 note 4, high volume equipment.  The age ranges are our reading of three printed
+    points (GAPS G64).  None if the age is unknown or no range has it.
+    """
+    if das is None or not _water_by_age(row):
+        return _number(row, "water_l_per_ha")
+    for ages in water_ages:
+        last = _number(ages, "das_to")  # empty = no upper limit
+        if int(ages["das_from"]) <= das and (last is None or das <= last):
+            return _number(ages, "water_l_per_ha")
+    return None
+
+
+def dose(row: Row, area_ha: Decimal, water_l_per_ha: Decimal | None) -> tuple[Decimal, Decimal | None]:
     """(quantity, water in litres or None) for the whole field.
 
     Per litre: the water is rounded first, so the strength of the mix stays exact.
     """
     per_ha, per_l = _number(row, "rate_per_ha"), _number(row, "rate_per_l")
-    water_per_ha = _number(row, "water_l_per_ha")
-    water = None if water_per_ha is None else round_friendly(water_per_ha * area_ha)
+    water = None if water_l_per_ha is None else round_friendly(water_l_per_ha * area_ha)
     if per_ha is not None:
         return round_friendly(per_ha * area_ha), water
     if per_l is None or water is None:
@@ -107,8 +130,8 @@ def _plain(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
-def crop_duration(variety: str | None, durations: Sequence[Row]) -> int | None:
-    """Days from KAU-POP Table 3 (p.5-12), or None for a variety that is not in it.
+def duration_row(variety: str | None, durations: Sequence[Row]) -> Row | None:
+    """The variety's row of KAU-POP Table 3 (p.5-12), or None for a variety that is not in it.
 
     POP prints a range.  The LOWEST printed number is used, so harvest is assumed early and
     the PHI rule is stricter.  A variety with several ranges also uses the lowest of all:
@@ -119,27 +142,41 @@ def crop_duration(variety: str | None, durations: Sequence[Row]) -> int | None:
     for row in durations:
         name, code = _plain(row["variety"]), _plain(row["code"])
         if wanted and wanted in {name, code, name + code}:
-            return int(row["duration_min_days"])
+            return row
     return None
 
 
 def harvest_days(
     farmer_days: int | None, stage_das: int | None, variety: str | None, durations: Sequence[Row]
-) -> tuple[int | None, str]:
-    """(days to harvest or None, source).  The farmer's answer always wins over the table."""
+) -> tuple[int | None, str, str | None]:
+    """(days to harvest or None, source, page of the duration table or None).
+
+    The farmer's answer always wins over the table.
+    """
     if farmer_days is not None:
-        return (farmer_days, "farmer") if 0 <= farmer_days <= MAX_FARMER_DAYS else (None, "unknown")
-    duration = crop_duration(variety, durations)
-    if duration is None or stage_das is None:
-        return None, "unknown"
-    left = duration - stage_das
-    return (left, "variety") if left >= 0 else (0, "overdue")
+        known = 0 <= farmer_days <= MAX_FARMER_DAYS
+        return (farmer_days, "farmer", None) if known else (None, "unknown", None)
+    row = duration_row(variety, durations)
+    if row is None or stage_das is None:
+        return None, "unknown", None
+    left = int(row["duration_min_days"]) - stage_das
+    return (left, "variety", row["pop_ref"]) if left >= 0 else (0, "overdue", row["pop_ref"])
+
+
+def _harvest(today: date, days: int | None, source: str, pop_ref: str | None) -> dict[str, Any]:
+    """The plan's ``harvest``.  A crop past its duration has 0 days left, so its date is Day 0."""
+    return {
+        "date": None if days is None else (today + timedelta(days=days)).isoformat(),
+        "days_to_harvest": days,
+        "source": "variety_duration" if source in ("variety", "overdue") else source,
+        "pop_ref": pop_ref,
+    }
 
 
 # ---- selection ----
 def _reason(
     row: Row, *, stage_das: int | None, stage: str | None, days_to_harvest: int | None,
-    preference: str, require_review: bool,
+    preference: str, require_review: bool, water_ages: Sequence[Row],
 ) -> str | None:
     """The first rule (R2 to R7) that removes this row, or None to keep it."""
     per_ha, per_l = _number(row, "rate_per_ha"), _number(row, "rate_per_l")
@@ -162,7 +199,7 @@ def _reason(
         return "preference"
     if soil:  # the only step texts say "spray"
         return "no_soil_text"
-    if per_ha is None and _number(row, "water_l_per_ha") is None:
+    if per_ha is None and water_per_ha(row, stage_das, water_ages) is None:
         return "volume_missing"
     return None
 
@@ -185,24 +222,59 @@ def select_treatment(rows: Sequence[Row], **conditions: Any) -> tuple[Row | None
     return (kept[0] if kept else None), excluded
 
 
-# ---- steps ----
 def _message(key: str, **params: Any) -> dict[str, Any]:
     return {"key": key, "params": params}
 
 
-def _spray_step(row: Row, day: int, area_ha: Decimal) -> dict[str, Any]:
-    quantity, water = dose(row, area_ha)
+def _excluded_entries(
+    excluded: Sequence[Excluded], rows: Sequence[Row], preference: str
+) -> list[dict[str, Any]]:
+    """The plan's ``excluded``: only the reasons that the contract has a key for.
+
+    No key: no_dose, not_reviewed, no_soil_text, mixed_family, not_chosen, and "preference"
+    when the farmer wants chemical (then the row is out because it is biological).
+    """
+    keys = {
+        "phi": "plan.excluded.phi_too_long",
+        "stage": "plan.excluded.not_at_this_stage",
+        "volume_missing": "plan.excluded.water_volume_missing",
+    }
+    if preference == "organic":
+        keys["preference"] = "plan.excluded.not_organic"
+    by_id = {r["id"]: r for r in rows}
+    entries = []
+    for e in excluded:
+        if e.reason not in keys:
+            continue
+        params = {"phi_days": e.phi_days, "days_to_harvest": e.days_to_harvest} if e.reason == "phi" else {}
+        entries.append({
+            "treatment_id": e.treatment_id,
+            "product": by_id[e.treatment_id]["product"],
+            "reason": _message(keys[e.reason], **params),
+            "pop_ref": by_id[e.treatment_id]["pop_ref"],
+        })
+    return entries
+
+
+# ---- steps ----
+def _spray_step(
+    row: Row, day: int, area_ha: Decimal, stage_das: int | None, water_ages: Sequence[Row]
+) -> dict[str, Any]:
+    das = None if stage_das is None else stage_das + day  # the crop age on the day of this spray
+    quantity, water = dose(row, area_ha, water_per_ha(row, das, water_ages))
     phi = _number(row, "phi_days")
     product, unit = row["product"], f"unit.{row['rate_unit']}"
     params: dict[str, Any] = {"day": day, "product": product, "qty": _json_number(quantity), "unit": unit}
-    if row["disease_id"] in VECTOR_CONTROL:
-        key = "plan.step.spray_vector_no_water"
-    elif water is None:
-        key = "plan.step.spray_no_water"
+    vector = row["disease_id"] in VECTOR_CONTROL
+    if water is None:
+        key = "plan.step.spray_vector_no_water" if vector else "plan.step.spray_no_water"
     else:
-        key = "plan.step.spray"
         params["water_l"] = _json_number(water)
-    return {
+        if vector:
+            key = "plan.step.spray_vector"
+        else:  # the volumes by crop age are for high volume equipment, and the text says so
+            key = "plan.step.spray_high_volume" if _water_by_age(row) else "plan.step.spray"
+    step = {
         "day_offset": day,
         "action": "spray",
         "treatment_id": row["id"],
@@ -214,6 +286,9 @@ def _spray_step(row: Row, day: int, area_ha: Decimal) -> dict[str, Any]:
         "pop_ref": row["pop_ref"],
         "text": _message(key, **params),
     }
+    if water is None:
+        step["water_note"] = _message("plan.water.no_verified_volume")
+    return step
 
 
 def _repeat_day(row: Row, days_to_harvest: int | None) -> int | None:
@@ -266,12 +341,15 @@ def generate_plan(
     stages_cfg: Mapping[str, Any] | None = None,
     require_review: bool = False,
     durations: Sequence[Row] | None = None,
+    water_ages: Sequence[Row] | None = None,
 ) -> PlanResult:
     """The plan for one confirmed case, starting today (Day 0).
 
     ``days_to_harvest`` is the farmer's answer.  If it is None, it is computed from the variety
     (``durations``, by default variety_durations.csv).  If it stays unknown, a treatment is kept
-    and a step tells the farmer to check the harvest date before spraying.
+    and a step tells the farmer to check the harvest date (the contract wants it in every such plan).
+
+    ``water_ages`` is water_by_crop_age.csv by default.
 
     Raises NoPlanForNormal, ValueError for a bad input, and the engine's own errors for a
     sowing date in the future or more than ``max_das`` days ago.
@@ -297,23 +375,29 @@ def generate_plan(
 
     if durations is None:
         durations = load_rows("variety_durations")
-    days_to_harvest, harvest_source = harvest_days(days_to_harvest, stage_das, variety, durations)
+    if water_ages is None:
+        water_ages = load_rows("water_by_crop_age")
+    days_to_harvest, harvest_source, harvest_ref = harvest_days(
+        days_to_harvest, stage_das, variety, durations
+    )
 
     rows = [r for r in treatments if r["disease_id"] == disease_id]
     chosen, excluded = select_treatment(
         rows, stage_das=stage_das, stage=stage, days_to_harvest=days_to_harvest,
-        preference=preference, require_review=require_review,
+        preference=preference, require_review=require_review, water_ages=water_ages,
     )
 
     steps: list[dict[str, Any]] = []
-    if harvest_source == "overdue" or (harvest_source == "unknown" and chosen is not None):
+    if harvest_source in ("overdue", "unknown"):
         steps.append({"day_offset": 0, "action": "cultural", "text": _message("plan.step.check_harvest_date")})
     if chosen is not None:
         repeats = {
             _repeat_day(chosen, days_to_harvest),
             _stage_repeat_day(chosen, stage_das, group, cfg, days_to_harvest),
         }
-        steps += [_spray_step(chosen, day, area_ha) for day in sorted({0} | (repeats - {None}))]
+        steps += [
+            _spray_step(chosen, day, area_ha, stage_das, water_ages) for day in sorted({0} | (repeats - {None}))
+        ]
     else:
         no_organic = preference == "organic" and not any(_is_organic(r) for r in rows)
         key = "plan.step.no_organic_option" if no_organic else "plan.step.contact_kvk"
@@ -329,13 +413,15 @@ def generate_plan(
         check["pop_ref"] = disease["pop_ref"]
     steps.append(check)
     steps.sort(key=lambda s: s["day_offset"])
+    for step in steps:
+        step["date"] = (today + timedelta(days=step["day_offset"])).isoformat()
 
     disclaimer = [_message("disclaimer.draft_pop_2016")]
     if chosen is not None and chosen["type"] == "chemical":
         disclaimer.append(_message("disclaimer.chemical_safety"))
 
     plan = {
-        "plan_schema_version": "1",
+        "plan_schema_version": PLAN_SCHEMA_VERSION,
         "case_id": case_id,
         "disease_id": disease_id,
         "field": {
@@ -343,8 +429,10 @@ def generate_plan(
             "stage_das": stage_das,
             "days_to_harvest": days_to_harvest,
         },
+        "harvest": _harvest(today, days_to_harvest, harvest_source, harvest_ref),
         "preference": preference,
         "steps": steps,
+        "excluded": _excluded_entries(excluded, rows, preference),
         "preventive": [
             _message(r["text_key"])
             for r in sorted(preventive, key=lambda r: r["id"])
@@ -354,5 +442,4 @@ def generate_plan(
         "disclaimer": disclaimer,
         "kcc_number": KCC_NUMBER,
     }
-    step_dates = [(today + timedelta(days=s["day_offset"])).isoformat() for s in steps]
-    return PlanResult(plan, excluded, step_dates, harvest_source)
+    return PlanResult(plan, excluded, [s["date"] for s in steps], harvest_source)

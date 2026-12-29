@@ -12,14 +12,11 @@ Rules of this file:
   dose the WATER is rounded first and the quantity is computed from the rounded water.
 * If a scenario fails: check the POP page first.  Do not change the expected value to make it pass.
 
-THE RAW GENERATOR PLAN IS NOT VALID v1.1 YET.  docs/contracts/plan.schema.json is v1.1 (it needs `harvest`,
-a `date` on every step and a `water_note`), but the generator still writes version "1".  So each plan goes
-through A's converter, upgrade_plan() in backend/app/plans/compat.py, and the result is validated against the
-schema exactly as it is in the repo (no patch).  All numbers are checked on the RAW plan.
+Every plan is validated as the generator writes it, against docs/contracts/plan.schema.json exactly as it is in
+the repo: no patch and no converter.
 """
 
 import csv
-import importlib.util
 import json
 import sys
 from datetime import date
@@ -61,11 +58,13 @@ ONLY_ROWS = {"5b": {"tr_dead_heart_06", "tr_dead_heart_07"}}
 
 CHECK_HARVEST, CONTACT_KVK = "plan.step.check_harvest_date", "plan.step.contact_kvk"
 SPRAY, SPRAY_NO_WATER = "plan.step.spray", "plan.step.spray_no_water"
-SPRAY_VECTOR, RECHECK = "plan.step.spray_vector_no_water", "plan.recheck.notice"
+SPRAY_HIGH_VOLUME = "plan.step.spray_high_volume"  # dead heart, water by crop age
+SPRAY_VECTOR, RECHECK = "plan.step.spray_vector", "plan.recheck.notice"
 DRAFT, SAFETY = "disclaimer.draft_pop_2016", "disclaimer.chemical_safety"
 
-# "Why empty" for water_l None: the CSV has no water volume for the row.  POP p.32 note 4 gives general insecticide
-# volumes by crop age (200, 300, 500 l/ha), p.34 note 7 general fungicide volumes; neither is per product (GAPS B10).
+# Insecticide water (5a, 5b, 7): p.32 note 4, 200, 300 and 500 l/ha at 30, 45 and 60 days after sowing, high volume
+# equipment.  POP prints only these points; the ranges 30-44, 45-59 and 60 or older are our reading (GAPS G64).
+# "Why empty" for water_l None (3, 10): no volume is entered for the fungicide rows (p.34 note 7 is general, GAPS B10).
 BLAST_1_AND_2_OUT = {
     # chemical products, the farmer wants organic
     "tr_blast_01": "preference", "tr_blast_05": "preference", "tr_blast_06": "preference",
@@ -156,6 +155,7 @@ EXPECTED = {
     },
     # 5a. Whole CSV.  Cartap hydrochloride 50 SP, 1 kg per ha: p.31, Table 10 row 4.
     #    Quantity 1 kg/ha x 0.8 ha = 0.8 kg
+    #    Water    day 110: 500 l/ha x 0.8 ha = 400 l   (p.32 note 4)
     #    Age      22 Aug -> 31 Aug = 9, Sep 30, Oct 31, Nov 30, -> 10 Dec = 10: 9 + 30 + 31 + 30 + 10 = 110
     #    Harvest  Uma 115, p.9: 115 - 110 = 5 days
     #    PHI      p.32 note 6: quinalphos 7, malathion 3 days.  7 > 5: out.  3 <= 5: may stay.
@@ -164,7 +164,7 @@ EXPECTED = {
     #    "No PHI printed" does not mean "safe".  Ask an expert.
     "5a": {
         "spray": {"treatment_id": "tr_dead_heart_02", "product": "Cartap hydrochloride 50 SP", "quantity": 0.8,
-                  "unit": "unit.kg", "water_l": None, "phi_days": None, "pop_ref": "KAU-POP p.31"},
+                  "unit": "unit.kg", "water_l": 400, "phi_days": None, "pop_ref": "KAU-POP p.31"},
         "excluded": {
             "tr_dead_heart_07": ("phi", 7, 5),  # Quinalphos: phi_days 7 > 5 days to harvest
             "tr_dead_heart_01": "stage", "tr_dead_heart_11": "stage",  # granules only up to booting: p.32 note 2
@@ -175,17 +175,17 @@ EXPECTED = {
             "tr_dead_heart_14": "preference", "tr_dead_heart_15": "preference", "tr_dead_heart_16": "preference",
         },
         "harvest": (5, "variety"),
-        "steps": [("2026-12-10", SPRAY_NO_WATER), ("2026-12-17", RECHECK)],
+        "steps": [("2026-12-10", SPRAY_HIGH_VOLUME), ("2026-12-17", RECHECK)],
         "preventive": DEAD_HEART_PREVENTIVE, "disclaimer": [DRAFT, SAFETY],
     },
     # 5b. CONSTRUCTED ROW SET (rows 06 and 07 only).  Malathion 50 EC/AF, 1000 ml per ha: p.31, Table 10 row 12.
-    #    Quantity 1000 ml/ha x 0.8 ha = 800 ml.  Dates, harvest and PHI as in 5a.
+    #    Quantity 1000 ml/ha x 0.8 ha = 800 ml.  Water 500 l/ha x 0.8 ha = 400 l.  Dates, harvest and PHI as in 5a.
     "5b": {
         "spray": {"treatment_id": "tr_dead_heart_06", "product": "Malathion 50 EC/AF", "quantity": 800,
-                  "unit": "unit.ml", "water_l": None, "phi_days": 3, "pop_ref": "KAU-POP p.31-32"},
+                  "unit": "unit.ml", "water_l": 400, "phi_days": 3, "pop_ref": "KAU-POP p.31-32"},
         "excluded": {"tr_dead_heart_07": ("phi", 7, 5)},
         "harvest": (5, "variety"),
-        "steps": [("2026-12-10", SPRAY_NO_WATER), ("2026-12-17", RECHECK)],
+        "steps": [("2026-12-10", SPRAY_HIGH_VOLUME), ("2026-12-17", RECHECK)],
         "preventive": DEAD_HEART_PREVENTIVE, "disclaimer": [DRAFT, SAFETY],
     },
     # 6. PREVENTIVE ONLY: treatments.csv has no hispa row (p.30 describes the symptoms and gives no management).
@@ -198,10 +198,11 @@ EXPECTED = {
     # 7. Quinalphos 25 EC/AF, 1000 ml per ha: p.31, Table 10 row 14 ("rice jassids"); named against leaf hoppers
     #    "if needed": p.30.  Against the insect, not the virus (GAPS G30).
     #    Quantity 1000 ml/ha x 0.75 ha = 750 ml
+    #    Water    day 40: 200 l/ha x 0.75 ha = 150 l   (p.32 note 4)
     #    PHI      7 days, p.32 note 6.  7 <= 60: it stays, with the warning
     "7": {
         "spray": {"treatment_id": "tr_tungro_01", "product": "Quinalphos 25 EC/AF", "quantity": 750,
-                  "unit": "unit.ml", "water_l": None, "phi_days": 7, "pop_ref": "KAU-POP p.31-32"},
+                  "unit": "unit.ml", "water_l": 150, "phi_days": 7, "pop_ref": "KAU-POP p.31-32"},
         "excluded": {"tr_tungro_02": "no_dose"},  # Imidacloprid: the p.31 dose is for brown plant hopper only
         "harvest": (60, "farmer"),
         "steps": [("2026-12-15", SPRAY_VECTOR), ("2026-12-22", RECHECK)],
@@ -234,6 +235,26 @@ EXPECTED = {
     },
 }
 
+# Contract v1.1, by hand.  harvest = (date, days, source, page).  The rows are those in plan["excluded"].
+FARMER_60 = ("2027-02-13", 60, "farmer", None)  # 15 Dec + 60: 16 to 31 Dec, 31 Jan, 13 more
+NOT_ORGANIC = {f"tr_blast_{n}": "plan.excluded.not_organic" for n in ("01", "05", "06", "07", "09")}
+PHI_7 = {"tr_dead_heart_07": "plan.excluded.phi_too_long"}  # p.32 note 6
+UMA_5 = ("2026-12-15", 5, "variety_duration", "KAU-POP p.9")  # 10 Dec + 5
+V1_1 = {
+    # 10 Dec + 75: 21 to 31 Dec, 31 Jan, 23 more
+    "1": (("2027-02-23", 75, "variety_duration", "KAU-POP p.9"), NOT_ORGANIC),
+    # 29 Dec + 75: 2 to 31 Dec, 31 Jan, 28 Feb, 14 more
+    "2": (("2027-03-14", 75, "variety_duration", "KAU-POP p.9"), NOT_ORGANIC),
+    "3": (("2027-03-29", 60, "farmer", None), {}),  # 28 Jan + 60: 3 to 31 Jan, 28 Feb, 29 more
+    "4a": (FARMER_60, {"tr_bacterial_leaf_blight_01": "plan.excluded.not_organic"}),
+    "4b": (FARMER_60, {}),  # out because they are biological: the contract has no key for that
+    "5a": (UMA_5, {**PHI_7, "tr_dead_heart_01": "plan.excluded.not_at_this_stage",  # p.32 note 2
+                   "tr_dead_heart_11": "plan.excluded.not_at_this_stage"}),
+    "5b": (UMA_5, PHI_7),
+    "6": (FARMER_60, {}), "7": (FARMER_60, {}), "8": (FARMER_60, {}),
+    "10": ((None, None, "unknown", None), {}),
+}
+
 
 # ---- running a scenario -------------------------------------------------------
 def read_csv(name):
@@ -255,11 +276,6 @@ def run(sid):
     )
 
 
-# A's converter, loaded from its file: it uses only the standard library, so no backend package is needed, and
-# the name "app" cannot clash with another folder.
-_spec = importlib.util.spec_from_file_location("plan_compat", ROOT / "backend" / "app" / "plans" / "compat.py")
-_compat = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_compat)
 SCHEMA = json.loads((ROOT / "docs" / "contracts" / "plan.schema.json").read_text(encoding="utf-8"))
 VALIDATOR = Draft202012Validator(SCHEMA, format_checker=Draft202012Validator.FORMAT_CHECKER)
 
@@ -322,19 +338,18 @@ def test_preventive_and_disclaimer(sid):
 
 
 @pytest.mark.parametrize("sid", EXPECTED)
-def test_converted_plan_is_valid_v1_1(sid):
-    """The RAW plan is not valid v1.1 yet (see the top of the file), so A's converter runs first.
-
-    `harvest.source` is not checked: the converter writes "farmer" for every known date, also when it came
-    from the variety.  test_steps_and_dates checks the generator's own harvest_source.
-    """
-    raw = run(sid).plan
-    plan = _compat.upgrade_plan(raw, SCENARIOS[sid][COLUMNS.index("today")])
+def test_plan_is_valid_v1_1(sid):
+    plan = run(sid).plan
     assert plan["plan_schema_version"] == "1.1"
     assert [e.message for e in VALIDATOR.iter_errors(plan)] == []
     assert [(s["date"], s["text"]["key"]) for s in plan["steps"]] == EXPECTED[sid]["steps"]
-    for before, after in zip(raw["steps"], plan["steps"], strict=True):  # no number changes on the way
-        assert {k: after[k] for k in before} == before
+
+    harvest, excluded = V1_1[sid]
+    assert tuple(plan["harvest"][k] for k in ("date", "days_to_harvest", "source", "pop_ref")) == harvest
+    assert {e["treatment_id"]: e["reason"]["key"] for e in plan["excluded"]} == excluded
+    for e in plan["excluded"]:
+        phi = e["reason"]["key"] == "plan.excluded.phi_too_long"
+        assert e["reason"]["params"] == ({"phi_days": 7, "days_to_harvest": 5} if phi else {})
 
 
 def test_normal_has_no_plan():

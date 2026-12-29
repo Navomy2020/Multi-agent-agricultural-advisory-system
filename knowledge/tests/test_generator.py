@@ -39,9 +39,6 @@ SICK = [d["id"] for d in DISEASES if d["id"] != "normal"]
 DRAFT, SAFETY = "disclaimer.draft_pop_2016", "disclaimer.chemical_safety"
 
 SCHEMA = json.loads((CONTRACTS / "plan.schema.json").read_text(encoding="utf-8"))
-# D7/S3: "disclaimer as an array" is accepted as a written diff, but A's contract PR is not merged
-# (checked on main 3f72247). Applied here in memory only; delete this line when the PR is merged.
-SCHEMA["properties"]["disclaimer"] = {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/message"}}
 VALIDATOR = Draft202012Validator(SCHEMA, format_checker=Draft202012Validator.FORMAT_CHECKER)
 KEYS = {
     k: v
@@ -85,17 +82,17 @@ def notices(result):
 QUINALPHOS = "tr_dead_heart_07"
 
 
-@pytest.mark.parametrize(("area", "harvest", "quantity"), [
-    ("1.5", 70, 1500), ("0.375", 70, 380), ("1.5", 7, 1500), ("1.5", None, 1500),
+@pytest.mark.parametrize(("area", "harvest", "quantity", "water"), [  # day 45: 300 l/ha, KAU-POP p.32 note 4
+    ("1.5", 70, 1500, 450), ("0.375", 70, 380, 110), ("1.5", 7, 1500, 450), ("1.5", None, 1500, 450),
 ], ids=["T1a", "T1b", "T1c", "T1e"])
-def test_t1_per_hectare_dose_and_phi_warning(area, harvest, quantity):
+def test_t1_per_hectare_dose_and_phi_warning(area, harvest, quantity, water):
     result = make([row(QUINALPHOS)], area_ha=Decimal(area), days_to_harvest=harvest)
     [step] = sprays(result)
-    assert (step["quantity"], step["unit"], step["water_l"]) == (quantity, "unit.ml", None)
+    assert (step["quantity"], step["unit"], step["water_l"]) == (quantity, "unit.ml", water)
     assert step["phi_warning"] == {
         "key": "plan.phi.warning", "params": {"phi_days": 7, "product": "Quinalphos 25 EC/AF"}}
-    assert step["text"] == {"key": "plan.step.spray_no_water", "params": {
-        "day": 0, "product": "Quinalphos 25 EC/AF", "qty": quantity, "unit": "unit.ml"}}
+    assert step["text"] == {"key": "plan.step.spray_high_volume", "params": {
+        "day": 0, "product": "Quinalphos 25 EC/AF", "qty": quantity, "unit": "unit.ml", "water_l": water}}
 
 
 @pytest.mark.parametrize(("over", "reason", "key"), [
@@ -251,6 +248,8 @@ def test_every_plan_is_valid(disease, preference, harvest):
     # every message key is declared, with exactly the params it declares
     messages = [s["text"] for s in plan["steps"]] + plan["preventive"] + plan["disclaimer"]
     messages += [s["phi_warning"] for s in sprays(result) if s["phi_warning"]]
+    messages += [s["water_note"] for s in sprays(result) if s["water_l"] is None]
+    messages += [e["reason"] for e in plan["excluded"]]
     for m in messages:
         assert m["key"] in KEYS, m["key"]
         assert set(m["params"]) == set(KEYS[m["key"]]["params"]), m["key"]
@@ -266,8 +265,8 @@ def test_diseases_without_a_usable_row(disease):
 
 def test_tungro_text_says_the_spray_is_against_the_insect():
     result = make(disease="tungro")
-    assert first_key(result) == "plan.step.spray_vector_no_water"
-    entry = KEYS["plan.step.spray_vector_no_water"]
+    assert first_key(result) == "plan.step.spray_vector"
+    entry = KEYS["plan.step.spray_vector"]
     assert "against the green leafhopper that carries the virus" in entry["en"]
     assert "does not act against the virus" in entry["en"]
     assert set(re.findall(r"\{(\w+)\}", entry["en"])) == set(entry["params"])
@@ -354,7 +353,7 @@ def test_phi_drops_a_treatment_near_the_computed_harvest():
 
 def test_unknown_variety_keeps_the_treatment_and_warns_first():
     result = make([row(QUINALPHOS)], variety="Not a variety", days_to_harvest=None)
-    assert keys(result) == [CHECK_HARVEST, "plan.step.spray_no_water", "plan.recheck.notice"]
+    assert keys(result) == [CHECK_HARVEST, "plan.step.spray_high_volume", "plan.recheck.notice"]
     assert result.plan["field"]["days_to_harvest"] is None and not result.excluded and valid(result)
 
 
@@ -381,6 +380,98 @@ def test_blast_and_dead_heart_plans_from_the_whole_csv():
 def test_the_new_key_is_declared_in_english_only():
     entry = KEYS[CHECK_HARVEST]
     assert entry["en"] and entry["ml"] == "" and entry["params"] == {}
+
+
+# ---- contract v1.1: harvest and excluded --------------------------------------
+@pytest.mark.parametrize(("over", "harvest"), [
+    ({"days_to_harvest": 70}, ("2027-02-28", 70, "farmer", None)),
+    ({"variety": "Uma"}, ("2027-02-28", 70, "variety_duration", "KAU-POP p.9")),  # 115 - 45
+    ({"variety": "Uma", "sowing_date": TODAY - timedelta(days=130)},
+     ("2026-12-20", 0, "variety_duration", "KAU-POP p.9")),  # past its duration: 0 days left
+    ({}, (None, None, "unknown", None)),
+], ids=["farmer", "variety", "overdue", "unknown"])
+def test_harvest_says_where_the_date_came_from(over, harvest):
+    plan = make(disease="blast", **{"days_to_harvest": None, **over}).plan
+    assert plan["harvest"] == dict(zip(("date", "days_to_harvest", "source", "pop_ref"), harvest, strict=True))
+    assert plan["field"]["days_to_harvest"] == plan["harvest"]["days_to_harvest"]
+
+
+@pytest.mark.parametrize("disease", SICK)
+def test_unknown_harvest_always_has_the_check_step(disease):  # also without a spray: plan.schema.json, harvest
+    assert keys(make(disease=disease, days_to_harvest=None))[0] == CHECK_HARVEST
+
+
+@pytest.mark.parametrize(("fixture", "over", "key", "params"), [
+    (row(QUINALPHOS), {"days_to_harvest": 5}, "phi_too_long", {"phi_days": 7, "days_to_harvest": 5}),
+    (row("tr_blast_01", stage_min="46"), {}, "not_at_this_stage", {}),
+    (row("tr_dead_heart_14"), {}, "water_volume_missing", {}),
+    (row("tr_blast_01"), {"preference": "organic"}, "not_organic", {}),
+], ids=["phi", "stage", "volume", "organic"])
+def test_excluded_in_the_plan(fixture, over, key, params):
+    result = make([fixture], **over)
+    assert valid(result) and result.plan["excluded"] == [{
+        "treatment_id": fixture["id"], "product": fixture["product"],
+        "reason": {"key": f"plan.excluded.{key}", "params": params}, "pop_ref": fixture["pop_ref"]}]
+
+
+def test_reasons_without_a_contract_key_stay_out_of_the_plan():
+    result = make(disease="blast")  # no_dose, mixed_family, no_soil_text, not_chosen
+    assert result.excluded and result.plan["excluded"] == []
+    biological = make([row(AZADIRACHTIN)], preference="chemical")
+    assert biological.excluded and biological.plan["excluded"] == []
+
+
+def test_phi_days_is_not_on_a_step_yet():
+    """OPEN, for A: delete this test when plan.schema.json allows phi_days on a spray step."""
+    [step] = sprays(make([row(QUINALPHOS)]))
+    assert "phi_days" not in step and step["phi_warning"]["params"]["phi_days"] == 7
+
+
+# ---- water by crop age: KAU-POP p.32 note 4, the ranges are our reading (GAPS G64) -----
+def sown(das):
+    return {"sowing_date": None if das is None else TODAY - timedelta(days=das)}
+
+
+@pytest.mark.parametrize(("das", "water"), [  # 2 ha: 200 x 2, 300 x 2, 500 x 2
+    (None, None), (29, None), (30, 400), (44, 400), (45, 600), (59, 600), (60, 1000), (120, 1000),
+])
+@pytest.mark.parametrize(("treatment", "text", "no_water"), [
+    ("tr_dead_heart_06", "plan.step.spray_high_volume", "plan.step.spray_no_water"),
+    ("tr_tungro_01", "plan.step.spray_vector", "plan.step.spray_vector_no_water"),
+])
+def test_water_follows_the_crop_age(treatment, text, no_water, das, water):
+    result = make([row(treatment)], **sown(das))
+    [step] = sprays(result)
+    assert (step["quantity"], step["water_l"]) == (2000, water) and valid(result)
+    assert step["text"]["key"] == (text if water else no_water)
+    assert ("water_note" in step) == (water is None)
+    assert result.plan["excluded"] == []  # the quantity is known, so the product stays
+
+
+def test_only_insecticide_sprays_get_water_by_age():
+    for treatment in ("tr_blast_01", "tr_brown_spot_01", AZADIRACHTIN):  # two fungicides, one biological
+        assert sprays(make([row(treatment)], **sown(45)))[0]["water_l"] is None
+    assert reasons(make([row("tr_dead_heart_14")], **sown(45))) == {"tr_dead_heart_14": "volume_missing"}
+
+
+def test_per_litre_insecticide_rounds_the_water_first():
+    fixture = row("tr_dead_heart_06", rate_per_ha="", rate_per_l="2")  # FIXTURE: 2 ml per litre
+    [step] = sprays(make([fixture], area_ha=Decimal("0.375"), **sown(45)))
+    assert (step["water_l"], step["quantity"]) == (110, 220)  # 300 x 0.375 = 112.5 -> 110; 2 x 110
+    assert reasons(make([fixture], **sown(29))) == {"tr_dead_heart_06": "volume_missing"}
+
+
+def test_a_second_spray_uses_the_age_on_its_own_day():
+    fixture = row("tr_dead_heart_06", repeat_days="10")  # FIXTURE: day 40 and day 50
+    assert [s["water_l"] for s in sprays(make([fixture], **sown(40)))] == [400, 600]
+
+
+def test_the_water_table_says_the_ranges_are_our_reading():
+    table = load_rows("water_by_crop_age")
+    assert len(table) == 3
+    for r in table:
+        assert r["pop_ref"] == "KAU-POP p.32"
+        assert "High volume equipment" in r["note"] and "our reading" in r["note"]
 
 
 # ---- dates --------------------------------------------------------------------
