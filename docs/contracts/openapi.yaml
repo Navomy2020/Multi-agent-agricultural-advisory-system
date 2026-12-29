@@ -317,6 +317,8 @@ paths:
       responses:
         '200':
           description: The plan that was issued.
+          headers:
+            X-Plan-Source: { $ref: '#/components/headers/PlanSource' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Plan' }
@@ -405,6 +407,8 @@ paths:
       responses:
         '200':
           description: The plan.
+          headers:
+            X-Plan-Source: { $ref: '#/components/headers/PlanSource' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Plan' }
@@ -533,6 +537,13 @@ components:
       description: Case UUID.
       schema: { type: string, format: uuid }
       example: c0a8b7d6-5e4f-4321-9abc-def012345678
+  headers:
+    PlanSource:
+      description: |
+        Where the plan came from. Do not remove: the body has no field for it, and the app
+        shows "Sample plan" unless the value is `generator`.
+      required: true
+      schema: { type: string, enum: [stub, generator] }
   responses:
     BadRequest:
       description: Malformed request (400).
