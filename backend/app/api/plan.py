@@ -2,7 +2,8 @@
 
 POST issues the plan: stores the two answers on the case, asks the plan provider, saves the
 ``plans`` row and moves the case CONFIRMED -> PLAN_ISSUED, all in one transaction.
-GET returns the plan already issued and changes nothing.
+GET returns the plan already issued and changes nothing; a plan saved under an older contract
+is converted on the way out (app/plans/compat.py).
 
 =================================  ====  ====  ==================
 situation                          POST  GET   error_code
@@ -42,6 +43,7 @@ from app.db.models import (
     Plan,
     PlanPreference,
 )
+from app.plans.compat import upgrade_plan
 from app.plans.provider import get_plan_provider
 
 router = APIRouter()
@@ -109,4 +111,4 @@ def get_plan(case_id: uuid.UUID, scope: SessionScope = Depends(session_scope)) -
             .where(CaseEvent.case_id == case_id, CaseEvent.type == CaseEventType.plan)
             .order_by(CaseEvent.id.desc())
         ).first()
-        return plan_reply(row.id, row.plan, issued.payload["source"])
+        return plan_reply(row.id, upgrade_plan(row.plan, row.created_at.date()), issued.payload["source"])

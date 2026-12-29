@@ -460,7 +460,8 @@ def check_plan_rules(plan, name, dis_ids, t_by_id, catalogue):
             err(w, "text param 'day' differs from day_offset")
     for i, m in enumerate(plan["preventive"]):
         check_key_use(f"{name} preventive[{i}]", m["key"], m.get("params", {}), catalogue)
-    check_key_use(f"{name} disclaimer", plan["disclaimer"]["key"], plan["disclaimer"].get("params", {}), catalogue)
+    for i, m in enumerate(plan["disclaimer"]):
+        check_key_use(f"{name} disclaimer[{i}]", m["key"], m.get("params", {}), catalogue)
     for i, s in enumerate(plan["steps"]):
         rd = s["text"].get("params", {}).get("recheck_date")
         if rd and rd != plan["next_check_date"]:
