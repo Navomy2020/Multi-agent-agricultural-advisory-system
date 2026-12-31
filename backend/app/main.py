@@ -29,7 +29,7 @@ app = FastAPI(title="Krishimitra Crop Health Agent", lifespan=lifespan)
 # The contract's endpoints. For now they return openapi.yaml's examples (see app/api/stub.py).
 app.include_router(diagnose.router)  # real (A6)
 app.include_router(answer.router)  # real (Day 11): answer + get case; must come BEFORE the stub
-app.include_router(plan.router)  # real (Day 12), plan from a stub until B's generator is in
+app.include_router(plan.router)  # real; PLAN_PROVIDER picks stub or generator
 app.include_router(stub.router)
 errors.install(app)
 

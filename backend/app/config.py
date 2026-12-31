@@ -22,8 +22,11 @@ class Settings(BaseSettings):
     # Only the key (a path below the folder) goes into case_images.storage_key.
     photo_storage: Literal["local"] = "local"
     photo_dir: Path = Path("data/images")
-    # Who writes treatment plans (app/plans/provider.py): "stub" = the contract's sample plan.
+    # Who writes treatment plans (app/plans/provider.py): "stub" = the contract's sample plan,
+    # "generator" = member B's treatment generator.
     plan_provider: Literal["stub", "generator"] = "stub"
+    # DEMO ONLY. If the generator fails, answer with the sample (blast) plan instead of a 500.
+    plan_stub_fallback: bool = False
 
 
 @lru_cache

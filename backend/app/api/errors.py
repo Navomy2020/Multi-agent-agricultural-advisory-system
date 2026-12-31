@@ -42,6 +42,11 @@ def answer_conflict(key: str, state: str, case_id: object) -> ApiError:
                     get_case=f"/health/cases/{case_id}")
 
 
+def plan_unavailable() -> ApiError:
+    """500: no valid plan could be made. The reason goes to the server log, not to the farmer."""
+    return ApiError(500, "PLAN_UNAVAILABLE", "err.plan.unavailable")
+
+
 def validation(field: str, key: str = "err.validation") -> ApiError:
     return ApiError(422, "VALIDATION_ERROR", key, field=field)
 
