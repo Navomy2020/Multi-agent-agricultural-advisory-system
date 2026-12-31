@@ -78,6 +78,16 @@ Every endpoint in `docs/contracts/openapi.yaml` is there. **For now each one ret
 
 Unlike the mock, the stub keeps no state and never returns an error, so the second question, `RETAKE` and error screens still need the mock. `backend/tests/test_contract.py` checks that every endpoint exists and that its response matches the contract schema.
 
+## Treatment plans
+
+`POST` and `GET /health/plan/{case_id}` are real (they no longer return the example). `.env` chooses who writes the plan:
+
+* `PLAN_PROVIDER=stub` (default): the sample blast plan, whatever the disease. Not for field use.
+* `PLAN_PROVIDER=generator`: member B's generator, using the case's disease, the field and the seeded tables. Every plan is checked against `plan.schema.json`; on failure the reply is 500 `PLAN_UNAVAILABLE` and nothing is saved.
+* `PLAN_STUB_FALLBACK=true` (demo only, default `false`): on a generator failure, show the sample plan instead of the 500.
+
+A plan is made once per case; a second `POST` or a `GET` returns the saved one.
+
 ## Run the mock API (no backend needed)
 
 For client work, and for anyone who wants to call the API before `backend/` is finished. Needs Node 18 or newer.

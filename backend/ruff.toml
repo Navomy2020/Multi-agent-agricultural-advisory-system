@@ -3,9 +3,9 @@ target-version = "py311"
 src = ["."]
 
 [lint.isort]
-# C's engine lives at the repo root; it is our code, and it can only be imported after
-# "from app import engine_path", so it must sort after app.
-known-first-party = ["app", "engine"]
+# C's engine and B's knowledge package live at the repo root; they are our code, and can only be
+# imported after "from app import engine_path", so they must sort after app.
+known-first-party = ["app", "engine", "knowledge"]
 
 [lint.flake8-bugbear]
 # FastAPI reads these defaults (Form(), File(), Depends()) on purpose.
