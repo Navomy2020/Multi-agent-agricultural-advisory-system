@@ -3,7 +3,8 @@
 STUB (Day 5): nothing here reads the request, touches the database or runs the model.
 Each function returns the first example of its 200/201 response from openapi.yaml, so
 the app (D) can talk to the real server today. A6 replaces the bodies one by one with
-real logic (real now: /health/diagnose in app/api/diagnose.py, /health/answer and /health/cases in app/api/answer.py, /health/plan in app/api/plan.py); the paths, methods and status codes already match the contract.
+real logic (real now: /health/diagnose in app/api/diagnose.py, /health/answer and /health/cases in app/api/answer.py, /health/plan in app/api/plan.py,
+/health/followup in app/api/followup.py); the paths, methods and status codes already match the contract.
 """
 
 from fastapi import APIRouter
@@ -38,11 +39,6 @@ def create_field() -> JSONResponse:
 @router.post("/health/symptoms", tags=["Health"])
 def diagnose_from_symptoms() -> JSONResponse:
     return contract_example("diagnoseFromSymptoms")
-
-
-@router.post("/health/followup", tags=["Health"])
-def submit_followup() -> JSONResponse:
-    return contract_example("submitFollowup")
 
 
 @router.post("/health/escalate", tags=["Health"])

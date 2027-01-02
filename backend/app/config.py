@@ -4,6 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import Field as PydanticField
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -27,6 +28,11 @@ class Settings(BaseSettings):
     plan_provider: Literal["stub", "generator"] = "stub"
     # DEMO ONLY. If the generator fails, answer with the sample (blast) plan instead of a 500.
     plan_stub_fallback: bool = False
+    # Check-in days after the plan (DECISIONS.md #1). IMPROVING on the LAST one closes the case.
+    # [7] = Day 7 only.
+    followup_days: list[Literal[7, 14]] = PydanticField([7, 14], min_length=1)
+    # Days from a check-in to the next check date, when the case stays open.
+    followup_interval_days: int = PydanticField(7, ge=1)
 
 
 @lru_cache

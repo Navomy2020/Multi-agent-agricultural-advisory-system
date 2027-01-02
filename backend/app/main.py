@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 import psycopg
 from fastapi import FastAPI
 
-from app.api import answer, diagnose, errors, plan, stub
+from app.api import answer, diagnose, errors, followup, plan, stub
 from app.config import get_settings
 from app.ml.classifier import get_classifier
 from app.plans.provider import get_plan_provider
@@ -30,6 +30,7 @@ app = FastAPI(title="Krishimitra Crop Health Agent", lifespan=lifespan)
 app.include_router(diagnose.router)  # real (A6)
 app.include_router(answer.router)  # real (Day 11): answer + get case; must come BEFORE the stub
 app.include_router(plan.router)  # real; PLAN_PROVIDER picks stub or generator
+app.include_router(followup.router)  # real (Day 14): follow-up check-in
 app.include_router(stub.router)
 errors.install(app)
 

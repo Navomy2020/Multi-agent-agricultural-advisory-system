@@ -1,4 +1,5 @@
-"""The ONLY place where the backend calls C's engine (``start`` and ``answer``).
+"""The ONLY place where the backend calls C's engine (``start``, ``answer``
+and ``followup``).
 
 Why one door: C's engine does not store the crop stage inside ``EngineState``. Instead
 ``answer()`` takes an optional ``ctx=`` (the field's sowing date, season, variety, today)
@@ -71,6 +72,8 @@ def load_config(path: Path = CONFIG_PATH) -> ei.EngineConfig:
 
 _engine = KrishimitraEngine()
 CONFIG = load_config()
+# C's follow-up rules (C6, engine/followup.py). A name of its own so tests can swap in the stub's.
+_followup = _engine.followup
 
 
 def build_context(field: Field, today: date | None = None) -> ei.Context:
@@ -124,4 +127,13 @@ def engine_answer(
     return _engine.answer(state, question_id, option_id, PostgresKnowledgeRepo(session), CONFIG, ctx=ctx)
 
 
-__all__ = ["CONFIG", "FieldContextError", "build_context", "engine_answer", "engine_start", "load_config"]
+def engine_followup(inp: ei.FollowupInput) -> ei.FollowupResult:
+    """Check-in answers -> status and action. Needs no field context: the rules only look
+    at the answers. Raises ValueError for a day or percent the engine does not accept."""
+    return _followup(inp, CONFIG)
+
+
+__all__ = [
+    "CONFIG", "FieldContextError", "build_context", "engine_answer", "engine_followup", "engine_start",
+    "load_config",
+]
